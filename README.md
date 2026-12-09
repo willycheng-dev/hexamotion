@@ -1,8 +1,63 @@
 # HEXAMOTION
 
-[English](README.en.md) · [GitHub Pages 線上體驗](https://b3326023.github.io/hexamotion/)
+[Try the wave demo](https://b3326023.github.io/hexamotion/?scene=marine) · [All scenarios](https://b3326023.github.io/hexamotion/) · [繁體中文](#繁體中文) · [MIT license](LICENSE)
 
-HEXAMOTION 是可在桌面與手機瀏覽器操作的六軸 Stewart 平台模擬器。在賽道上拖曳賽車、在海面上改變浪向，旁邊的機構視窗會同步呈現六支致動器如何伸縮，以及台面如何轉向、傾斜或保持水平。[開啟線上工作室](https://hexamotion-studio.ywcheng.chatgpt.site)
+HEXAMOTION is a browser-based simulator of a six-axis Stewart platform. Six extendable legs tilt, lift, or steady a deck. The application and the mechanism run side by side, so you can see how the legs respond as you change the inputs.
+
+**Try it first:** Open the wave demo in a WebGL-capable browser, then drag in the ocean view to change the swell. Watch the ship roll and compare it with the stabilized platform. No account or installation is needed. The simulator UI is in Traditional Chinese: **海浪補償** is Marine Compensation, and **精密操控** opens the detailed controls.
+
+**Run from source** (Node.js 24 and pnpm 11 recommended):
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open http://localhost:4186/.
+
+## Take it for a spin
+
+| Scene | Try this |
+| --- | --- |
+| [Flight cockpit](https://b3326023.github.io/hexamotion/?scene=flight) | Drag sideways to bank or pull down to raise the nose. Compare the aircraft and deck angles. |
+| [Racing](https://b3326023.github.io/hexamotion/?scene=driving) | Steer across the track, push up to accelerate, and pull down to brake. |
+| [Marine compensation](https://b3326023.github.io/hexamotion/?scene=marine) | Increase the swell and compare how far the vessel and the compensated deck tilt. |
+| [Earthquake testing](https://b3326023.github.io/hexamotion/?scene=seismic) | Increase the excitation and watch the building sway relative to its foundation. |
+
+The other nine scenarios cover telescope alignment, spacecraft docking, tilting trains, motion cinema, camera stabilization, balance testing, precision machining, vibration sweeps, and fiber-optic alignment. Each scene has its own gestures, live measurements, and synthesized sound. The simulator interface and system manual use Traditional Chinese.
+
+## Controls and workspaces
+
+Drag the real-world scene to change its inputs. Drag the platform view to orbit the mechanism. Double-tap the scene to center its inputs, or focus it and press Home. Open **精密操控** for the scene’s dedicated instruments. On a phone the two views rearrange when you rotate the device.
+
+Use **遊樂場** (Playground) to drop a ball, draw a tracking path, try a maze, or record a run. **工程臺** (Engineering) exposes actuator travel and loads, controller comparisons, fault injection, and data export.
+
+## Test and build
+
+```sh
+pnpm exec tsc --noEmit
+pnpm test
+pnpm build
+pnpm start
+```
+
+Open http://localhost:4187/ to serve the production build. On Windows, the repository also includes launch and stop scripts.
+
+## How the simulation works
+
+Inverse kinematics converts a six-degree-of-freedom deck pose into six target leg lengths. Rapier advances the rigid bodies and joints at 240 Hz. The lower mounts allow the cylinders to swing while resisting twist around their own axes. Three.js renders the mechanism and the application scene from their shared simulation state.
+
+The interface lives in [app](app/), the mechanics and scene models in [lib](lib/), and the regression suite in [tests](tests/). See the [system manual](docs/system-manual.md) for the model assumptions, experiments, and documentation build instructions.
+
+## License
+
+The project's original software and documentation are available under the [MIT License](LICENSE). This does not change the licenses of third-party dependencies, models, textures, or other assets. See the notices in the [scene asset directories](public/worlds/) and the dependencies' respective licenses.
+
+## 繁體中文
+
+[海浪補償試玩](https://b3326023.github.io/hexamotion/?scene=marine) · [場景總覽](https://b3326023.github.io/hexamotion/) · [English](#hexamotion)
+
+HEXAMOTION 是可在桌面與手機瀏覽器操作的六軸 Stewart 平台模擬器。在海面調整浪況，觀察船身搖晃和台面如何維持水平；切到機構視窗，可以看到六支致動器如何伸縮。
 
 ## 系統摘要
 
@@ -52,3 +107,7 @@ Three.js 負責繪圖，Rapier 以固定 240 Hz 求解套筒、活塞、平台�
 `tests/worlds.ts` 驗證四個 3D 情境與機構的同步關係。以預設機構量得船體與台面合成傾角 RMS 分別為 3.373°、0.348°。地震測試中，試體相對行程峰值為 13.540 mm，九層建築依一階振形、以 90 倍長度比例顯示樓層側移。其餘測試條件與讀值見手冊第 26 章。
 
 功能修改時，同步更新 docs/system-manual.md 與 docs/manual-meta.json。使用安裝了 ReportLab 並能使用繁體中文字型的 Python 3.10+ 執行 pnpm docs:build，再執行 pnpm docs:check。正式建置會核對下載檔與來源的雜湊。
+
+### 授權
+
+本專案原創程式碼及文件採用 [MIT 授權](LICENSE)。第三方套件、模型、材質與其他素材沿用原授權，詳見[場景素材目錄](public/worlds/)及各套件的授權說明。
