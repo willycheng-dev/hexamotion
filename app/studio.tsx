@@ -46,6 +46,7 @@ import { Catalog, icons, Modal, ScenarioCards } from "./scenario-panels";
 
 import { MobileDock, useCompactViewport, type StudioDialog as Dialog } from "./mobile-navigation";
 import { compactViewport } from "../lib/compact-screen";
+import { locale } from "../lib/locale";
 type Drive = "tilt" | "translate" | "twist";
 type Engine = { sim: Simulation; scene: LabScene; apps: ApplicationSession };
 const drives = [
@@ -106,7 +107,7 @@ export default function Studio({
   onSceneChange,
 }: StudioProps) {
   const [showMarineIntro] = useState(
-    () => new URLSearchParams(window.location.search).get("intro") === "en",
+    () => locale === "en" && new URLSearchParams(window.location.search).get("intro") === "en",
   );
   const activeWorkspace = useRef(running);
   const sessionVisibility = useRef<(() => void) | null>(null);
@@ -781,6 +782,7 @@ export default function Studio({
                 <button
                   className="icon-btn"
                   onClick={snap}
+                  data-capture-rig
                   title="擷取畫面"
                   aria-label="擷取畫面"
                   disabled={!ready}

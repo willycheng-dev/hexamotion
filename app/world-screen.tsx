@@ -11,6 +11,7 @@ import { soundLabels } from "../lib/scene-sound";
 import type { ApplicationSession } from "../lib/applications";
 import type { LabScene } from "../lib/scene";
 import type { WorldView, WorldId } from "../lib/worlds/types";
+import { locale } from "../lib/locale";
 import "./world-screen.css";
 
 const scenes = import.meta.glob<Record<string, (manager: T.LoadingManager) => WorldView>>(
@@ -246,7 +247,7 @@ export function WorldScreen({
     loading || problem ? null : capture,
   );
   return (
-    <section className="world-view" aria-label={cap.name + "與平台同步"} data-world={id}>
+    <section className="world-view" aria-label={locale === "en" ? cap.name + " · Synced with platform" : cap.name + "與平台同步"} data-world={id}>
       <header className="view-head">
         <div>
           <Clapperboard size={17} />
@@ -258,7 +259,7 @@ export function WorldScreen({
             className={"world-sound" + (sound ? " is-on" : "")}
             data-sound-toggle
             aria-pressed={sound}
-            aria-label={(sound ? "關閉" : "開啟") + soundLabels[id]}
+            aria-label={locale === "en" ? (sound ? "Mute: " : "Enable: ") + soundLabels[id] : (sound ? "關閉" : "開啟") + soundLabels[id]}
             title={soundLabels[id]}
             onClick={toggleSound}
           >

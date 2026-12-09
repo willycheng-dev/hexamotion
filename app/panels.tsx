@@ -135,7 +135,7 @@ export function Controls({
             value={manipulator}
             label="3D 操縱器"
             options={[
-              ['off', '關閉'],
+              ['off', '停用'],
               ['translate', 'XYZ 平移'],
               ['rotate', '三軸旋轉'],
             ]}

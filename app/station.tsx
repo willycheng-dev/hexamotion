@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEve
 import { BookOpen, Gamepad2, PanelsTopLeft, SlidersHorizontal } from "lucide-react";
 import Studio from "./studio";
 import { isWorld } from "../lib/worlds/types";
+import { languageSwitchHref, otherLocale, otherLocaleLabel } from "../lib/locale";
 import {
   readWorkspaceRoute,
   workspacePath,
@@ -128,11 +129,15 @@ export default function Station() {
     const url = new URL(raw, location.href);
     if (url.origin !== location.origin) return false;
     const p = url.pathname;
+    if (p === "/docs/english.html") {
+      openReference("manual");
+      return true;
+    }
     if (p === "/docs/" || p === "/docs" || p === "/docs/index.html") {
       openReference("manual");
       return true;
     }
-    if (p === "/verification.html") {
+    if (p === "/verification.html" || p === "/verification.en.html") {
       openReference("verification");
       return true;
     }
@@ -171,6 +176,7 @@ export default function Station() {
     if (
       !(el instanceof HTMLAnchorElement) ||
       el.hasAttribute("download") ||
+      el.hasAttribute("data-language-switch") ||
       el.getAttribute("href")?.startsWith("#")
     )
       return;
@@ -205,6 +211,7 @@ export default function Station() {
             {tabs.map(({ key, name, icon: Icon, panel }) => (
               <a
                 key={key}
+                aria-label={name}
                 aria-current={mode === key ? "page" : undefined}
                 href={workspacePath({ ...route, panel, sheet: null, reference: null })}
               >
@@ -222,6 +229,18 @@ export default function Station() {
             <BookOpen size={18} />
             <span>手冊</span>
           </button>
+          {!import.meta.env.DEV && (
+            <a
+              className="station-language"
+              data-language-switch
+              aria-label={otherLocaleLabel}
+              hrefLang={otherLocale}
+              lang={otherLocale}
+              href={languageSwitchHref(new URL(location.href))}
+            >
+              {otherLocaleLabel}
+            </a>
+          )}
         </div>
       </header>
       <div className="station-content">

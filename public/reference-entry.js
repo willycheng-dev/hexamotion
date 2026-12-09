@@ -1,11 +1,9 @@
-// Old bookmarks enter the same reader as the application's documentation controls.
-// A fetch of these source documents for the reader never executes their scripts.
+// Direct links to reference files open the in-app reader. The reader fetches this
+// markup without running the script, so it can render the selected page inline.
 if (location.protocol === "https:" || location.protocol === "http:") {
   const url = new URL("/", location.origin);
-  url.searchParams.set(
-    "reference",
-    location.pathname === "/verification.html" ? "verification" : "manual",
-  );
+  url.searchParams.set("reference", /\/verification(?:\.en)?\.html$/.test(location.pathname) ? "verification" : "manual");
+  url.searchParams.set("lang", /\/(?:english|verification\.en)\.html$/.test(location.pathname) ? "en" : "zh-Hant");
   url.hash = location.hash;
   location.replace(url);
 }

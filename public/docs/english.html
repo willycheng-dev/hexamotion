@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HEXAMOTION | English Guide</title>
+  <script type="module" src="/reference-entry.js"></script>
+  <style>
+    :root{color-scheme:dark;color:#e6eef2;background:#0c151c;font:16px/1.65 system-ui,sans-serif}
+    body{margin:0}main{max-width:74ch;margin:auto;padding:clamp(20px,5vw,56px)}
+    h1,h2,h3{line-height:1.2;color:#f3f9fc}h1{font-size:clamp(2rem,6vw,3.3rem);margin:.25em 0}
+    h2{border-top:1px solid #38505d;padding-top:1em;margin:1.8em 0 .5em}
+    a{color:#92e6ef;text-underline-offset:.2em}a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+    li{margin:.4em 0}code,pre{background:#14252f;color:#dbf7ff}code{border-radius:4px;padding:.12em .27em}
+    pre{overflow-x:auto;padding:1em;border-radius:8px}pre code{padding:0}
+    .table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:.55em;text-align:left;vertical-align:top;border-bottom:1px solid #38505d}
+  </style>
+</head>
+<body>
+<main>
+  <h1>HEXAMOTION English Guide</h1>
+  <p>Start exploring a simulated six-axis Stewart platform, then use the engineering tools to see how it moves. This guide covers common workflows and what the simulator can measure. It is not a complete translation of the system manual.</p>
+  <p><a href="/">Open the simulator</a> · <a href="/verification.en.html">Verification results in English</a> · <a href="https://github.com/willycheng-dev/hexamotion">GitHub source</a></p>
+  <p><a href="/docs/index.html">Full system manual (Traditional Chinese)</a> · <a href="/docs/stewart-playground-manual.pdf" download>Download PDF (Traditional Chinese)</a> · <a href="/docs/stewart-playground-manual.md" download>Download Markdown (Traditional Chinese)</a></p>
+
+  <h2 id="scene-control">1. Scenarios</h2>
+  <ol>
+    <li>Drag the control pad in Free Control to move the platform. The pad holds your last command when you release it. Double-tap the pad to center it.</li>
+    <li>Try a different axis pair: Tilt controls roll and pitch, Translation controls X and Y, and Lift &amp; Rotate controls height and yaw.</li>
+    <li>Open the scene library and try Wave Compensation. Change the incoming wave direction and amplitude, then compare the motion of the base with the tilt that remains at the platform. Fiber Coupling is a different exercise: scan the optical alignment plane and use the power readout to find its peak.</li>
+    <li>Open the scene's precision controls for its dedicated instruments. Select one of the six legs to inspect its length, speed, and force.</li>
+  </ol>
+  <p>Use the top navigation to switch between Scenarios, Playground, and Engineering. Return to Scenarios to resume its own scene and previous command. Playground and Engineering share a separate simulation, so you can inspect a running challenge without creating a new run.</p>
+
+  <h2 id="camera-and-gestures">2. Camera, touch, and keyboard</h2>
+  <ul>
+    <li><strong>Camera:</strong> Drag the 3D view to orbit; scroll or pinch to zoom. Use Orbit, Front, Top, or Iso for repeatable views. Ball throwing and automatic camera direction temporarily take over part of the normal camera input.</li>
+    <li><strong>Control pad:</strong> With the pad focused, use arrow keys for fine adjustments, Shift for a larger step, and Home to recenter. In Free Control, a two-finger pinch or twist on the pad changes height or yaw.</li>
+    <li><strong>Workbench:</strong> Space pauses or resumes, H commands the home pose, and E engages E-Stop. Esc exits presentation mode or dismisses the 3D gizmo; it does not release E-Stop. Arrow keys and WASD steer during an active manual maze or challenge.</li>
+    <li><strong>Mobile:</strong> Use the on-screen controls to switch between control, telemetry, and tools. Landscape places the interactive scene beside the mechanism preview.</li>
+  </ul>
+
+  <h2 id="playground">3. Playground: throw, track, and play</h2>
+  <p>Launch a ball, then try Auto-Center or Circular Motion. The controller tilts the platform; it does not move the ball directly. An automatic task can wait for a ball, but enabling it does not launch one. To throw in the 3D view, select that tool, start on the platform, drag in the intended direction, and release. The gold ring previews where the ball may land, not where it will stop.</p>
+  <p>Draw a closed ball path or start from a preset. Enable tracking after drawing; the controller smooths the path and slows through tight corners. In the maze, start the level to spawn its designated ball, pass the gates in order, and stop in the goal. Releasing the joystick levels the platform but does not stop the ball. Tilt in the opposite direction to brake.</p>
+  <p>To capture a run, start the activity first, then open video recording. Choose landscape or portrait, optionally add synthesized sound and automatic camera direction, and download the finished clip before reloading. The available format depends on your browser.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Action</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Clear balls</th><td>Removes launched objects; keeps the pose and active task.</td></tr>
+        <tr><th scope="row">Return Home</th><td>Commands the home pose; does not clear the objects.</td></tr>
+        <tr><th scope="row">Reset Simulation</th><td>Rebuilds the physics world, resets time, and clears objects, faults, and active tasks.</td></tr>
+        <tr><th scope="row">Restart level</th><td>Restores the level's fixed starting conditions and prepares its ball.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="engineering">4. Engineering Workbench</h2>
+  <ul>
+    <li><strong>Pose and Actuators:</strong> Command X, Y, Z, roll, pitch, and yaw, or set the individual leg lengths. Inverse kinematics (IK) maps a requested pose to six lengths; forward kinematics (FK) estimates the pose from the lengths. Valid slider values can form an unreachable combination because stroke, joint-angle, and tilt limits are applied to the whole platform.</li>
+    <li><strong>Auto and Experiments:</strong> Compare control behavior under disturbances or sensor noise. A platform trajectory sets six-axis pose keyframes, unlike a drawn ball path, which sets a local XY target for the ball.</li>
+    <li><strong>Telemetry and Scope:</strong> Compare target and actual signals, inspect an actuator, or step the simulation one tick at a time. The fixed physics step is <strong>1/240 s</strong>; the default feedback rate is <strong>120 Hz</strong>. Browser FPS is a separate rendering measurement.</li>
+    <li><strong>Physics mode:</strong> Full Dynamics models the articulated mechanism and lets contact loads act back on the platform. Realtime drives the platform kinematically; the balls still collide, but their contact does not push the platform back and displayed loads are estimates. Switching modes resets the simulation.</li>
+    <li><strong>E-Stop:</strong> Stops commands and applies brake hold at the current leg lengths. Releasing the brake makes control available again; it does not restart the previous task or reset the experiment.</li>
+  </ul>
+
+  <h2 id="language-and-export">5. Language and saving work</h2>
+  <p>Use the language switcher to change between English and Traditional Chinese. The page reloads and keeps the selected scene, but it does not preserve the live physics state. Download any recordings and export important data first.</p>
+  <ul>
+    <li><strong>Experiment JSON</strong> stores settings and supported recorded states; it is not a complete snapshot of all collision and momentum data.</li>
+    <li><strong>Signal CSV</strong> exports a recent telemetry window, not the full session. State replay and a downloadable video are separate features.</li>
+    <li><strong>Local saves</strong> belong to the current browser and site address. Changing browser, device, or address does not transfer them.</li>
+  </ul>
+
+  <h2 id="model-limits">6. Model limits and troubleshooting</h2>
+  <p>This is a browser simulation, not a measured replica or a physical controller. The workspace envelope is illustrative, and exploded positions are only for inspection. Motor current and temperature are simplified estimates. Do not use these results to certify a load, select hardware, or infer the safety of a real machine.</p>
+  <p>If the platform appears frozen, check pause, E-Stop, replay, or whether a challenge has finished. If an axis command is rejected, move toward home and try a smaller change. If the page cannot initialize, check that your browser supports WebGL 2 and WebAssembly. Audio starts only after you enable it.</p>
+  <p>The <a href="/verification.en.html">verification results</a> document numerical checks and browser observations with their test conditions. The <a href="/docs/index.html">full Traditional Chinese manual</a> gives the detailed equations, test procedures, and technical references.</p>
+
+  <h2 id="local-development">7. Run from source</h2>
+  <p>See the <a href="https://github.com/willycheng-dev/hexamotion">GitHub repository</a> for setup. With Node.js 22.13 or later and pnpm, run these from the project root:</p>
+  <pre><code>pnpm install --frozen-lockfile
+pnpm dev</code></pre>
+  <p>For a checked local build, run <code>pnpm test</code>, <code>pnpm docs:check</code>, and <code>pnpm build</code>. Serve the build with <code>pnpm start</code>.</p>
+</main>
+</body>
+</html>

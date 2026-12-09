@@ -1,4 +1,5 @@
 import { isWorld, type WorldId } from "./worlds/types";
+import { locale } from "./locale";
 
 export const labPanels = ["free", "path", "maze", "challenge", "film", "engineering"] as const;
 export type LabPanel = (typeof labPanels)[number];
@@ -62,6 +63,7 @@ export function workspacePath(r: WorkspaceRoute): string {
   if (r.challenge && r.panel === "challenge") q.set("challenge", r.challenge);
   if (r.sheet && !r.panel) q.set("sheet", r.sheet);
   if (r.reference) q.set("reference", r.reference);
+  if (locale !== "en") q.set("lang", locale);
   const search = q.toString();
   return "/" + (search ? "?" + search : "");
 }

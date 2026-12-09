@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-manual.mjs && vite build",
+    "build": "node scripts/check-manual.mjs && node scripts/build-bilingual.mjs",
     "docs:build": "node scripts/build-manual.mjs",
     "docs:check": "node scripts/check-manual.mjs",
     "start": "node scripts/serve-local.mjs",

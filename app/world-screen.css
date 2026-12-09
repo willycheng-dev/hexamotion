@@ -288,7 +288,7 @@
     :is(
       .select-cam,
       .view-actions > i,
-      .view-actions > button[title="擷取畫面"],
+      .view-actions > button[data-capture-rig],
       .view-toolbar,
       .axis,
       .view-foot > span

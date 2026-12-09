@@ -2,6 +2,7 @@ import { createElement, useEffect, useRef, useState, type MouseEvent, type React
 import { BookOpen, ClipboardCheck, Download, List, Maximize2, RotateCcw, X } from "lucide-react";
 import { worldDisplay } from "../lib/worlds/display";
 import { isWorld } from "../lib/worlds/types";
+import { locale } from "../lib/locale";
 import type { ReferenceKind } from "../lib/workspace-route";
 import "./workspace-reference.css";
 
@@ -15,7 +16,7 @@ const allowedTags = new Set(
   ),
 );
 const allowedClasses = new Set(["cases", "scene-link", "audio", "table-wrap"]);
-const manualPath = "/docs/index.html";
+const manualPath = locale === "en" ? "/docs/english.html" : "/docs/index.html";
 
 function linkURL(raw: string, source: URL) {
   if (!raw) return null;
@@ -104,7 +105,7 @@ export function WorkspaceReference({ kind, onClose, onNavigate }: Props) {
     kind === "manual"
       ? manualPath
       : kind === "verification"
-        ? "/verification.html"
+        ? (locale === "en" ? "/verification.en.html" : "/verification.html")
         : isWorld(world)
           ? "/worlds/" + world + "/credits.txt"
           : "";
@@ -176,7 +177,12 @@ export function WorkspaceReference({ kind, onClose, onNavigate }: Props) {
     const url = new URL(a.href);
     if (url.origin !== location.origin) return;
     event.preventDefault();
-    if (a.hasAttribute("data-ref-image")) {
+    if (locale === "en" && url.pathname.endsWith("/docs/index.html")) {
+      const chinese = new URL(location.href);
+      chinese.searchParams.set("reference", "manual");
+      chinese.searchParams.set("lang", "zh-Hant");
+      location.assign(chinese.href);
+    } else if (a.hasAttribute("data-ref-image")) {
       imageLink.current = a;
       setPicture({ src: url.href, alt: a.querySelector("img")?.alt || "驗證截圖" });
     } else if (url.pathname === path && url.hash) {
