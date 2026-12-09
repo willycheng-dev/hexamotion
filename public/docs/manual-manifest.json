@@ -91,7 +91,7 @@
     "lib/worlds/wave-field.ts": "74933b39f9014f466a3a51786f857bdcdb87ab6a3b4fc3eae67e7e5d37fc79ac",
     "package.json": "ffc08fce8caa48c3944c2d520ee4db501a1b99d79350354da8ab593a4cfe322f",
     "pnpm-lock.yaml": "6b0f10bf10be31681314c37b26fe6832030127ced335e1e60c4ffd94045e53df",
-    "README.md": "05afcaf37b193f9b8c8633c297aab4c1216ce656d0e5faadfd3421d868443e4e",
+    "README.md": "a44b8315dff442ef9e3560f877c7f27d7d95bae97d9c1cb95a439e59f2387f3e",
     "scripts/build-manual.mjs": "b996f9780889475a4dac415e0c63407fd197811bbcd51965b54483ddb820449c",
     "scripts/build-manual.py": "55518d6fbe531ec31c4cfe30819a7e0758cf324019a0609fc6c715c731e51ba3",
     "scripts/check-manual.mjs": "c398e8b514631c503d3d46990b45bf217589427e250dcb30ef489860137e6cb3",
