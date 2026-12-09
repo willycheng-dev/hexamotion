@@ -6,6 +6,10 @@ HEXAMOTION is a browser-based simulator of a six-axis Stewart platform. Six exte
 
 **Try it first:** Open the wave demo in a WebGL-capable browser, then drag in the ocean view to change the swell. Watch the ship roll and compare it with the stabilized platform. No account or installation is needed. The simulator opens in English by default. Use the language button to switch between English and Traditional Chinese in one click. Switching keeps the selected scene but reloads the browser session.
 
+[![Marine compensation: the ship rolls in the ocean view while the six-actuator platform stays closer to level](docs/screenshots/marine-compensation.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=marine&intro=en&lang=en)
+
+*Marine compensation: compare the vessel tilt with the residual platform tilt. Click the screenshot to try it.*
+
 **Run from source** (Node.js 24 and pnpm 11 recommended):
 
 ```sh
@@ -23,6 +27,12 @@ Open http://localhost:4186/. Development defaults to English; run `pnpm dev --mo
 | [Racing](https://willycheng-dev.github.io/hexamotion/?scene=driving&lang=en) | Steer across the track, push up to accelerate, and pull down to brake. |
 | [Marine compensation](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=en) | Increase the swell and compare how far the vessel and the compensated deck tilt. |
 | [Earthquake testing](https://willycheng-dev.github.io/hexamotion/?scene=seismic&lang=en) | Increase the excitation and watch the building sway relative to its foundation. |
+
+| Flight | Racing |
+| --- | --- |
+| [![Airliner banking alongside the tilted Stewart platform](docs/screenshots/flight-cockpit.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=flight&lang=en) | [![Race car on a circuit alongside the active Stewart platform](docs/screenshots/racing.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=driving&lang=en) |
+
+*Racing screenshot: the adapted Ferrari 458 model is by [vicent091036](https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). See [asset credits](public/worlds/driving/credits.txt) for changes.*
 
 The other nine scenarios cover telescope alignment, spacecraft docking, tilting trains, motion cinema, camera stabilization, balance testing, precision machining, vibration sweeps, and fiber-optic alignment. Each scene has its own gestures, live measurements, and synthesized sound. Read the [English guide](https://willycheng-dev.github.io/hexamotion/?reference=manual&lang=en) or the [English verification results](https://willycheng-dev.github.io/hexamotion/?reference=verification&lang=en). The original full system manual remains in Traditional Chinese.
 
@@ -55,7 +65,7 @@ The project's original software and documentation are available under the [MIT L
 
 ## 繁體中文
 
-[海浪補償試玩](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant) · [場景總覽](https://willycheng-dev.github.io/hexamotion/?lang=zh-Hant) · [English](#hexamotion)
+[海浪補償試玩](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant) · [場景總覽](https://willycheng-dev.github.io/hexamotion/?lang=zh-Hant) · [English](#hexamotion) · [場景截圖](#take-it-for-a-spin)
 
 HEXAMOTION 是可在桌面與手機瀏覽器操作的六軸 Stewart 平台模擬器。在海面調整浪況，觀察船身搖晃和台面如何維持水平；切到機構視窗，可以看到六支致動器如何伸縮。
 

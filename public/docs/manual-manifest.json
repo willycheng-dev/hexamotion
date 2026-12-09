@@ -2,7 +2,7 @@
   "revision": "3.5.0",
   "updated": "2026-11-27",
   "inputs": {
-    "README.md": "5d33c0c00a7226b68a93ec07a0d914c95bbbe0b35d0a7f3a3b455d5c786d8056",
+    "README.md": "15bb681fb9cd6a069f881792ced8851cd9ef8f6103dbb3d066cb1250c2c827b1",
     "app/application-instrument.css": "c1436d4df3746e755e4de3b631aa23640f6985df6ee67bf94d62b88736498764",
     "app/application-instrument.tsx": "ec30f5932c7d5e6928e0aeb59ba0b9d0d4d693e791aee601956274f3c4d14295",
     "app/dialogs.tsx": "67f05eea43c04306eabb1f5e26ead612e5e330d09c7978f2f31abf3c1a55cf3d",
