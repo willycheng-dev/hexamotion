@@ -1,6 +1,6 @@
 # HEXAMOTION
 
-[Try the wave demo](https://b3326023.github.io/hexamotion/?scene=marine) · [All scenarios](https://b3326023.github.io/hexamotion/) · [繁體中文](#繁體中文) · [MIT license](LICENSE)
+[Try the wave demo](https://willycheng-dev.github.io/hexamotion/?scene=marine) · [All scenarios](https://willycheng-dev.github.io/hexamotion/) · [繁體中文](#繁體中文) · [MIT license](LICENSE)
 
 HEXAMOTION is a browser-based simulator of a six-axis Stewart platform. Six extendable legs tilt, lift, or steady a deck. The application and the mechanism run side by side, so you can see how the legs respond as you change the inputs.
 
@@ -19,10 +19,10 @@ Open http://localhost:4186/.
 
 | Scene | Try this |
 | --- | --- |
-| [Flight cockpit](https://b3326023.github.io/hexamotion/?scene=flight) | Drag sideways to bank or pull down to raise the nose. Compare the aircraft and deck angles. |
-| [Racing](https://b3326023.github.io/hexamotion/?scene=driving) | Steer across the track, push up to accelerate, and pull down to brake. |
-| [Marine compensation](https://b3326023.github.io/hexamotion/?scene=marine) | Increase the swell and compare how far the vessel and the compensated deck tilt. |
-| [Earthquake testing](https://b3326023.github.io/hexamotion/?scene=seismic) | Increase the excitation and watch the building sway relative to its foundation. |
+| [Flight cockpit](https://willycheng-dev.github.io/hexamotion/?scene=flight) | Drag sideways to bank or pull down to raise the nose. Compare the aircraft and deck angles. |
+| [Racing](https://willycheng-dev.github.io/hexamotion/?scene=driving) | Steer across the track, push up to accelerate, and pull down to brake. |
+| [Marine compensation](https://willycheng-dev.github.io/hexamotion/?scene=marine) | Increase the swell and compare how far the vessel and the compensated deck tilt. |
+| [Earthquake testing](https://willycheng-dev.github.io/hexamotion/?scene=seismic) | Increase the excitation and watch the building sway relative to its foundation. |
 
 The other nine scenarios cover telescope alignment, spacecraft docking, tilting trains, motion cinema, camera stabilization, balance testing, precision machining, vibration sweeps, and fiber-optic alignment. Each scene has its own gestures, live measurements, and synthesized sound. The simulator interface and system manual use Traditional Chinese.
 
@@ -55,7 +55,7 @@ The project's original software and documentation are available under the [MIT L
 
 ## 繁體中文
 
-[海浪補償試玩](https://b3326023.github.io/hexamotion/?scene=marine) · [場景總覽](https://b3326023.github.io/hexamotion/) · [English](#hexamotion)
+[海浪補償試玩](https://willycheng-dev.github.io/hexamotion/?scene=marine) · [場景總覽](https://willycheng-dev.github.io/hexamotion/) · [English](#hexamotion)
 
 HEXAMOTION 是可在桌面與手機瀏覽器操作的六軸 Stewart 平台模擬器。在海面調整浪況，觀察船身搖晃和台面如何維持水平；切到機構視窗，可以看到六支致動器如何伸縮。
 
