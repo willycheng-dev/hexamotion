@@ -66,6 +66,22 @@ try {
         }
         const script = document.createElement("script");
         script.type = "module"; script.src = inputs.js;
+        const setStatus = (state) => {
+          const preview = document.getElementById("launch-preview");
+          if (preview && !preview.hidden && ["waiting", "loading", "module-error"].includes(preview.dataset.state)) {
+            preview.dataset.state = state;
+          }
+        };
+        const rootIsReady = () => {
+          const preview = document.getElementById("launch-preview");
+          if (preview?.dataset.state === "waiting") setStatus("loading");
+        };
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rootIsReady, { once: true });
+        else rootIsReady();
+        script.addEventListener("error", () => {
+          if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setStatus("module-error"), { once: true });
+          else setStatus("module-error");
+        }, { once: true });
         document.head.append(script);
       })();
     </script>`;

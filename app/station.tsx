@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { BookOpen, Gamepad2, PanelsTopLeft, SlidersHorizontal } from "lucide-react";
 import Studio from "./studio";
+import { settleLaunchPreview } from "./launch-state";
 import { isWorld } from "../lib/worlds/types";
 import { languageSwitchHref, otherLocale, otherLocaleLabel } from "../lib/locale";
 import {
@@ -66,6 +67,7 @@ export default function Station() {
     return () => window.removeEventListener("popstate", restore);
   }, []);
   useEffect(() => {
+    if (route.panel || route.reference) settleLaunchPreview("ready");
     if (route.panel) {
       setUsedLab(true);
       lastLab.current = route.panel;

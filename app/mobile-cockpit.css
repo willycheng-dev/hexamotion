@@ -542,3 +542,13 @@
 
 }
 
+
+
+@media (orientation: portrait) and (max-width: 480px) {
+  .studio .workspace .viewer:not(.expanded) .rig-interaction {
+    display: none;
+  }
+  .studio .workspace .world-data span {
+    white-space: normal;
+  }
+}

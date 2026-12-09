@@ -4,7 +4,7 @@
 
 HEXAMOTION is a browser-based simulator of a six-axis Stewart platform. Six extendable legs tilt, lift, or steady a deck. The application and the mechanism run side by side, so you can see how the legs respond as you change the inputs.
 
-**Try it first:** Open the wave demo in a WebGL-capable browser, then drag in the ocean view to change the swell. Watch the ship roll and compare it with the stabilized platform. No account or installation is needed. The simulator opens in English by default. Use the language button to switch between English and Traditional Chinese in one click. Switching keeps the selected scene but reloads the browser session.
+**Try it first:** Open the wave demo in a WebGL-capable browser, then drag in the ocean view to change the swell. Watch the ship roll and compare it with the stabilized platform. No account or installation is needed. The simulator opens in English by default. Use the language button to switch between English and Traditional Chinese in one click. Switching keeps the selected scene but reloads the browser session. If the code is blocked or WebGL 2 is unavailable, the page still shows a simulator capture with links to the source and verification results.
 
 [![Marine compensation: the ship rolls in the ocean view while the six-actuator platform stays closer to level](docs/screenshots/marine-compensation.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=marine&intro=en&lang=en)
 

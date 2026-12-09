@@ -1,3 +1,4 @@
+import { locale } from "../lib/locale";
 import { Hand } from "lucide-react";
 import type { WorldId } from "../lib/worlds/types";
 
@@ -24,7 +25,7 @@ export function WorldCue({ id, unavailable }: { id: WorldId; unavailable: boolea
   return (
     <div className="world-cue" id="scene-gesture-tip" hidden={unavailable}>
       <Hand size={18} aria-hidden="true" />
-      <div><strong>直接拖曳{guide.target}</strong><span>{guide.single}</span></div>
+      <div><strong>直接拖曳{locale === "en" ? " " : ""}{guide.target}</strong><span>{guide.single}</span></div>
     </div>
   );
 }

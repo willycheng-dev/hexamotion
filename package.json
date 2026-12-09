@@ -13,7 +13,9 @@
     "start": "node scripts/serve-local.mjs",
     "lint": "oxlint app lib scripts tests",
     "format": "oxfmt",
-    "test": "tsx --test tests/multiball.ts tests/launch.ts tests/circle.ts tests/v2.ts tests/dynamics.ts tests/applications.ts tests/worlds.ts tests/workspace-route.ts tests/world-gestures.ts tests/actuator-orientation.ts"
+    "typecheck": "tsc --noEmit --incremental false",
+    "test:pages": "node tests/pages-smoke.cjs",
+    "test": "node --import tsx --test tests/multiball.ts tests/launch.ts tests/circle.ts tests/v2.ts tests/dynamics.ts tests/applications.ts tests/worlds.ts tests/workspace-route.ts tests/world-gestures.ts tests/actuator-orientation.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.7.0",

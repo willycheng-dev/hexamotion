@@ -35,6 +35,7 @@ import { SceneSoundstage } from "../lib/scene-sound";
 import { ActuatorAudio } from "../lib/actuator-audio";
 import { APPLICATIONS, ApplicationSession, type ApplicationId } from "../lib/applications";
 import { WorldScreen } from "./world-screen";
+import { settleLaunchPreview } from "./launch-state";
 import { isWorld, type WorldId } from "../lib/worlds/types";
 import { ApplicationInstrument } from "./application-instrument";
 import { bindDeckPush } from "../lib/deck-gesture";
@@ -135,6 +136,11 @@ export default function Studio({
     [error, setError] = useState(""),
     [, refresh] = useState(0),
     [fps, setFps] = useState(0);
+  useEffect(() => {
+    if (!running) return;
+    if (error) settleLaunchPreview(/WebGL|graphics context/i.test(error) ? "webgl-unavailable" : "scene-error");
+    else if (ready && !isWorld(requestedScene)) settleLaunchPreview("ready");
+  }, [ready, running, requestedScene, error]);
   const compact = useCompactViewport();
   const [drive, setDrive] = useState<Drive>("tilt"),
     [stick, setStick] = useState<Stick>({ x: 0, y: 0 }),
@@ -607,7 +613,7 @@ export default function Studio({
           <SceneIcon aria-hidden="true" />
           <div>
             <small>{mobileHeaderState || info.en.toUpperCase()}</small>
-            <h1>{info.title}</h1>
+            <h1>{locale === "en" && active === "marine" ? "Wave control" : info.title}</h1>
           </div>
         </div>
         <div className="mobile-actions">
@@ -723,12 +729,12 @@ export default function Studio({
         {showMarineIntro && requestedScene === "marine" && (
           <aside className="marine-intro" lang="en" aria-label="Marine demo quick start">
             <div>
-              <strong>Can a platform stay level on a rolling ship?</strong>
-              <p>Drag up on the ocean to increase the swell. Compare the ship’s tilt with the stabilized platform.</p>
+              <strong className="marine-intro-wide">Can a platform stay level on a rolling ship?</strong>
+              <p>Drag up on the sea. Compare ship and deck tilt.</p>
             </div>
             <nav aria-label="Project links">
               <a href="https://github.com/willycheng-dev/hexamotion" target="_blank" rel="noopener">
-                Source on GitHub ↗
+                Source on GitHub
               </a>
               <a href="/?reference=verification">Test results</a>
             </nav>
@@ -772,7 +778,7 @@ export default function Studio({
                   >
                     {cameras.map(([v, t]) => (
                       <option value={v} key={v}>
-                        {t}視角
+                        {t}{locale === "zh-Hant" ? "視角" : ""}
                       </option>
                     ))}
                   </select>

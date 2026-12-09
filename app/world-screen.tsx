@@ -5,6 +5,7 @@ import { Camera, Clapperboard, ExternalLink, Volume2, VolumeX } from "lucide-rea
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { WorldCue } from "./world-cue";
+import { settleLaunchPreview } from "./launch-state";
 import { useWorldGesture } from "./use-world-gesture";
 import { worldDisplay, reading } from "../lib/worlds/display";
 import { soundLabels } from "../lib/scene-sound";
@@ -94,6 +95,7 @@ export function WorldScreen({
         powerPreference: "high-performance",
       });
     } catch {
+      settleLaunchPreview("webgl-unavailable");
       error("此裝置無法建立情境視窗。");
       setLoading(false);
       return;
@@ -131,6 +133,7 @@ export function WorldScreen({
         visibleWorld.current = waitingForFrame.current;
         waitingForFrame.current = null;
         setLoading(false);
+        settleLaunchPreview("ready");
       }
     }
     drawRef.current = draw;
@@ -166,6 +169,7 @@ export function WorldScreen({
         manager.onError = () => {
           if (!cancelled) {
             failed = true;
+            settleLaunchPreview("scene-error");
             error("情境素材載入失敗，請重新載入。");
             setLoading(false);
           }
@@ -184,6 +188,7 @@ export function WorldScreen({
         drawRef.current?.();
       } catch (e) {
         if (!cancelled) {
+          settleLaunchPreview("scene-error");
           error(e instanceof Error ? e.message : "場景模型無法載入");
           setLoading(false);
         }
