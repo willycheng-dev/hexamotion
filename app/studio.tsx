@@ -105,6 +105,9 @@ export default function Studio({
   setDialog,
   onSceneChange,
 }: StudioProps) {
+  const [showMarineIntro] = useState(
+    () => new URLSearchParams(window.location.search).get("intro") === "en",
+  );
   const activeWorkspace = useRef(running);
   const sessionVisibility = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
@@ -716,6 +719,20 @@ export default function Studio({
             <b>240 Hz</b>
           </button>
         </div>
+        {showMarineIntro && requestedScene === "marine" && (
+          <aside className="marine-intro" lang="en" aria-label="Marine demo quick start">
+            <div>
+              <strong>Can a platform stay level on a rolling ship?</strong>
+              <p>Drag up on the ocean to increase the swell. Compare the ship’s tilt with the stabilized platform.</p>
+            </div>
+            <nav aria-label="Project links">
+              <a href="https://github.com/willycheng-dev/hexamotion" target="_blank" rel="noopener">
+                Source on GitHub ↗
+              </a>
+              <a href="/?reference=verification">Test results</a>
+            </nav>
+          </aside>
+        )}
         <div className={isWorld(active) ? "workspace has-world" : "workspace"} ref={workspace}>
           {e && isWorld(active) && (
             <WorldScreen

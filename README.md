@@ -1,6 +1,6 @@
 # HEXAMOTION
 
-[Try the wave demo](https://willycheng-dev.github.io/hexamotion/?scene=marine) · [All scenarios](https://willycheng-dev.github.io/hexamotion/) · [繁體中文](#繁體中文) · [MIT license](LICENSE)
+[Try the wave demo](https://willycheng-dev.github.io/hexamotion/?scene=marine&intro=en) · [All scenarios](https://willycheng-dev.github.io/hexamotion/) · [繁體中文](#繁體中文) · [MIT license](LICENSE)
 
 HEXAMOTION is a browser-based simulator of a six-axis Stewart platform. Six extendable legs tilt, lift, or steady a deck. The application and the mechanism run side by side, so you can see how the legs respond as you change the inputs.
 
