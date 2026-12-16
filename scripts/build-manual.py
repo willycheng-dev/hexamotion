@@ -7,7 +7,9 @@ import argparse
 import hashlib
 import html
 import json
+import os
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -145,6 +147,10 @@ for kind, data in parsed:
         story.append(Paragraph(inline(data,True),styles[kind]))
         html_body.append(f'<p class="{kind}">{inline(data)}</p>')
 pdf=OUT/'stewart-playground-manual.pdf'
+# Give identical manual revisions repeatable PDF timestamps and file IDs.
+# Respect a timestamp supplied by a reproducible-build environment.
+revision_time = datetime.fromisoformat(meta['updated']).replace(tzinfo=timezone.utc)
+os.environ.setdefault('SOURCE_DATE_EPOCH', str(int(revision_time.timestamp())))
 ManualDoc(str(pdf)).multiBuild(story)
 css='''*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f4f7fa;color:#233746;font:17px/1.85 system-ui,"Microsoft JhengHei",sans-serif}header{background:#202425;color:white;padding:18px 5%;display:flex;gap:20px;align-items:center;flex-wrap:wrap}header a{color:#ffc3a5}aside{position:fixed;top:95px;bottom:20px;width:255px;padding:18px 25px;overflow:auto}aside a{display:block;font-size:14px;padding:5px 0}a{color:#176b7b;text-decoration:none}a:hover{text-decoration:underline}main{max-width:1000px;margin:38px 35px 80px 290px;padding:45px 55px;background:white;border-radius:14px;box-shadow:0 8px 35px #1c485810}h1{font-size:36px;line-height:1.45;color:#153c51}h2{font-size:27px;border-top:1px solid #dce7ec;padding-top:36px;margin-top:55px;scroll-margin-top:25px}h3{font-size:21px;color:#9b4322;margin-top:32px}h4{font-size:18px}p{margin:12px 0}.item{padding-left:16px}code{font-size:.88em;color:#25637d;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#eef4f7;padding:18px;border-radius:6px;overflow-wrap:anywhere}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:20px 0}td,th{padding:12px;text-align:left;border:1px solid #d5e0e7;vertical-align:top}th{background:#353b3d;color:white}tr:nth-child(even){background:#f1f6f8}@media(max-width:900px){aside{position:static;width:auto;margin:15px;background:white;max-height:260px}main{margin:15px;padding:25px}h1{font-size:28px}h2{font-size:23px}}@media print{body{background:white;font-size:11pt}header,aside{display:none}main{margin:0;padding:0;box-shadow:none;max-width:none}h2{break-before:page;border:0}table,pre{break-inside:avoid}}'''
 page='<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+TITLE+'</title><script type="module" src="/reference-entry.js"></script><style>'+css+'</style><header><b>HEXAMOTION / 系統手冊</b><a href="/">返回模擬器</a><a href="stewart-playground-manual.pdf" download>下載完整 PDF</a><a href="stewart-playground-manual.md" download>下載文字原稿</a></header><aside aria-label="章節目錄">'+''.join(nav)+'</aside><main>'+''.join(html_body)+'</main></html>'

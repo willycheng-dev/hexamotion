@@ -45,13 +45,6 @@
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     overflow: hidden;
     overscroll-behavior: contain;
-    animation: sheet-arrive 0.19s ease-out;
-  }
-  @keyframes sheet-arrive {
-    from {
-      opacity: 0.5;
-      transform: translateY(14px);
-    }
   }
   .studio-dialog::backdrop {
     background: #070a0b99;
@@ -117,151 +110,6 @@
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scroll-padding-block: 12px;
-  }
-  .studio-dialog.wide .sheet-body {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    padding-bottom: 0;
-    overflow: hidden;
-  }
-  .catalog-filters {
-    background: #191e20;
-    padding-bottom: 8px;
-  }
-  .studio-dialog .catalog-search {
-    min-height: 44px;
-    padding: 0 12px;
-    margin: 0;
-    border-radius: 10px;
-  }
-  .catalog-search input {
-    font-size: 16px;
-    min-width: 0;
-    touch-action: manipulation;
-    color-scheme: dark;
-  }
-  .mobile-categories {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 5px;
-  }
-  .mobile-categories button {
-    flex: 1;
-    padding: 0 4px;
-    text-align: center;
-    min-height: 44px;
-    font-size: 14px;
-    font-weight: 600;
-    border-radius: 9px;
-    color: #b6bfb9;
-    background: transparent;
-    border: 1px solid transparent;
-  }
-  .mobile-categories button[aria-pressed="true"] {
-    color: #ffaf87;
-    background: #382c27;
-    border-color: #715042;
-  }
-  .studio-dialog .catalog-grid {
-    min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    align-content: start;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-    padding: 1px 1px 14px;
-  }
-  .studio-dialog .catalog-item {
-    position: relative;
-    display: grid;
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
-    align-items: stretch;
-    text-align: left;
-    gap: 0;
-    padding: 0;
-    overflow: hidden;
-    border-radius: 10px;
-    border: 1px solid #3b4747;
-    background: #242b2d;
-  }
-  .studio-dialog .catalog-item.selected {
-    border-color: #ff9f73;
-    box-shadow: inset 0 0 0 1px #ff9f7355;
-  }
-  .catalog-item .catalog-preview,
-  .catalog-item .catalog-manual {
-    width: 100%;
-    height: clamp(50px, 10dvh, 89px);
-    border-radius: 0;
-    object-fit: cover;
-    display: grid;
-  }
-  .studio-dialog .catalog-grid {
-    grid-auto-rows: clamp(64px, 8.8dvh, 82px);
-  }
-  .studio-dialog .catalog-grid .catalog-item {
-    display: block;
-    isolation: isolate;
-    height: 100%;
-    min-height: 0;
-  }
-  .catalog-grid .catalog-item > .catalog-preview,
-  .catalog-grid .catalog-item > .catalog-manual {
-    position: absolute;
-    z-index: -2;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .catalog-grid .catalog-item::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(180deg, #05080805 12%, #0710112e 42%, #081011dd 100%);
-    pointer-events: none;
-  }
-  .catalog-grid .catalog-item > div {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    right: 0;
-    color: #fff;
-  }
-  .catalog-grid .catalog-item.selected > svg {
-    border: 1px solid #382c24;
-  }
-  .catalog-item .catalog-manual {
-    background: radial-gradient(ellipse at center, #415352, #293231 62%, #212728);
-    color: #f0bd97;
-  }
-  .catalog-item > div {
-    padding: 6px 9px;
-  }
-  .catalog-item small,
-  .catalog-item p,
-  .catalog-item > svg:last-child {
-    display: none;
-  }
-  .catalog-item b {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 600;
-  }
-  .catalog-item.selected > svg:last-child {
-    display: block;
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 21px;
-    height: 21px;
-    padding: 3px;
-    background: #ffab82;
-    color: #24160f;
-    border-radius: 50%;
   }
   .studio-dialog > .mobile-dock {
     position: static;
@@ -438,13 +286,6 @@
   }
   .sheet-heading::before {
     display: none;
-  }
-  .studio-dialog .catalog-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .catalog-item .catalog-preview,
-  .catalog-item .catalog-manual {
-    height: clamp(46px, 13vh, 78px);
   }
   .sheet-body .detail-metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -4,6 +4,7 @@ import { SeismicTrace } from "./seismic-trace";
 import { Camera, Clapperboard, ExternalLink, Volume2, VolumeX } from "lucide-react";
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { GestureFeedback } from "./gesture-feedback";
 import { WorldCue } from "./world-cue";
 import { settleLaunchPreview } from "./launch-state";
 import { useWorldGesture } from "./use-world-gesture";
@@ -13,6 +14,7 @@ import type { ApplicationSession } from "../lib/applications";
 import type { LabScene } from "../lib/scene";
 import type { WorldView, WorldId } from "../lib/worlds/types";
 import { locale } from "../lib/locale";
+import { ScopeWindow } from "../lib/worlds/telemetry";
 import "./world-screen.css";
 
 const scenes = import.meta.glob<Record<string, (manager: T.LoadingManager) => WorldView>>(
@@ -50,6 +52,7 @@ function release(world: WorldView) {
 }
 export function WorldScreen({
   id,
+  notice,
   apps,
   rig,
   drawRef,
@@ -63,6 +66,7 @@ export function WorldScreen({
   visibleWorld,
 }: {
   sound: boolean;
+  notice?: string;
   toggleSound: () => void;
   visibleWorld: MutableRefObject<WorldId | null>;
   stick: { x: number; y: number };
@@ -81,10 +85,18 @@ export function WorldScreen({
     live = useRef<WorldView | null>(null),
     env = useRef<T.WebGLRenderTarget | null>(null);
   const [problem, error] = useState(""),
-    [loading, setLoading] = useState(true),
+    [rendered, setRendered] = useState<WorldId | null>(null),
     [retry, setRetry] = useState(0);
+  // A new id arrives before the loader effect. Never expose the old world's
+  // LIVE flag (or accept motion input) under the incoming scene's heading.
+  const loading = rendered !== id && !problem;
   const unavailable = inputDisabled || loading || !!problem;
+  const hasAudio = typeof AudioContext !== "undefined";
   const inputSurface = useWorldGesture(id, unavailable, stick, onInput);
+  const scope = useRef<ScopeWindow | null>(null);
+  const first = useRef<SVGPathElement>(null);
+  const second = useRef<SVGPathElement>(null);
+  const reduction = useRef<HTMLElement>(null);
   useEffect(() => {
     const node = host.current!;
     let gl: T.WebGLRenderer;
@@ -97,7 +109,6 @@ export function WorldScreen({
     } catch {
       settleLaunchPreview("webgl-unavailable");
       error("此裝置無法建立情境視窗。");
-      setLoading(false);
       return;
     }
     renderer.current = gl;
@@ -115,24 +126,39 @@ export function WorldScreen({
     gl.domElement.setAttribute("aria-label", "即時情境三維畫面");
     let width = 0,
       height = 0;
+    let lastBackgroundFrame = 0;
     function draw() {
       const world = live.current;
       if (!world || !node.isConnected || document.hidden) return;
       const w = node.clientWidth,
         h = node.clientHeight;
       if (!w || !h) return;
-      if (w !== width || h !== height) {
+      const resized = w !== width || h !== height;
+      if (resized) {
         width = w;
         height = h;
         gl.setPixelRatio(Math.min(1.65, devicePixelRatio, Math.sqrt(1150000 / (w * h))));
         gl.setSize(w, h, false);
       }
-      world.update(apps.world, w / h);
+      const frame = apps.world;
+      const trace = scope.current?.push(frame);
+      if (trace) {
+        first.current?.setAttribute("d", trace.first);
+        second.current?.setAttribute("d", trace.second);
+        if (reduction.current) reduction.current.textContent =
+          trace.reduction === null ? "—" : trace.reduction.toFixed(1) + "%";
+      }
+      if (rig.backgroundFrameMs && !resized && !waitingForFrame.current) {
+        const now = performance.now();
+        if (now - lastBackgroundFrame < rig.backgroundFrameMs) return;
+        lastBackgroundFrame = now;
+      }
+      world.update(frame, w / h);
       gl.render(world.scene, world.camera);
       if (waitingForFrame.current) {
+        setRendered(waitingForFrame.current);
         visibleWorld.current = waitingForFrame.current;
         waitingForFrame.current = null;
-        setLoading(false);
         settleLaunchPreview("ready");
       }
     }
@@ -149,14 +175,18 @@ export function WorldScreen({
       gl.domElement.remove();
       renderer.current = null;
     };
-  }, [apps, drawRef, retry, visibleWorld]);
+  }, [apps, drawRef, retry, visibleWorld, rig]);
   useEffect(() => {
     if (!renderer.current) return;
+    scope.current = new ScopeWindow(id);
+    first.current?.removeAttribute("d");
+    second.current?.removeAttribute("d");
+    if (reduction.current) reduction.current.textContent = "—";
     let cancelled = false,
       created: WorldView | null = null;
     visibleWorld.current = null;
     waitingForFrame.current = null;
-    setLoading(true);
+    setRendered(null);
     error("");
     const init = async () => {
       try {
@@ -171,7 +201,6 @@ export function WorldScreen({
             failed = true;
             settleLaunchPreview("scene-error");
             error("情境素材載入失敗，請重新載入。");
-            setLoading(false);
           }
         };
         manager.onLoad = () => {
@@ -190,7 +219,6 @@ export function WorldScreen({
         if (!cancelled) {
           settleLaunchPreview("scene-error");
           error(e instanceof Error ? e.message : "場景模型無法載入");
-          setLoading(false);
         }
       }
     };
@@ -263,9 +291,10 @@ export function WorldScreen({
           <button
             className={"world-sound" + (sound ? " is-on" : "")}
             data-sound-toggle
+            disabled={!hasAudio}
             aria-pressed={sound}
-            aria-label={locale === "en" ? (sound ? "Mute: " : "Enable: ") + soundLabels[id] : (sound ? "關閉" : "開啟") + soundLabels[id]}
-            title={soundLabels[id]}
+            aria-label={!hasAudio ? "瀏覽器不支援音效" : locale === "en" ? (sound ? "Mute: " : "Enable: ") + soundLabels[id] : (sound ? "關閉" : "開啟") + soundLabels[id]}
+            title={!hasAudio ? "瀏覽器不支援音效" : soundLabels[id]}
             onClick={toggleSound}
           >
             {sound ? <Volume2 size={14} /> : <VolumeX size={14} />}
@@ -293,23 +322,9 @@ export function WorldScreen({
         tabIndex={unavailable ? -1 : 0}
       >
         <div className="world-webgl" ref={host} />
+        {notice && <div className="scene-notice" role="status">{notice}</div>}
         <WorldCue id={id} unavailable={unavailable} />
-        <svg
-          className="world-gesture-trace"
-          width="100%"
-          height="100%"
-          aria-hidden="true"
-          focusable="false"
-          pointerEvents="none"
-        >
-          <line className="world-gesture-chord" visibility="hidden" />
-          {[0, 1].map((i) => (
-            <g key={i}>
-              <path className="world-gesture-path" fill="none" />
-              <circle className="world-gesture-point" r="9" visibility="hidden" />
-            </g>
-          ))}
-        </svg>
+        <GestureFeedback id={id} value={stick}/>
         {id === "seismic" && <SeismicTrace apps={apps} />}
         {(id === "flight" || id === "rail" || id === "driving") && (
           <span
@@ -326,7 +341,9 @@ export function WorldScreen({
           {problem ? "OFFLINE" : loading ? "LOAD" : stopped ? "HOLD" : "LIVE"}
         </div>
         {(loading || problem) && (
-          <div className="world-loading" role="status">
+          <div className="world-loading" role="status" style={problem ? undefined : {
+            backgroundImage:"linear-gradient(#070a0ddb,#10161dcc),url("+ "/worlds/previews/" + id + ".webp)"
+          }}>
             {problem ? (
               <>
                 <span>{problem}</span>
@@ -339,13 +356,25 @@ export function WorldScreen({
         )}
       </div>
       <footer className="world-data" aria-label="同步量測">
-        <span>
-          {cap.left[0]} <b>{reading(cap.left, f)}</b>
+        <span className="measure raw">
+          <span>{cap.left[0]}</span><b>{reading(cap.left, f)}</b>
+          <svg className="scope" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">
+            <path ref={first} vectorEffect="non-scaling-stroke" />
+          </svg>
         </span>
         <i />
-        <span>
-          {cap.right[0]} <b>{reading(cap.right, f)}</b>
+        <span className="measure response">
+          <span>{cap.right[0]}</span><b>{reading(cap.right, f)}</b>
+          <svg className="scope" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">
+            <path ref={second} vectorEffect="non-scaling-stroke" />
+          </svg>
         </span>
+        {id === "marine" && <>
+          <i className="reduction-rule" />
+          <span className="measure reduction" title="過去四秒的船身與台面傾角均方根減幅">
+            <span>傾角減幅 · 4 s</span><b ref={reduction}>—</b>
+          </span>
+        </>}
         <a aria-label="情境素材來源" title="情境素材來源" href={"/?reference=credits:" + id}>
           <ExternalLink size={13} />
         </a>

@@ -18,18 +18,21 @@ type Voice = {
 
 // Six separately modulated motor/ballscrew voices. No audio assets or network access.
 export class ActuatorAudio {
-  context = new AudioContext();
-  master = this.context.createGain();
-  compressor = this.context.createDynamicsCompressor();
-  noise = this.context.createBufferSource();
+  context: AudioContext;
+  master: GainNode;
+  compressor: DynamicsCompressorNode;
+  noise: AudioBufferSourceNode;
   voices: Voice[] = [];
   enabled = false;
   volume = 0.35;
   lastUpdate = -1;
   disposed = false;
   lastImpact = -1;
-  constructor() {
-    const ctx = this.context;
+  constructor(ctx = new AudioContext()) {
+    this.context = ctx;
+    this.master = ctx.createGain();
+    this.compressor = ctx.createDynamicsCompressor();
+    this.noise = ctx.createBufferSource();
     this.master.gain.value = 0;
     this.compressor.threshold.value = -12;
     this.compressor.knee.value = 8;

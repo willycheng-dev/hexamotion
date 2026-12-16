@@ -1,9 +1,11 @@
-import { useLayoutEffect, useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState, useCallback, type CSSProperties } from "react";
 import {
   Activity,
   BookOpen,
   Box,
   Camera,
+  ClipboardCheck,
+  CodeXml,
   ChevronDown,
   ChevronRight,
   CircleHelp,
@@ -41,7 +43,7 @@ import { ApplicationInstrument } from "./application-instrument";
 import { bindDeckPush } from "../lib/deck-gesture";
 import { sceneGestureInfo } from "./scene-controls";
 import { SceneInputPanel } from "./scene-input-panel";
-import { worldGuides } from "./world-cue";
+import { GestureLesson } from "./gesture-feedback";
 import { GestureDisc, type Stick } from "./gesture-disc";
 import { Catalog, icons, Modal, ScenarioCards } from "./scenario-panels";
 
@@ -94,6 +96,7 @@ function AxisMap({ scene }: { scene?: LabScene }) {
   );
 }
 type StudioProps = {
+  inspection?: boolean;
   running: boolean;
   requestedScene: ApplicationId;
   dialog: Dialog;
@@ -101,6 +104,7 @@ type StudioProps = {
   onSceneChange: (scene: ApplicationId, replace?: boolean) => void;
 };
 export default function Studio({
+  inspection = false,
   running,
   requestedScene,
   dialog,
@@ -123,6 +127,7 @@ export default function Studio({
     drawWorld = useRef<(() => void) | null>(null),
     engine = useRef<Engine | null>(null),
     visibleWorld = useRef<WorldId | null>(null),
+    prepared = useRef<AudioContext | null>(null),
     audio = useRef<ActuatorAudio | null>(null),
     soundstage = useRef<SceneSoundstage | null>(null),
     muted = useRef(false);
@@ -142,6 +147,7 @@ export default function Studio({
     else if (ready && !isWorld(requestedScene)) settleLaunchPreview("ready");
   }, [ready, running, requestedScene, error]);
   const compact = useCompactViewport();
+  const hasAudio = typeof AudioContext !== "undefined";
   const [drive, setDrive] = useState<Drive>("tilt"),
     [stick, setStick] = useState<Stick>({ x: 0, y: 0 }),
     [active, setActive] = useState<ApplicationId>("manual");
@@ -206,6 +212,16 @@ export default function Studio({
         if (requested && isWorld(requested) && apps.select(requested)) {
           scene.setApplication(requested);
           setActive(requested);
+          // A deep link can make a drag the very first interaction. Prepare an
+          // empty, suspended context during scene loading, before that drag.
+          // No oscillators, output graph or resume until a user action.
+          if (typeof AudioContext !== "undefined" && !muted.current && !audio.current && activeWorkspace.current && !document.hidden) {
+            try {
+              const ctx = new AudioContext();
+              prepared.current = ctx;
+              void ctx.suspend().catch(() => {});
+            } catch { /* Some browsers require construction inside the gesture. */ }
+          }
         } else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
           try {
             if (!sessionStorage.getItem("hexamotion-inspected")) {
@@ -309,6 +325,8 @@ export default function Studio({
       soundstage.current = null;
       void audio.current?.dispose();
       audio.current = null;
+      void prepared.current?.close().catch(() => {});
+      prepared.current = null;
       clearTimeout(timer.current);
       engine.current = null;
     };
@@ -316,6 +334,12 @@ export default function Studio({
   const e = engine.current,
     s = e?.sim,
     sc = e?.scene;
+  useLayoutEffect(() => {
+    sc?.setInspection(inspection);
+  }, [sc, inspection]);
+  useLayoutEffect(() => {
+    if (sc) sc.backgroundFrameMs = dialog === "catalog" || dialog === "help" ? 40 : 0;
+  }, [sc, dialog]);
   const cancelDemo = () => {
     if (!demo.current || !s) return;
     demo.current = 0;
@@ -346,6 +370,7 @@ export default function Studio({
   };
   const input = (x: number, y: number) => {
     if (!e || busy || (isWorld(active) && stopped)) return;
+    if (toast === "場景輸入已置中" || toast === "六軸指令已回原點") setToast("");
     if (!manual) {
       e.apps.setInput(x, y);
       setStick({ x, y });
@@ -407,6 +432,8 @@ export default function Studio({
     setThrowing(false);
     demo.current = 0;
     if (!e.apps.select(id)) return;
+    clearTimeout(timer.current);
+    setToast("");
     e.scene.setApplication(id);
     if (id !== "manual" && userAction) enableSceneSound();
     setActive(id);
@@ -418,10 +445,10 @@ export default function Studio({
     if (!userAction || matchMedia(compactViewport).matches) return;
     requestAnimationFrame(() => {
       const b = workspace.current?.getBoundingClientRect();
-      if (b && (b.top < 0 || b.top > innerHeight))
-        workspace.current?.scrollIntoView({
+      if (b && (b.top < 80 || b.top > innerHeight))
+        window.scrollTo({
+          top: 0,
           behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-          block: "start",
         });
     });
   };
@@ -429,6 +456,11 @@ export default function Studio({
     if (running && ready && engine.current && requestedScene !== engine.current.apps.current.id)
       select(requestedScene, false);
   }, [requestedScene, ready, running]);
+  // Keep the library out of the live telemetry render loop.
+  const sceneActions = useRef({ select, setDialog });
+  useLayoutEffect(() => { sceneActions.current = { select, setDialog } });
+  const openScene = useCallback((id: ApplicationId) => sceneActions.current.select(id), []);
+  const browseScenes = useCallback(() => sceneActions.current.setDialog("catalog"), []);
   const stop = () => {
     if (!s || !e) return;
     if (s.estop) {
@@ -454,7 +486,8 @@ export default function Studio({
   };
   async function audioMode(on: boolean) {
     try {
-      const a = (audio.current ??= new ActuatorAudio());
+      const a = (audio.current ??= new ActuatorAudio(prepared.current ?? undefined));
+      prepared.current = null;
       soundstage.current ??= new SceneSoundstage(a.context, a.master);
       if (!on) soundstage.current.quiet();
       await a.setEnabled(on);
@@ -470,7 +503,7 @@ export default function Studio({
     }
   }
   function enableSceneSound() {
-    if (muted.current) return;
+    if (muted.current || !hasAudio) return;
     if (!audio.current?.enabled) void audioMode(true);
     else if (audio.current.context.state === "suspended")
       void audio.current.context.resume().catch(() => {});
@@ -604,6 +637,7 @@ export default function Studio({
   return (
     <div
       className="studio"
+      data-compact={compact}
       onPointerDownCapture={engage}
       onClickCapture={engage}
       onKeyDownCapture={engage}
@@ -616,11 +650,18 @@ export default function Studio({
             <h1>{locale === "en" && active === "marine" ? "Wave control" : info.title}</h1>
           </div>
         </div>
+        {compact && showMarineIntro && requestedScene === "marine" && (
+          <nav className="mobile-references" aria-label="Project links">
+            <a href="https://github.com/willycheng-dev/hexamotion" target="_blank" rel="noopener" aria-label="Source on GitHub" title="Source on GitHub"><CodeXml size={17} /></a>
+            <a href="/?reference=verification" aria-label="Test results" title="Test results"><ClipboardCheck size={17} /></a>
+          </nav>
+        )}
         <div className="mobile-actions">
           <button
             type="button"
             data-sound-toggle
-            aria-label={sound ? "關閉音效" : "開啟音效"}
+            disabled={!hasAudio}
+            aria-label={!hasAudio ? "瀏覽器不支援音效" : sound ? "關閉音效" : "開啟音效"}
             aria-pressed={sound}
             onClick={audioSwitch}
           >
@@ -649,6 +690,10 @@ export default function Studio({
       </header>
       <header className="mast">
         <div className="mast-inner">
+          <div className="deck-heading">
+            <SceneIcon size={25} />
+            <div><span>{info.en}</span><h1>{info.title}</h1></div>
+          </div>
           <nav aria-label="控制艙工具" className={mobileNav ? "mast-nav open" : "mast-nav"}>
             <button
               className={dialog === "catalog" ? "nav-active" : ""}
@@ -666,13 +711,19 @@ export default function Studio({
             </button>
           </nav>
           <div className="mast-right">
+            <button className="engine-status" onClick={() => setDialog("telemetry")}>
+              <span className={"signal " + (!ready || stopped ? "off" : "")} />
+              <span>{!ready ? "引擎啟動中" : s?.estop ? "致動器制動" : s?.paused ? "模擬已暫停" : demo.current ? "啟動行程自檢" : "物理引擎運行中"}</span>
+              <b>240 Hz</b>
+            </button>
             <button
               data-sound-toggle
+              disabled={!hasAudio}
               aria-pressed={sound}
               onClick={audioSwitch}
               className={"icon-btn" + (sound ? " lit" : "")}
-              aria-label={sound ? "關閉音效" : "開啟音效"}
-              title={sound ? "關閉音效" : "開啟音效"}
+              aria-label={!hasAudio ? "瀏覽器不支援音效" : sound ? "關閉音效" : "開啟音效"}
+              title={!hasAudio ? "瀏覽器不支援音效" : sound ? "關閉音效" : "開啟音效"}
             >
               {sound ? <Volume2 /> : <VolumeX />}
             </button>
@@ -704,33 +755,10 @@ export default function Studio({
         </div>
       </header>
       <main className="studio-main">
-        <div className="page-head">
-          <div>
-            <span className="eyebrow">
-              <i />
-              MOTION WORKSPACE
-            </span>
-            <h1>六軸運動控制艙</h1>
-          </div>
-          <button className="engine-status" onClick={() => setDialog("telemetry")}>
-            <span className={"signal " + (!ready || stopped ? "off" : "")} />
-            {!ready
-              ? "引擎啟動中"
-              : s?.estop
-                ? "致動器制動"
-                : s?.paused
-                  ? "模擬已暫停"
-                  : demo.current
-                    ? "啟動行程自檢"
-                    : "物理引擎運行中"}
-            <b>240 Hz</b>
-          </button>
-        </div>
-        {showMarineIntro && requestedScene === "marine" && (
+        {!compact && showMarineIntro && requestedScene === "marine" && (
           <aside className="marine-intro" lang="en" aria-label="Marine demo quick start">
             <div>
               <strong className="marine-intro-wide">Can a platform stay level on a rolling ship?</strong>
-              <p>Drag up on the sea. Compare ship and deck tilt.</p>
             </div>
             <nav aria-label="Project links">
               <a href="https://github.com/willycheng-dev/hexamotion" target="_blank" rel="noopener">
@@ -744,6 +772,7 @@ export default function Studio({
           {e && isWorld(active) && (
             <WorldScreen
               id={active}
+              notice={compact ? toast : ""}
               apps={e.apps}
               rig={e.scene}
               sound={sound}
@@ -754,7 +783,7 @@ export default function Studio({
               stopped={stopped}
               onInput={input}
               stick={stick}
-              inputDisabled={busy || stopped || !running}
+              inputDisabled={busy || stopped || !running || !!dialog}
             />
           )}
           <div className={"viewer" + (expanded ? " expanded" : "")} ref={stage}>
@@ -841,14 +870,21 @@ export default function Studio({
                 manual &&
                 !pushing &&
                 !throwing &&
-                camera === "orbit" &&
+                camera === "orbit" && !exploded &&
                 (["plate", "actuator"] as const).map((part) => {
                   const a = sc.projectAnchor(part);
+                  // Keep type in the margins. The leader follows the joint, even when orbiting.
+                  const leader = part === "plate" ? 0.745 - a.x : a.x - 0.245;
+                  if (leader < 0.03 || leader > 0.35 || a.y > 0.9 ||
+                      a.y < (part === "plate" ? 0.18 : 0.32)) return null;
                   return (
                     <div
                       key={part}
                       className={"machine-tag " + part}
-                      style={{ left: a.x * 100 + "%", top: a.y * 100 + "%" }}
+                      style={{
+                        left: a.x * 100 + "%", top: a.y * 100 + "%",
+                        "--leader": leader * 100 + "cqw",
+                      } as CSSProperties}
                     >
                       <i />
                       <button
@@ -902,6 +938,7 @@ export default function Studio({
               <div className="view-toolbar">
                 <button
                   className={!throwing && !pushing ? "active" : ""}
+                  title="環視"
                   onClick={() => tool("orbit")}
                   aria-pressed={!throwing && !pushing}
                 >
@@ -911,6 +948,7 @@ export default function Studio({
                 <button
                   className={throwing ? "active" : ""}
                   disabled={busy}
+                  title="投球"
                   onClick={() => tool("throw")}
                   aria-pressed={throwing}
                 >
@@ -920,6 +958,7 @@ export default function Studio({
                 <button
                   className={pushing ? "active" : ""}
                   disabled={busy}
+                  title="推台"
                   onClick={() => tool("push")}
                   aria-pressed={pushing}
                 >
@@ -929,6 +968,7 @@ export default function Studio({
                 <em />
                 <button
                   className={xray ? "active" : ""}
+                  title="透視"
                   onClick={() => tool("xray")}
                   aria-pressed={xray}
                 >
@@ -937,6 +977,7 @@ export default function Studio({
                 </button>
                 <button
                   className={exploded ? "active" : ""}
+                  title="分解"
                   onClick={() => tool("explode")}
                   aria-pressed={exploded}
                 >
@@ -1069,7 +1110,7 @@ export default function Studio({
                 value={stick}
                 onMove={input}
                 onCenter={home}
-                disabled={busy || stopped || !running}
+                disabled={busy || stopped || !running || !!dialog}
                 frame={e.apps.world}
               />
             ) : (
@@ -1092,7 +1133,7 @@ export default function Studio({
                   </div>
                   <GestureDisc
                     value={stick}
-                    disabled={!running || busy || (isWorld(active) && stopped)}
+                    disabled={!running || busy || !!dialog || (isWorld(active) && stopped)}
                     onMove={input}
                     onTwist={twist}
                     onCenter={home}
@@ -1147,7 +1188,8 @@ export default function Studio({
                           )
                         : 0;
                   return (
-                    <button key={i} title={"檢視 A0" + (i + 1)} onClick={() => inspectLeg(i)}>
+                    <button key={i} data-limit={!!a && (pct < 5 || pct > 95)}
+                      title={"檢視 A0" + (i + 1)} onClick={() => inspectLeg(i)}>
                       <span>A0{i + 1}</span>
                       <span className="track">
                         <i style={{ width: pct + "%" }} />
@@ -1195,7 +1237,8 @@ export default function Studio({
             </button>
           </div>
         )}
-        <ScenarioCards selected={active} choose={select} showAll={() => setDialog("catalog")} />
+        <ScenarioCards selected={active} choose={openScene} showAll={browseScenes}
+          enabled={running && !dialog} stopped={!!s?.estop} compact={compact} />
         <footer className="bottom">
           <span>
             <span className="signal" />{" "}
@@ -1218,24 +1261,24 @@ export default function Studio({
         </footer>
       </main>
       {navigation}
-      {toast && (
+      {toast && !(compact && e && isWorld(active)) && (
         <div className="toast" role="status">
           {toast}
         </div>
       )}
-      {dialog === "catalog" && (
+      {dialog === "catalog" && ready && (
         <Modal
           quickStop={sheetStop}
           navigation={navigation}
-          title="選擇應用場景"
+          title="場景庫"
           kicker="SCENARIO LIBRARY"
           close={() => setDialog(null)}
           wide
         >
-          <Catalog compact={compact} selected={active} choose={select} />
+          <Catalog compact={compact} selected={active} choose={openScene} enabled={running} stopped={!!s?.estop} />
         </Modal>
       )}
-      {dialog === "help" && (
+      {dialog === "help" && ready && (
         <Modal
           quickStop={sheetStop}
           navigation={navigation}
@@ -1243,11 +1286,11 @@ export default function Studio({
           kicker="GESTURE GUIDE"
           close={() => setDialog(null)}
         >
+          {isWorld(active) && <GestureLesson key={active} id={active} />}
           <div className="guide">
             {isWorld(active) && (
               <>
-                <div><Hand size={20} /><div><h3>在實景上操控</h3><p>{worldGuides[active].single}。從畫面任意位置開始，放開會保持指令，雙點實景回中。</p></div></div>
-                <div><Gamepad2 size={20} /><div><h3>雙指操作</h3><p>{worldGuides[active].pair}</p></div></div>
+                <div><Hand size={20} /><div><h3>在實景上操控</h3><p>從畫面任意位置開始拖動。放開會保持指令，雙點實景回中。</p></div></div>
                 <div><SlidersHorizontal size={20} /><div><h3>精密操控 · {sceneGestureInfo[active].name}</h3><p>展開輸入回饋旁的「精密操控」可使用專屬儀器。{sceneGestureInfo[active].hint}</p></div></div>
                 <div><Crosshair size={20} /><div><h3>滑鼠與鍵盤</h3><p>按住 Shift 拖曳實景可降低靈敏度。聚焦實景後用方向鍵微調，按 Home 歸零。</p></div></div>
               </>

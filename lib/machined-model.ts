@@ -15,13 +15,48 @@ const seal = "#181c20",
   orange = "#ed591c",
   inset = "#272c30",
   ceramic = "#d6d4c9";
-type Finish = "machined" | "polished" | "coated" | "rubber";
+type Finish = "machined" | "polished" | "coated" | "rubber" | "satin";
 const finishSettings: Record<Finish, [number, number]> = {
-  machined: [0.85, 0.33],
-  polished: [0.96, 0.17],
-  coated: [0.42, 0.39],
+  machined: [0.87, 0.29],
+  polished: [0.94, 0.145],
+  coated: [0.45, 0.36],
   rubber: [0.05, 0.64],
+  satin: [0.69, 0.62],
 };
+
+// Parallel finishing passes on the base casting. Map in local metres so a
+// change of camera or platform pose never makes the grain swim across the part.
+function brushedFinish(geometry: T.BufferGeometry) {
+  const pos = geometry.getAttribute("position");
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uv[i * 2] = pos.getX(i) / .48;
+    uv[i * 2 + 1] = (pos.getY(i) + pos.getZ(i)) / .48;
+  }
+  geometry.setAttribute("uv", new T.BufferAttribute(uv, 2));
+  const n = 512;
+  const pixels = new Uint8Array(n * n * 4);
+  let seed = 6061;
+  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let y = 0; y < n; y++) {
+    const grain = 192 + rand() * 47;
+    let streak = 0;
+    for (let x = 0; x < n; x++) {
+      streak = streak * .94 + (rand() - .5) * 8;
+      const i = (y*n+x)*4;
+      pixels[i] = pixels[i+1] = pixels[i+2] = Math.min(255,grain+streak+rand()*6);
+      pixels[i+3] = 255;
+    }
+  }
+  const texture = new T.DataTexture(pixels, n, n);
+  texture.wrapS = texture.wrapT = T.RepeatWrapping;
+  texture.generateMipmaps = true;
+  texture.minFilter = T.LinearMipmapLinearFilter;
+  texture.magFilter = T.LinearFilter;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 // Keep each rigid subassembly to one draw call per surface finish. Geometry stays
 // in metres, in the local frame of the corresponding physical component.
@@ -137,6 +172,11 @@ class Batch {
         geo,
         new T.MeshStandardMaterial({ vertexColors: true, metalness, roughness }),
       );
+      if (finish === "satin") {
+        const brush = brushedFinish(geo);
+        m.material.map = brush;
+        m.material.roughnessMap = brush;
+      }
       m.name = finish;
       m.castShadow = true;
       m.receiveShadow = true;
@@ -302,7 +342,7 @@ export function makePlates(g: Geometry) {
     r = g.topRadius + 0.043;
   base.add(plate(R - 0.007, -0.046, 0.015, 0, 0.002, true), graphite, "coated");
   base.add(plate(R, -0.031, 0.061, 0, 0.0035, true), graphite, "coated");
-  base.add(plate(R - 0.002, 0.027, 0.008, 0, 0.001, true), "#717b7e", "machined");
+  base.add(plate(R - 0.002, 0.027, 0.008, 0, 0.001, true), "#647078", "satin");
   // Socket-head screws, adjustable feet, elastomer isolators, and clevis pin bearings.
   for (let i = 0; i < 6; i++) {
     const a = (TAU * i) / 6,
@@ -524,10 +564,15 @@ export function makeInstrumentFloor() {
   const floor = new T.Mesh(
     plane,
     new T.ShaderMaterial({
-      uniforms: { showGrid: { value: 1 } },
+      uniforms: { showGrid: { value: 1 }, inspection: { value: 0 } },
       vertexShader: `varying vec2 ground;void main(){ground=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-      fragmentShader: `varying vec2 ground; uniform float showGrid;
+      fragmentShader: `varying vec2 ground; uniform float showGrid, inspection;
       float grid(vec2 p){vec2 w=max(fwidth(p),vec2(.0001));vec2 d=abs(fract(p-.5)-.5)/w;return 1.-min(1.,min(d.x,d.y));}
+      float grain(vec2 p){
+        vec3 q = fract(p.xyx*vec3(.1031,.11369,.13787));
+        q += dot(q,q.yzx+19.19);
+        return fract((q.x+q.y)*q.z)-.5;
+      }
       void main(){float r=length(ground);float fade=1.-smoothstep(.7,2.7,r);float shade=exp(-dot(ground*vec2(1.52,1.48),ground*vec2(1.52,1.48)));
       vec3 c=mix(vec3(.883,.895,.894),vec3(.810,.832,.829),shade*.46);
       c-=vec3(grid(ground*10.)*.048+grid(ground*2.)*.038)*fade*showGrid;
@@ -536,6 +581,24 @@ export function makeInstrumentFloor() {
       float angle=atan(ground.y,ground.x);
       float ticks=(1.-smoothstep(.12,.27,abs(fract(angle*60./6.2831853+.5)-.5)))*step(.565,r)*step(r,.58);
       c-=vec3((ring+ticks*.10)*fade*showGrid);
+      if(inspection<.5){
+        // Graphite cyclorama. Diffuse pools are anchored in metres, independent of orbit.
+        vec2 p=(ground-vec2(-.32,.51))*vec2(1.03,.94);
+        float pool=exp(-dot(p,p)*1.13);
+        vec2 b=(ground-vec2(.72,.43))*vec2(2.35,2.2);
+        float bounce=exp(-dot(b,b));
+        c=vec3(.056,.075,.098)+vec3(.212,.254,.298)*pool
+          +vec3(.132,.068,.034)*bounce+vec3(.11,.12,.123)*shade;
+        // Fine brushed grain and an engraved angular scale, filtered down at small sizes.
+        float fine=1.-smoothstep(.0005,.004,lw);
+        c+=grain(floor(ground*vec2(510.,1180.)))*.023*fine;
+        float major=1.-smoothstep(.004,.019,abs(fract(angle*12./6.2831853+.5)-.5));
+        float mark=major*smoothstep(.535,.54,r)*(1.-smoothstep(.581,.584,r));
+        c+=showGrid*fade*(vec3(.65,.84,1.)*(ring*.73+ticks*.16
+         +.029*grid(ground*10.)+.021*grid(ground*2.))
+         +vec3(.8,.39,.13)*mark*.72);
+        c*=.50+.5*smoothstep(.18,.54,r);
+      }
       gl_FragColor=vec4(c,1.);}`,
       toneMapped: false,
     }),

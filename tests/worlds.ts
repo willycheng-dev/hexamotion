@@ -5,10 +5,28 @@ import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { APPLICATIONS, ApplicationSession } from "../lib/applications";
 import { DT, Simulation } from "../lib/simulation";
 import { DEG, HOME, ik } from "../lib/kinematics";
+import { ScopeWindow } from "../lib/worlds/telemetry";
 import { raceCourse, raceLapLength } from "../lib/worlds/race-course";
 import { createSeismicWorld } from "../lib/worlds/seismic";
 import { sampleVesselWave } from "../lib/worlds/wave-field";
-import { worldIds, type WorldId } from "../lib/worlds/types";
+import { newWorldFrame, worldIds, type WorldId } from "../lib/worlds/types";
+
+test("The marine scope measures RMS angular reduction on simulation time", () => {
+  const trace = new ScopeWindow("marine");
+  const wave = { ...newWorldFrame(), baseRoll: 3 * DEG, basePitch: 4 * DEG, deckRoll: DEG };
+  assert.equal(trace.push(wave)?.reduction, null);
+  assert.equal(trace.push(wave), null, "paused samples are ignored");
+  for (let i = 1; i < 80; i++) trace.push({ ...wave, t: i / 20 });
+  const reading = trace.push({ ...wave, t: 4 });
+  assert.ok(reading && Math.abs((reading.reduction ?? 0) - 80) < .001);
+  assert.match(reading.first, /L120\.0 3\.0$/);
+  assert.match(reading.second, /L120\.0 15\.0$/);
+  assert.equal(trace.push({ ...wave, t: 8 })?.reduction, null, "no bridging gaps");
+  assert.equal(trace.push({ ...wave, t: 0 })?.reduction, null, "restart resets the window");
+  const idle = new ScopeWindow("marine");
+  for (let i = 0; i < 120; i++)
+    assert.equal(idle.push({ ...newWorldFrame(), t: i / 20 })?.reduction, null);
+});
 
 function near(actual: number, expected: number, tolerance = 1e-8) {
   assert.ok(

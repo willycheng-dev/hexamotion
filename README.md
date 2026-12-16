@@ -1,6 +1,6 @@
 # HEXAMOTION
 
-[Try the wave demo](https://willycheng-dev.github.io/hexamotion/?scene=marine&intro=en&lang=en) · [All scenarios](https://willycheng-dev.github.io/hexamotion/?lang=en) · [Traditional Chinese](#繁體中文) · [MIT license](LICENSE)
+[Browse 13 scenes](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=catalog&lang=en) · [Wave demo](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=en) · [Gesture guide](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=help&lang=en) · [繁體中文](README.zh-TW.md) · [MIT license](LICENSE)
 
 HEXAMOTION is a browser-based simulator of a six-axis Stewart platform. Six extendable legs tilt, lift, or steady a deck. The application and the mechanism run side by side, so you can see how the legs respond as you change the inputs.
 
@@ -17,7 +17,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open http://localhost:4186/. Development defaults to English; run `pnpm dev --mode zh` for Traditional Chinese. To try switching languages with one click locally, build the site and serve `dist` with `pnpm start`.
+Open http://localhost:4186/. Development defaults to English. Run `pnpm dev --mode zh` for Traditional Chinese. To try switching languages with one click locally, build the site and serve `dist` with `pnpm start`.
 
 ## Take it for a spin
 
@@ -36,11 +36,21 @@ Open http://localhost:4186/. Development defaults to English; run `pnpm dev --mo
 
 The other nine scenarios cover telescope alignment, spacecraft docking, tilting trains, motion cinema, camera stabilization, balance testing, precision machining, vibration sweeps, and fiber-optic alignment. Each scene has its own gestures, live measurements, and synthesized sound. Read the [English guide](https://willycheng-dev.github.io/hexamotion/?reference=manual&lang=en) or the [English verification results](https://willycheng-dev.github.io/hexamotion/?reference=verification&lang=en). The original full system manual remains in Traditional Chinese.
 
+## Scene library and 26 gesture demonstrations
+
+[![Telescope preview with the platform tilt trace and scene selector](docs/screenshots/library-en.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=optics&sheet=catalog&lang=en)
+
+In the [interactive scene library](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=catalog&lang=en), swipe across the preview to change scenes. Drag the orange playhead to inspect the measurement at that instant. Select the eye to preview another scene or select its title to enter. Each silent clip was recorded from the simulator. The live scene takes over when you enter.
+
+Open the hand icon by the input readings to watch a one- or two-finger demonstration. Try twisting two fingers over the ocean to change the direction of the waves, then spread them apart to increase the swell. You can pause or replay the demonstration without moving the live platform.
+
 ## Controls and workspaces
 
 Drag the real-world scene to change its inputs. Drag the platform view to orbit the mechanism. Double-tap the scene to center its inputs, or focus it and press Home. Open **Precision controls** for the scene’s dedicated instruments. On a phone the two views rearrange when you rotate the device.
 
 Use **Playground** to drop a ball, draw a tracking path, try a maze, or record a run. **Engineering** shows actuator travel and loads and provides controller comparisons, fault injection, and data export.
+
+[Play on GitHub Pages](https://willycheng-dev.github.io/hexamotion/?lang=en) · [ChatGPT Sites mirror](https://hexamotion-studio.ywcheng.chatgpt.site/?lang=en)
 
 ## Test and build
 
@@ -52,6 +62,8 @@ pnpm start
 ```
 
 Open http://localhost:4187/ to serve the production build. On Windows, the repository also includes launch and stop scripts.
+
+The [visual acceptance guide](visual-qa/README.md) covers browser tests for gesture response, sample accuracy, video playback, layouts and interruption handling.
 
 ## How the simulation works
 
@@ -65,11 +77,19 @@ The project's original software and documentation are available under the [MIT L
 
 ## 繁體中文
 
-[海浪補償試玩](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant) · [場景總覽](https://willycheng-dev.github.io/hexamotion/?lang=zh-Hant) · [English](#hexamotion) · [場景截圖](#take-it-for-a-spin)
+[探索 13 種場景](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=catalog&lang=zh-Hant) · [海浪補償試玩](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant) · [手勢指南](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=help&lang=zh-Hant) · [English](README.en.md) · [ChatGPT Sites](https://hexamotion-studio.ywcheng.chatgpt.site/?lang=zh-Hant)
 
-HEXAMOTION 是可在桌面與手機瀏覽器操作的六軸 Stewart 平台模擬器。在海面調整浪況，觀察船身搖晃和台面如何維持水平；切到機構視窗，可以看到六支致動器如何伸縮。
+HEXAMOTION 是可在桌面與手機瀏覽器操作的六軸 Stewart 平台模擬器。在海面調整浪況，觀察船身搖晃和台面如何維持水平。切到機構視窗，可以看到六支致動器如何伸縮。
 
-預設以英文開啟。點選語言按鈕可切換繁體中文；切換時會重新載入頁面，並保留目前場景。
+預設以英文開啟。點選語言按鈕可切換繁體中文。切換時會重新載入頁面，並保留目前場景。
+
+## 動態場景庫與 26 組手勢示範
+
+[![海浪補償預覽、台面殘餘傾角曲線與場景清單](docs/screenshots/library-zh.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=catalog&lang=zh-Hant)
+
+打開[動態場景庫](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=catalog&lang=zh-Hant)，在預覽上左右滑動換景，拖動橘色游標查看那一刻的量測。點清單右側的眼睛只會預覽，點場景名稱就能直接進入。預覽片段由模擬器錄製，進入後改為即時操控。
+
+點輸入回饋旁的「示範」，就能觀看單指和雙指操作。以海浪補償為例，雙指旋轉可改變浪向，向外張開能增加浪高。暫停或重播示範時，平台會保留你原本的指令。重新執行測試的方法收錄在[視覺驗收工作流](visual-qa/README.md)。
 
 ## 系統摘要
 
@@ -79,20 +99,18 @@ HEXAMOTION 是可在桌面與手機瀏覽器操作的六軸 Stewart 平台模擬
 
 原始碼位於 `app/` 與 `lib/`，回歸測試位於 `tests/`。[系統手冊](docs/system-manual.md) 說明各場景的物理假設與操作方式。各項第三方模型、影像與素材的來源及授權收錄在 [場景素材目錄](public/worlds/) 中。
 
-十三種應用各有可操作的 3D 現場、直接拖曳與雙指手勢、可展開的精密儀器和程式合成立體聲。場景和六軸機構同時顯示，可直接對照輸入和平台實際反應。
-
 手機版控制艙會依方向改排兩個視窗、量測與觸控儀器。「場景」、「儀表」及「工具」能從固定導覽開啟，操作時可長按踏板並同時轉向。進階工作臺同樣固定平台視窗，透過頁籤切換操控與量測。
 
 ## 開啟已建置的網頁
 
-在 Windows 雙擊「啟動 HEXAMOTION.cmd」。需要 Node.js 22.13 或更新版本。這個啟動器會開啟 http://127.0.0.1:4187/。點頂欄的「遊樂場」或「工程臺」就能進入工作區，「場景控制」可接續原場景。手冊及下載可由頂欄的書本圖示開啟。要結束背景服務，可以雙擊「停止 HEXAMOTION.cmd」。
+從 GitHub 下載原始碼後，請先依下方步驟安裝依賴並執行 `pnpm build`。建置完成後，在 Windows 雙擊「啟動 HEXAMOTION.cmd」。需要 Node.js 22.13 或更新版本。這個啟動器會開啟 http://127.0.0.1:4187/。點頂欄的「遊樂場」或「工程臺」就能進入工作區，「場景控制」可接續原場景。手冊及下載可由頂欄的書本圖示開啟。要結束背景服務，可以雙擊「停止 HEXAMOTION.cmd」。
 
-| 首頁直達網址 | 試試這個動作 |
+| GitHub Pages 試玩 | 試試這個動作 |
 |---|---|
-| [飛行座艙](http://127.0.0.1:4187/?scene=flight) | 向右壓桿，看右機翼降低，再比較台面跟上的角度。 |
-| [賽車跑道](http://127.0.0.1:4187/?scene=driving) | 向上加速，入彎後向下煞車，左右拖曳調整走線。 |
-| [海浪補償](http://127.0.0.1:4187/?scene=marine&lang=zh-Hant) | 加大浪高，看作業船與底座搖晃，再讀補償後的台面傾角。 |
-| [建築地震試驗](http://127.0.0.1:4187/?scene=seismic) | 提高震幅，對照地基和屋頂的側移，再改變震向比較試體讀值。 |
+| [飛行座艙](https://willycheng-dev.github.io/hexamotion/?scene=flight&lang=zh-Hant) | 向右壓桿，看右機翼降低，再比較台面跟上的角度。 |
+| [賽車跑道](https://willycheng-dev.github.io/hexamotion/?scene=driving&lang=zh-Hant) | 向上加速，入彎後向下煞車，左右拖曳調整走線。 |
+| [海浪補償](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant) | 加大浪高，看作業船與底座搖晃，再讀補償後的台面傾角。 |
+| [建築地震試驗](https://willycheng-dev.github.io/hexamotion/?scene=seismic&lang=zh-Hant) | 提高震幅，對照地基和屋頂的側移，再改變震向比較試體讀值。 |
 
 在實景拖曳可直接控制場景，拖曳同步平台可環視機構。雙點實景或按 Home 歸零。各儀器可從「精密操控」展開，支援滑鼠、觸控與鍵盤。由直達連結進入時，點選喇叭或操作儀器便可啟用聲場。其餘九項與素材來源均可直接從首頁場景庫進入。情境視窗的相機可將場景、機構與同步量測合存為 PNG。各場景下方的素材連結列出模型、背景與材質的作者及授權。
 

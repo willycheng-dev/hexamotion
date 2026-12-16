@@ -84,6 +84,7 @@ const compactSnapshot = () => matchMedia(compactViewport).matches;
 type LabPane = 'inputs' | 'readings' | 'signal' | 'tools';
 
 type LabProps = {
+  inspection?: boolean;
   active: boolean;
   panel: LabPanel;
   maze?: string | null;
@@ -102,6 +103,7 @@ const panelTitles: Record<LabPanel, string> = {
 };
 
 export default function Home({
+  inspection = false,
   active,
   panel,
   maze,
@@ -296,6 +298,9 @@ export default function Home({
       setCamera('top');
     }
   }, [active, ready, panel, selectedPreset]);
+  useEffect(() => {
+    if (ready) scene.current?.setInspection(inspection);
+  }, [inspection, ready]);
 
   const labRunning = useRef(false);
   useEffect(() => {

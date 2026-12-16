@@ -85,14 +85,30 @@ export class LabScene {
   private cameraPreset = "orbit";
   private envTarget: T.WebGLRenderTarget | null = null;
   private floorMesh!: T.Mesh;
-  private defaultAngle = 35;
+  private defaultAngle = 36.6;
   workspace = new T.Group();
   trail: T.Line;
   axes = new T.AxesHelper(0.16);
   resize: ResizeObserver;
   transform: TransformControls;
   selected = -1;
-  exploded = false;
+  private separated = false;
+  private readonly key = new T.DirectionalLight();
+  private readonly rim = new T.DirectionalLight();
+  private readonly bounce = new T.HemisphereLight();
+  private readonly edge = new T.DirectionalLight(0xff9455, 1.85);
+  private readonly groundShadow = new T.ShadowMaterial({ depthWrite: false });
+  get exploded() { return this.separated; }
+  set exploded(next: boolean) {
+    if (next === this.separated) return;
+    // The upper plate is displaced 220 mm. Keep the optical centre half-way
+    // between the two assemblies without discarding the user's orbit or zoom.
+    const shift = next ? 0.11 : -0.11;
+    this.controls.target.z += shift;
+    this.camera.position.z += shift;
+    this.separated = next;
+    this.fitSensor();
+  }
   xray = false;
   showForces = false;
   heat = false;
@@ -201,6 +217,10 @@ export class LabScene {
   frame = 0;
   raf = 0;
   private renderingActive = true;
+  // A covering modal can reduce redraws of the two live WebGL canvases.
+  // Keep the physics and audio clocks independent of this presentation limit.
+  backgroundFrameMs = 0;
+  private lastBackdropFrame = 0;
   disposed = false;
   geometryKey = "";
   materials: T.Material[] = [];
@@ -248,8 +268,7 @@ export class LabScene {
     this.scene.environmentRotation.z = -0.36;
     room.dispose();
     pmrem.dispose();
-    this.scene.add(new T.HemisphereLight(0xf3f8ff, 0x8c918a, 0.64));
-    const key = new T.DirectionalLight(0xfff3da, 2.2);
+    const key = this.key;
     key.position.set(-1.4, -1.8, 3.4);
     key.castShadow = true;
     key.shadow.mapSize.set(1536, 1536);
@@ -263,21 +282,21 @@ export class LabScene {
     });
     key.shadow.normalBias = 0.001;
     key.shadow.bias = -0.00016;
-    key.shadow.radius = 3.5;
+    key.shadow.radius = 5;
     this.scene.add(key);
-    const rim = new T.DirectionalLight(0xc9e2ff, 1.55);
-    rim.position.set(1.6, 0.9, 1.8);
-    this.scene.add(rim);
+    this.edge.position.set(1.75, 1.48, .82);
+    this.scene.add(this.rim, this.edge, this.bounce);
     const floor = makeInstrumentFloor();
     this.floorMesh = floor;
     this.scene.add(floor, makeContactShadow());
     const catcher = new T.Mesh(
       new T.PlaneGeometry(8, 8),
-      new T.ShadowMaterial({ opacity: 0.15, depthWrite: false }),
+      this.groundShadow,
     );
     catcher.position.z = -0.0728;
     catcher.receiveShadow = true;
     this.scene.add(catcher);
+    this.setInspection(false);
     this.grid = new T.Object3D();
     this.scene.add(this.base, this.top, this.ghost, this.workspace, this.launchGroup);
     this.launchGroup.add(this.launchLine, this.launchMarker);
@@ -325,14 +344,11 @@ export class LabScene {
       if (w && h) {
         this.renderer.setSize(w, h);
         this.camera.aspect = w / h;
-        this.camera.fov = T.MathUtils.radToDeg(
-          2 *
-            Math.atan(
-              Math.tan(T.MathUtils.degToRad(this.defaultAngle) / 2) *
-                Math.max(1, 1.12 / this.camera.aspect),
-            ),
-        );
-        this.camera.updateProjectionMatrix();
+        const studio = container.closest(".studio");
+        const toolbar = studio?.querySelector<HTMLElement>(".view-toolbar");
+        const offset = toolbar?.offsetHeight ? Math.min(20, h * .045) : 0;
+        this.camera.setViewOffset(w,h,0,offset,w,h);
+        this.fitSensor();
       }
     });
     this.resize.observe(container);
@@ -346,6 +362,33 @@ export class LabScene {
       objects: [],
     });
     this.draw();
+  }
+  private fitSensor() {
+    const scale = Math.max(1, 1.12 / this.camera.aspect) * (this.exploded ? 1.26 : 1);
+    this.camera.fov = T.MathUtils.radToDeg(
+      2 * Math.atan(Math.tan(T.MathUtils.degToRad(this.defaultAngle) / 2) * scale),
+    );
+    this.camera.updateProjectionMatrix();
+  }
+  setInspection(light: boolean) {
+    const floor = this.floorMesh.material as T.ShaderMaterial;
+    floor.uniforms.inspection.value = light ? 1 : 0;
+    this.scene.background = new T.Color(light ? "#e1e4e4" : "#0e1319");
+    this.scene.environmentIntensity = light ? .78 : .53;
+    // Orient the studio's reflection strips along the vertical actuator barrels.
+    this.scene.environmentRotation.set(light ? 0 : 1.17, 0, light ? -.36 : -.18);
+    this.renderer.toneMappingExposure = light ? .94 : .93;
+    this.key.color.setHex(light ? 0xfff3da : 0xd8ebff);
+    this.key.position.set(-1.4, -1.8, light ? 3.4 : 2.65);
+    this.key.intensity = light ? 2.2 : 2.85;
+    this.rim.color.setHex(light ? 0xc9e2ff : 0xaed7ff);
+    this.rim.position.set(light ? 1.6 : -1.75, .9, light ? 1.8 : 1.02);
+    this.rim.intensity = light ? 1.55 : 2.4;
+    this.edge.intensity = light ? 0 : 2.05;
+    this.bounce.color.setHex(light ? 0xf3f8ff : 0xb7d7ff);
+    this.bounce.groundColor.setHex(light ? 0x8c918a : 0x555b65);
+    this.bounce.intensity = light ? .64 : .51;
+    this.groundShadow.opacity = light ? .15 : .30;
   }
   cylinder(radius: number, height: number, material: T.Material, segments = 32) {
     const m = new T.Mesh(
@@ -821,7 +864,7 @@ export class LabScene {
     };
     const p = presets[name] || presets.orbit;
     this.camera.position.set(p[0], p[1], p[2]);
-    this.controls.target.set(0, 0, name === "ball" ? 0.48 : 0.157);
+    this.controls.target.set(0, 0, (name === "ball" ? 0.48 : 0.157) + (this.exploded ? 0.11 : 0));
     this.adjustFraming(0, this.fixtureHeight);
     this.controls.update();
   }
@@ -964,6 +1007,14 @@ export class LabScene {
   }
   draw = () => {
     if (this.disposed || !this.renderingActive) return;
+    if (this.backgroundFrameMs) {
+      const now = performance.now();
+      if (now - this.lastBackdropFrame < this.backgroundFrameMs) {
+        this.raf = requestAnimationFrame(this.draw);
+        return;
+      }
+      this.lastBackdropFrame = now;
+    }
     if (this.cinematic) {
       const t = performance.now() * 0.00008;
       this.camera.position.set(1.65 * Math.cos(t), 1.65 * Math.sin(t), 0.92);

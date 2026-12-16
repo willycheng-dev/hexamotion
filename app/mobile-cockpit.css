@@ -532,12 +532,6 @@
     .studio .library .section-head { flex: none; margin: 0 0 6px; }
     .studio .library .section-head .eyebrow { display: none; }
     .studio .library .section-head h2 { font-size: clamp(17px, 2.2vw, 24px); }
-    .studio .library .card-grid {
-      flex: auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-      grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; align-content: start; padding: 2px;
-    }
-    .studio .library .scene-card { height: clamp(78px, 10vw, 135px); }
-    .studio .library .card-info b { font-size: clamp(15px, 1.7vw, 21px); }
   }
 
 }

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { WorldGesture, worldKeyCommand, type SceneCommand } from "../lib/world-gesture";
+import { strokePath } from "./gesture-feedback";
 import type { WorldId } from "../lib/worlds/types";
 
 export function useWorldGesture(
@@ -17,36 +18,40 @@ export function useWorldGesture(
   useLayoutEffect(() => {
     value.current = { x: stick.x, y: stick.y };
   }, [stick.x, stick.y]);
+  useLayoutEffect(() => {
+    const node = surface.current;
+    if (node) delete node.dataset.learned;
+  }, [id]);
 
   useLayoutEffect(() => {
     const node = surface.current;
     if (!node || disabled) return;
     const gesture = new WorldGesture(id);
     const traces = Array.from(node.querySelectorAll<SVGPathElement>(".world-gesture-path"));
-    const dots = Array.from(node.querySelectorAll<SVGCircleElement>(".world-gesture-point"));
+    const dots = Array.from(node.querySelectorAll<SVGGElement>(".touch-probe"));
     const chord = node.querySelector<SVGLineElement>(".world-gesture-chord");
     let bounds: DOMRect | null = null;
     let frame: number | null = null;
     let fine = false;
-    function paint() {
+    let showValuesBelow = false;
+    function paint(linger = false) {
       const contacts = [...gesture.contacts.values()];
-      if (contacts.length) node!.dataset.dragging = String(contacts.length);
-      else delete node!.dataset.dragging;
+      if (contacts.length) {
+        delete node!.dataset.interrupted;
+        node!.dataset.dragging = String(contacts.length);
+        if (contacts.some((c) => !c.tap)) node!.dataset.learned = "true";
+        if (showValuesBelow) node!.dataset.readBelow = "true";
+        else delete node!.dataset.readBelow;
+      } else {
+        delete node!.dataset.dragging;
+        if (linger) return;
+        node!.dataset.interrupted = "true";
+      }
       for (let i = 0; i < dots.length; i++) {
         const c = contacts[i];
         dots[i].setAttribute("visibility", c ? "visible" : "hidden");
-        traces[i].setAttribute(
-          "d",
-          c
-            ? c.trail
-                .map((p, j) => (j ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1))
-                .join(" ")
-            : "",
-        );
-        if (c) {
-          dots[i].setAttribute("cx", String(c.point.x));
-          dots[i].setAttribute("cy", String(c.point.y));
-        }
+        traces[i].setAttribute("d", c ? strokePath(c.trail, c.point) : "");
+        if (c) dots[i].setAttribute("transform", "translate(" + c.point.x + " " + c.point.y + ")");
       }
       if (chord) {
         chord.setAttribute("visibility", contacts.length === 2 ? "visible" : "hidden");
@@ -88,8 +93,10 @@ export function useWorldGesture(
         (e.target as Element)?.closest("button,a")
       )
         return;
-      if (!gesture.contacts.size) bounds = node!.getBoundingClientRect();
-      else flush();
+      if (!gesture.contacts.size) {
+        bounds = node!.getBoundingClientRect();
+        showValuesBelow = e.clientY - bounds.top < Math.min(72, bounds.height * 0.4);
+      } else flush();
       if (!gesture.begin(e.pointerId, point(e), e.timeStamp)) return;
       fine = e.shiftKey;
       e.preventDefault();
@@ -115,9 +122,12 @@ export function useWorldGesture(
       }
       const reset = gesture.end(e.pointerId, e.timeStamp, e.pointerType, cancelled);
       if (node!.hasPointerCapture(e.pointerId)) node!.releasePointerCapture(e.pointerId);
-      if (reset) publish({ x: 0, y: 0 });
+      if (reset) {
+        delete node!.dataset.learned;
+        publish({ x: 0, y: 0 });
+      }
       if (!gesture.contacts.size) bounds = null;
-      paint();
+      paint(!cancelled);
     }
     function cancel() {
       const captured = [...gesture.contacts.keys()];
@@ -140,7 +150,10 @@ export function useWorldGesture(
       if (!next) return;
       e.preventDefault();
       e.stopPropagation();
-      if (e.key === "Home") cancel();
+      if (e.key === "Home") {
+        cancel();
+        delete node!.dataset.learned;
+      }
       publish(next);
     }
     node.addEventListener("pointerdown", down);
@@ -154,6 +167,7 @@ export function useWorldGesture(
     document.addEventListener("visibilitychange", visibility);
     return () => {
       cancel();
+      delete node.dataset.readBelow;
       node.removeEventListener("pointerdown", down);
       node.removeEventListener("pointermove", move);
       node.removeEventListener("pointerup", end);

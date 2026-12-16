@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { BookOpen, Gamepad2, PanelsTopLeft, SlidersHorizontal } from "lucide-react";
+import { BookOpen, Gamepad2, Moon, PanelsTopLeft, SlidersHorizontal, Sun } from "lucide-react";
 import Studio from "./studio";
 import { settleLaunchPreview } from "./launch-state";
 import { isWorld } from "../lib/worlds/types";
@@ -40,6 +40,8 @@ function HexLogo() {
 
 export default function Station() {
   const [route, setRoute] = useState(currentRoute);
+  const [inspection, setInspection] = useState(false);
+  const lightLabel = inspection ? "切換至深色攝影棚" : "切換至淺色工程檢視";
   const [usedLab, setUsedLab] = useState(!!route.panel);
   const [usedStudio, setUsedStudio] = useState(!route.panel);
   const lastPlay = useRef<LabPanel>(
@@ -196,7 +198,7 @@ export default function Station() {
     { key: "engineering", name: "工程臺", icon: SlidersHorizontal, panel: "engineering" as const },
   ] as const;
   return (
-    <div className="station-app" onClick={intercept}>
+    <div className="station-app" data-inspection={inspection} onClick={intercept}>
       <header className="station-topbar">
         <div className="station-topbar-inner">
           <a
@@ -222,6 +224,10 @@ export default function Station() {
               </a>
             ))}
           </nav>
+          <button type="button" className="station-light" title={lightLabel}
+            aria-label={lightLabel} onClick={() => setInspection((value) => !value)}>
+            {inspection ? <Moon size={18} /> : <Sun size={18} />}
+          </button>
           <button
             type="button"
             className="station-doc"
@@ -240,7 +246,8 @@ export default function Station() {
               lang={otherLocale}
               href={languageSwitchHref(new URL(location.href))}
             >
-              {otherLocaleLabel}
+              <span>{otherLocaleLabel}</span>
+              <b aria-hidden="true">{otherLocale === "en" ? "EN" : "繁"}</b>
             </a>
           )}
         </div>
@@ -253,6 +260,7 @@ export default function Station() {
             inert={!!route.panel}
           >
             <Studio
+              inspection={inspection}
               running={!route.panel && !route.reference}
               requestedScene={route.scene}
               dialog={!route.panel && !route.reference ? route.sheet : null}
@@ -275,6 +283,7 @@ export default function Station() {
               }
             >
               <Lab
+                inspection={inspection}
                 maze={route.maze}
                 challenge={route.challenge}
                 active={!!route.panel && !route.reference}

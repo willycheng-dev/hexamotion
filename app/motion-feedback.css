@@ -1,0 +1,578 @@
+.studio .studio-dialog[open]::backdrop {
+  background: rgb(6 10 15 / calc(0.72 * var(--sheet-opacity, 1)));
+}
+.studio-dialog[data-pull] {
+  will-change: transform;
+}
+.studio-dialog[data-pull] .sheet-heading {
+  cursor: grabbing;
+}
+.studio-dialog .sheet-heading {
+  --hex-touch-control: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.studio[data-compact="true"] .studio-dialog .sheet-heading {
+  cursor: grab;
+  touch-action: none;
+}
+.studio-dialog[data-pull] .sheet-heading::before {
+  background: #ffad82;
+  width: 42px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-heading::before {
+    transition:
+      width 0.14s ease-out,
+      background-color 0.14s ease-out;
+  }
+}
+
+.studio .world-window .world-loading {
+  z-index: 3;
+  background-size: cover;
+  background-position: center;
+  text-shadow: 0 1px 6px #0c1115;
+}
+.studio .world-gesture-trace {
+  color: #ff9f64;
+  opacity: 0;
+  z-index: 3;
+}
+.studio .world-window[data-dragging] .world-gesture-trace {
+  opacity: 1;
+}
+.studio .world-window[data-interrupted] :is(.world-gesture-trace, .gesture-values) {
+  transition: none;
+}
+.studio .world-gesture-path {
+  stroke: #ffb47f;
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px #071222);
+}
+.studio .world-gesture-point {
+  fill: #071522ce;
+  stroke: #ffebd9;
+  stroke-width: 1.15;
+  filter: none;
+}
+.touch-probe {
+  filter: drop-shadow(0 1px 2px #0c182887);
+}
+.probe-dashes,
+.probe-strength,
+.probe-mark {
+  fill: none;
+  stroke: #ffb585;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.probe-dashes {
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+.probe-strength {
+  stroke: #6af2d3;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.probe-mark {
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.probe-mark .ice {
+  stroke: #7ffde4;
+}
+.probe-ring {
+  transform-origin: 0 0;
+  transform: scale(1.18);
+}
+.studio .world-gesture-chord {
+  stroke: #9fffe9;
+  stroke-width: 1.9;
+  stroke-dasharray: 5 3;
+  filter: drop-shadow(0 1px 1px #06111b);
+}
+.studio [data-dragging] .probe-ring {
+  transform: scale(1);
+}
+.studio [data-dragging="2"] .probe-ring {
+  transform: scale(0.86);
+}
+.studio [data-dragging="2"] .touch-probe .world-gesture-point {
+  fill: #0b3030df;
+  stroke: #82ffe8;
+}
+.studio .world-window:is([data-dragging], [data-learned]) .world-cue {
+  opacity: 0;
+}
+.studio [data-world="flight"] .cue-motion {
+  --sweep: -6px;
+  --pitch: 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio .world-cue:not([hidden]) .cue-hand {
+    animation: gesture-intro 1340ms 0.26s both;
+  }
+  @keyframes gesture-intro {
+    0%,
+    8% {
+      transform: translate(-8px, var(--sweep, 2px));
+      animation-timing-function: cubic-bezier(0.42, 0, 0.25, 1);
+    }
+    48% {
+      transform: translate(9px, var(--sweep, 2px));
+      animation-timing-function: cubic-bezier(0.2, 0.75, 0.35, 1);
+    }
+    75% {
+      transform: translate(10px, var(--pitch, -6px));
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: translate(0, 0);
+    }
+  }
+}
+@container screen (max-height:175px) or (max-width:340px) {
+  .world-cue .cue-motion {
+    width: 24px;
+    height: 21px;
+  }
+}
+.gesture-values {
+  pointer-events: none;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: calc(100% - 96px);
+  opacity: 0;
+  color: #f9f2ed;
+  text-shadow: 0 1px 2px #050c19;
+  font: 600 13px/1.3 var(--sans);
+  font-variant-numeric: tabular-nums;
+  padding: 8px 12px;
+  background: #071522ed;
+  border-radius: 6px;
+  border: 1px solid #bbdfee50;
+}
+.gesture-values span:first-of-type {
+  color: #ffbc93;
+}
+.gesture-values span:last-child {
+  color: #7ff2db;
+}
+.gesture-values b {
+  display: inline-block;
+  min-width: 4.4ch;
+  text-align: right;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.gesture-values .probe-mark {
+  flex: none;
+  stroke-width: 2.5;
+}
+@container screen (max-width:460px) or (max-height:175px) {
+  .gesture-values .probe-mark {
+    display: none;
+  }
+}
+.gesture-values i {
+  height: 13px;
+  width: 1px;
+  background: #67737d;
+}
+[data-dragging] .gesture-values {
+  opacity: 1;
+}
+[data-read-below] .gesture-values {
+  top: auto;
+  bottom: 12px;
+  left: auto;
+  right: 12px;
+}
+@container screen (max-height:225px) or (max-width:428px) {
+  .gesture-values {
+    top: 7px;
+    left: 7px;
+    padding: 6px 8px;
+    font-size: 11px;
+    gap: 6px;
+    max-width: calc(100% - 78px);
+  }
+  [data-read-below] .gesture-values {
+    top: auto;
+    bottom: 6px;
+    left: auto;
+    right: 7px;
+  }
+}
+@container screen (max-height:145px) {
+  .studio [data-dragging] .probe-ring {
+    transform: scale(0.75);
+  }
+  .gesture-values {
+    font-size: 10px;
+    padding: 4px 6px;
+  }
+}
+.studio .gesture-lesson {
+  background: #0c151d;
+  border: 1px solid #374654;
+  border-radius: 10px;
+  margin: 0 0 17px;
+  overflow: hidden;
+}
+.gesture-lesson header,
+.lesson-output {
+  display: flex;
+  align-items: center;
+  padding-inline: 6px;
+  gap: 3px;
+}
+.gesture-lesson header button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  padding: 0 10px;
+  color: #c0d2de;
+  justify-content: center;
+}
+.gesture-lesson header button[aria-pressed="true"] {
+  color: #ffb181;
+}
+.gesture-lesson header button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: 2px;
+  left: 8px;
+  right: 8px;
+  background: var(--accent);
+}
+.gesture-lesson header button:last-child {
+  margin-left: auto;
+  min-width: 44px;
+}
+.gesture-lesson button:focus-visible {
+  outline-offset: -3px;
+}
+.lesson-surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.lesson-surface img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  filter: brightness(0.51) saturate(0.78);
+  z-index: -1;
+}
+.lesson-surface svg {
+  display: block;
+  width: 100%;
+  max-height: 166px;
+}
+.lesson-output {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: #ffc69a;
+  font: 600 13px/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+  padding: 9px 14px;
+}
+.lesson-output span + span {
+  color: var(--data);
+}
+@media (max-width: 390px), (max-height: 420px) {
+  .gesture-lesson header button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .lesson-output {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+}
+.studio .instrument-zone[data-holding] {
+  stroke: var(--instrument-color);
+  stroke-width: 1.35;
+  fill: color-mix(in srgb, var(--instrument-color) 7%, transparent);
+}
+.gesture-disc :is(.disc-halo, .disc-motion) {
+  opacity: 0;
+  pointer-events: none;
+}
+.gesture-disc .disc-halo {
+  transform-origin: 0 0;
+  transform: scale(1.35);
+}
+.gesture-disc[data-fingers] :is(.disc-halo, .disc-motion) {
+  opacity: 1;
+}
+.gesture-disc[data-fingers] .disc-halo {
+  transform: scale(1);
+}
+.gesture-disc[data-fingers="2"] .disc-halo {
+  stroke: #65e3cb;
+  transform: scale(1.18);
+}
+.gesture-disc .disc-pinch {
+  opacity: 0;
+  pointer-events: none;
+}
+.gesture-disc[data-fingers="2"] .disc-pinch {
+  opacity: 1;
+}
+.gesture-disc[data-fingers="2"] .disc-motion {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gesture-disc .disc-pinch {
+    transition: opacity 165ms ease-out;
+  }
+  .gesture-disc[data-fingers="2"] .disc-pinch {
+    transition-duration: 0s;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gesture-disc :is(.disc-motion, .disc-halo),
+  .world-window .probe-ring {
+    transition:
+      opacity 190ms ease-out,
+      transform 210ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .gesture-disc .disc-motion {
+    transition-property: opacity;
+  }
+  .gesture-disc[data-fingers] .disc-halo,
+  .studio [data-dragging] .probe-ring {
+    transition-duration: 95ms;
+  }
+  /* Fade the individual marks inside the SVG. Changing the opacity of a
+     composited overlay spanning the WebGL view can stall the first drag.
+     The parent only switches off once the marks have finished fading. */
+  .world-window .world-gesture-trace {
+    transition: opacity 0s linear 190ms;
+  }
+  .world-gesture-trace > * {
+    opacity: 0;
+    transition: opacity 190ms ease-out;
+  }
+  .world-window[data-learned] .gesture-values {
+    transition: opacity 0s linear 140ms;
+  }
+  .studio [data-dragging] .world-gesture-trace,
+  .studio [data-dragging] .gesture-values,
+  .studio [data-dragging] .world-gesture-trace > * {
+    opacity: 1;
+    transition: none;
+  }
+  .studio .instrument-zone {
+    transition:
+      stroke 150ms ease-out,
+      fill 160ms ease-out;
+  }
+  .studio .instrument-zone[data-holding] {
+    transition-duration: 0s;
+  }
+  .studio .control-content > .feedback-readings {
+    animation: controls-reveal 0.19s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .studio .control-content .instrument-face {
+    animation: controls-reveal 0.19s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .studio .control-content .instrument-face:has([data-holding]) {
+    animation: none;
+  }
+  @keyframes controls-reveal {
+    from {
+      opacity: 0.25;
+      transform: translateY(6px);
+    }
+  }
+}
+
+.feedback-head {
+  container: gesture-header / inline-size;
+}
+.feedback-head .feedback-icon span {
+  display: none;
+}
+@container gesture-header (min-width:327px) {
+  .studio .workspace .scene-feedback .feedback-head .feedback-icon {
+    width: auto;
+    min-width: 61px;
+    gap: 6px;
+    padding-inline: 5px;
+  }
+  .feedback-head .feedback-icon span {
+    display: inline;
+    font-weight: 550;
+  }
+}
+.studio .workspace.has-world .scene-feedback .feedback-icon svg {
+  color: #8ae8d5;
+}
+.scene-feedback .precision-toggle,
+.scene-feedback .feedback-icon,
+.scene-feedback .feedback-reset {
+  touch-action: manipulation;
+}
+.studio .scene-feedback .control-content {
+  scroll-margin-block: 16px;
+}
+.lesson-text {
+  padding: 10px 14px 12px;
+  margin: 0;
+  font: 500 14px/1.52 var(--sans);
+  color: #e8eef6;
+  background: #15232d;
+  border-top: 1px solid #293b47;
+  text-wrap: pretty;
+}
+.gesture-lesson header button {
+  white-space: nowrap;
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  .studio[data-compact="true"] .studio-dialog:has(.gesture-lesson) {
+    width: min(100vw, 822px);
+  }
+  .studio[data-compact="true"] .gesture-lesson {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+  }
+  .gesture-lesson header {
+    grid-area: 1/2;
+  }
+  .gesture-lesson .lesson-surface {
+    grid-area: 1/1/-1/2;
+    display: grid;
+    align-items: center;
+  }
+  .lesson-surface svg {
+    max-height: min(41dvh, 174px);
+  }
+  .lesson-text {
+    grid-area: 2/2;
+    align-content: center;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .lesson-output {
+    grid-area: 3/2;
+    gap: 4px;
+    align-items: center;
+    padding: 8px 12px;
+  }
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  .studio[data-compact="true"] .gesture-lesson {
+    grid-template-columns: minmax(0, 1fr) minmax(252px, 1.16fr);
+  }
+  .studio[data-compact="true"] .gesture-lesson header button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .lesson-text {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .lesson-output {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-feedback .precision-toggle svg,
+  .scene-feedback .feedback-icon svg,
+  .gesture-lesson header button:last-child svg {
+    transition: transform 0.17s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .scene-feedback .precision-toggle:active svg,
+  .scene-feedback .feedback-icon:active svg,
+  .gesture-lesson header button:last-child:active svg {
+    transform: scale(0.86);
+  }
+  .scene-feedback[data-precision="true"] .precision-toggle svg {
+    animation: fine-mode-in 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @keyframes fine-mode-in {
+    from {
+      transform: rotate(-55deg);
+      opacity: 0.5;
+    }
+  }
+  .gesture-lesson header button[aria-pressed="true"]::after {
+    animation: lesson-focus 0.17s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @keyframes lesson-focus {
+    from {
+      opacity: 0.5;
+      transform: scaleX(0.4);
+    }
+  }
+  .world-window[data-dragging="2"] .world-gesture-chord {
+    animation: pair-on 0.15s ease-out;
+  }
+  @keyframes pair-on {
+    from {
+      opacity: 0.38;
+      stroke-dashoffset: 11;
+    }
+  }
+}
+
+/* Reserve the lower-right corner for the seismograph and the lower-left for
+   vehicle speed. On short projectors keep the two readings above the trace. */
+[data-world="seismic"] [data-read-below] .gesture-values {
+  left: 10px;
+  right: auto;
+  max-width: calc(100% - 165px);
+}
+.world-window[data-dragging] .scene-notice {
+  visibility: hidden;
+}
+@container screen (max-width:415px) {
+  [data-world="seismic"] [data-read-below] .gesture-values {
+    left: 6px;
+    bottom: 6px;
+    max-width: calc(100% - clamp(115px, 33vw, 145px) - 18px);
+  }
+}
+@container screen (max-width:339px) {
+  [data-world="seismic"] [data-read-below] .gesture-values {
+    bottom: auto;
+    top: 6px;
+    max-width: calc(100% - 73px);
+  }
+  .world-window[data-read-below]:has(.mobile-readback) .gesture-values {
+    max-width: calc(100% - 92px);
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 805px) {
+  .studio[data-compact="false"] .workspace.has-world .world-window {
+    height: clamp(238px, calc(100dvh - 405px), min(31vw, 48dvh));
+  }
+  .studio[data-compact="false"] .workspace.has-world .scene-feedback {
+    align-self: start;
+  }
+  .studio[data-compact="false"] .workspace.has-world .feedback-readings {
+    margin-top: 9px;
+  }
+  .studio[data-compact="false"] .workspace.has-world .feedback-head button {
+    min-height: 44px;
+  }
+}

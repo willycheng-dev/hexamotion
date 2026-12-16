@@ -62,6 +62,8 @@
   cursor: default;
 }
 .instrument-face {
+  /* Chrome can claim a pan on the SVG viewport even with touch-action on its rects. */
+  touch-action: none;
   display: block;
   width: 100%;
   height: auto;

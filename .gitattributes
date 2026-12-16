@@ -1,4 +1,7 @@
 # The manual manifest verifies the exact bytes of its downloadable files.
 /public/docs/index.html -text
+/public/docs/english.html text eol=lf
+/public/worlds/previews/*.mp4 binary
+/public/worlds/previews/*.json text eol=lf
 /public/docs/stewart-playground-manual.md -text
 /public/docs/stewart-playground-manual.pdf binary

@@ -316,17 +316,21 @@ export function SceneControls({ id, value, frame, disabled, onMove, onCenter }: 
     const active = [...contacts.current.entries()];
     contacts.current.clear();
     pinch.current = null;
-    for (const [pointer, touch] of active)
+    for (const [pointer, touch] of active) {
+      delete touch.node.dataset.holding;
       if (touch.node.hasPointerCapture(pointer)) touch.node.releasePointerCapture(pointer);
+    }
   }
   useLayoutEffect(() => {
     function visibility() {
       if (document.hidden) discard();
     }
     window.addEventListener("blur", discard);
+    window.addEventListener("resize", discard);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       window.removeEventListener("blur", discard);
+      window.removeEventListener("resize", discard);
       document.removeEventListener("visibilitychange", visibility);
       discard();
     };
@@ -375,6 +379,7 @@ export function SceneControls({ id, value, frame, disabled, onMove, onCenter }: 
         theta: angle(p, zone.pivot ?? [0, 0]),
       };
     contacts.current.set(e.pointerId, t);
+    e.currentTarget.dataset.holding="true";
     if (zone.kind === "radius") {
       const pair = [...contacts.current.values()].filter((t) => t.zone.kind === "radius");
       if (pair.length === 2) {
@@ -427,6 +432,8 @@ export function SceneControls({ id, value, frame, disabled, onMove, onCenter }: 
       live.current = delivered.current;
     }
     contacts.current.delete(e.pointerId);
+    if(![...contacts.current.values()].some(other=>other.node===t.node))
+      delete t.node.dataset.holding;
     if (t?.zone.kind === "radius" && pinch.current) {
       for (const contact of contacts.current.values())
         if (contact.zone.kind === "radius")

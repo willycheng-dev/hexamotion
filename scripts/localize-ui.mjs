@@ -22,7 +22,8 @@ export function localizeUi(language) {
           const raw = node.text;
           const key = raw.trim();
           if (han.test(key)) {
-            const entry = english[key];
+            // JSX text preserves checkout line endings. Keep raw offsets for replacement.
+            const entry = english[key.replaceAll("\r\n", "\n")];
             if (typeof entry !== "string") throw new Error("Missing English UI translation in " + file + ": " + key);
             const value = raw.replace(key, () => entry.trim());
             const start = ts.isJsxText(node) ? node.getFullStart() : node.getStart(parsed);
