@@ -1,66 +1,79 @@
 # HEXAMOTION 六軸運動實驗室
 
-[探索 13 種場景](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=catalog&lang=zh-Hant) · [海浪補償試玩](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant) · [手勢指南](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=help&lang=zh-Hant) · [English](README.en.md) · [ChatGPT Sites](https://hexamotion-studio.ywcheng.chatgpt.site/?lang=zh-Hant)
+[English](README.en.md) · [繁中手冊](docs/system-manual.md) · [下載 PDF](public/docs/stewart-playground-manual.pdf) · [V8 驗收報告](AAA_QUALITY_REPORT.md) · [MIT 授權](LICENSE)
 
-HEXAMOTION 是可在桌面與手機瀏覽器操作的六軸 Stewart 平台模擬器。在海面調整浪況，觀察船身搖晃和台面如何維持水平。切到機構視窗，可以看到六支致動器如何伸縮。
+HEXAMOTION 的起點，是大學時親手做的一座小型六軸平台。九年後，換你在瀏覽器裡接手。先讓飛機往右轉，看台面跟著傾斜。再把船開進大浪裡，同樣六支致動器，這回得想辦法讓台面保持水平。
 
-預設以英文開啟。點選語言按鈕可切換繁體中文。切換時會重新載入頁面，並保留目前場景。
+![船身隨浪起伏，六支致動器分別伸縮，讓台面保持接近水平](public/docs/figures/marine-zh.jpg)
 
-## 動態場景庫與 26 組手勢示範
+**線上試玩**可開啟 [GitHub Pages](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant) 或 [ChatGPT Sites](https://hexamotion-studio.ywcheng.chatgpt.site/?scene=marine&lang=zh-Hant)。以下介紹這份原始碼中的 V8。公開網址以目前部署版本為準，想體驗這裡的全部功能可在本機啟動。
 
-[![海浪補償預覽、台面殘餘傾角曲線與場景清單](docs/screenshots/library-zh.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=catalog&lang=zh-Hant)
+## 第一次玩，試這三個動作
 
-打開[動態場景庫](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=catalog&lang=zh-Hant)，在預覽上左右滑動換景，拖動橘色游標查看那一刻的量測。點清單右側的眼睛只會預覽，點場景名稱就能直接進入。預覽片段由模擬器錄製，進入後改為即時操控。
+1. **把海浪拉高。** 進入「海浪補償」，直接在海面往上拖，再左右改變浪向。從平台「量測」選「姿態比較」，看底座和台面兩條線，哪一條離水平線比較近？
+2. **跟著台面走。** 切到「機構觀測」，輕點台面上的設備，鏡頭會湊近跟著它走。拖曳環視，再點一次就拉回全景。縮到角落的海面依然可以操控。
+3. **留下最漂亮的一個彎。** 切到「車輛動感」，直接在賽道上轉向。打開「導播台」，從最近 15 秒拖出入彎到出彎的一段，放慢到半速。可以拍成橫式、直式或正方形，存成圖片或影片。
 
-點輸入回饋旁的「示範」，就能觀看單指和雙指操作。以海浪補償為例，雙指旋轉可改變浪向，向外張開能增加浪高。暫停或重播示範時，平台會保留你原本的指令。重新執行測試的方法收錄在[視覺驗收工作流](visual-qa/README.md)。
+在手機上按住工具圖示，手指滑過同一列就能看名稱。放開只會收起提示。想知道按鈕在哪裡？點開站內手冊的操作圖片，按螢幕圖示或 `D`，就能對照同一步驟在手機與桌機上的位置。左右滑動可以換圖，雙擊或雙指縮放可以看細節。
 
-## 系統摘要
+| 飛行座艙 | 車輛動感 |
+| --- | --- |
+| ![飛機側傾與座艙平台的同步反應](docs/screenshots/flight-cockpit.jpg) | ![賽車過彎與台面橫滾](docs/screenshots/racing.jpg) |
 
-- **場景控制**涵蓋飛行、賽車、海浪補償、地震、望遠鏡副鏡、太空對接、傾斜列車、動感影院、攝影防震、站姿平衡、曲面加工、振動掃頻與光纖耦合。每個場景都提供實景手勢、同步平台、量測與合成聲音。
-- **物理遊樂場**可以投球、畫路徑讓平台帶球循跡、挑戰迷宮，並錄製實驗影片。**工程臺**提供六腿行程與負載量測、控制器比較、故障注入及實驗資料匯出。
-- **模擬核心**以逆運動學將六自由度姿態轉為六支致動器的目標長度。Rapier 以 240 Hz 求解剛體與關節，Three.js 描繪機構與場景。致動器下座允許傾擺並約束缸體軸向扭轉。
+賽車畫面中的 Ferrari 458 模型改作自 [vicent091036](https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6) 的作品，採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權。[查看修改與素材說明](public/worlds/driving/credits.txt)。
 
-原始碼位於 `app/` 與 `lib/`，回歸測試位於 `tests/`。[系統手冊](docs/system-manual.md) 說明各場景的物理假設與操作方式。各項第三方模型、影像與素材的來源及授權收錄在 [場景素材目錄](public/worlds/) 中。
+## 13 種情境，三個工作區
 
-手機版控制艙會依方向改排兩個視窗、量測與觸控儀器。「場景」、「儀表」及「工具」能從固定導覽開啟，操作時可長按踏板並同時轉向。進階工作臺同樣固定平台視窗，透過頁籤切換操控與量測。
+![動態場景庫可以拖動播放頭，對照預覽片段和同一時刻的讀值](docs/screenshots/library-zh.jpg)
 
-## 開啟已建置的網頁
+在「場景庫」的大圖上左右滑動換景，拖動橘色游標查看那一刻的量測。點眼睛預覽，點名稱進入實景。每種場景都有四個鏡位、單指和雙指兩組示範，聲音跟著模擬狀態改變。用滑鼠時，左鍵拖曳等同單指，右鍵拖曳等同雙指。進入「雙指操作」練習後，按住左鍵也能練。
 
-從 GitHub 下載原始碼後，請先依下方步驟安裝依賴並執行 `pnpm build`。建置完成後，在 Windows 雙擊「啟動 HEXAMOTION.cmd」。需要 Node.js 22.13 或更新版本。這個啟動器會開啟 http://127.0.0.1:4187/。點頂欄的「遊樂場」或「工程臺」就能進入工作區，「場景控制」可接續原場景。手冊及下載可由頂欄的書本圖示開啟。要結束背景服務，可以雙擊「停止 HEXAMOTION.cmd」。
+**用一次滑動換鏡。** 點攝影機圖示，按住下排效果。左右滑動預覽晴天、雨天、黃昏和夜賽，上滑到車內或追車鏡位才放開。拖到選單外放開就取消。13 個場景共有 116 種鏡位與效果組合。
 
-| GitHub Pages 試玩 | 試試這個動作 |
-|---|---|
-| [飛行座艙](https://willycheng-dev.github.io/hexamotion/?scene=flight&lang=zh-Hant) | 向右壓桿，看右機翼降低，再比較台面跟上的角度。 |
-| [賽車跑道](https://willycheng-dev.github.io/hexamotion/?scene=driving&lang=zh-Hant) | 向上加速，入彎後向下煞車，左右拖曳調整走線。 |
-| [海浪補償](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant) | 加大浪高，看作業船與底座搖晃，再讀補償後的台面傾角。 |
-| [建築地震試驗](https://willycheng-dev.github.io/hexamotion/?scene=seismic&lang=zh-Hant) | 提高震幅，對照地基和屋頂的側移，再改變震向比較試體讀值。 |
+**換個角度看物理。** 在「地震振動台」選「斜撐應力」，看交叉鋼管如何輪流受拉和受壓。在「影像防震」選「雲台」和「軌跡」，對照補償前後的像移。在「平衡擾動」切到「儀表」，看左右負重變化和五秒內的壓力中心。這些教學模型的假設與適用範圍見手冊第 3、18 章。
 
-在實景拖曳可直接控制場景，拖曳同步平台可環視機構。雙點實景或按 Home 歸零。各儀器可從「精密操控」展開，支援滑鼠、觸控與鍵盤。由直達連結進入時，點選喇叭或操作儀器便可啟用聲場。其餘九項與素材來源均可直接從首頁場景庫進入。情境視窗的相機可將場景、機構與同步量測合存為 PNG。各場景下方的素材連結列出模型、背景與材質的作者及授權。
+| 場景控制 | 可以觀察什麼 |
+| --- | --- |
+| 飛行座艙、車輛動感、鐵路過彎、動感影院 | 從座位看地平線。比較轉彎、煞車和俯衝時台面的動作。 |
+| 海浪補償、地震振動台、掃頻試驗、平衡擾動 | 增加擾動，對照底座、台面和試體，看看誰先動、誰搖得最厲害。 |
+| 望遠鏡副鏡、太空對接、影像防震、曲面加工、光纖耦合 | 將星點移回中心、對準接合環，或用雙指微調，找到光纖耦合功率最高的位置。 |
 
-## 從原始碼執行
+**遊樂場**可以從球盤拖出玻璃彈珠和木球，讓它們分別跑一次你畫的路線。迷宮第四關有兩道移動閘門，試著提前煞車，等出口打開再過。結束後用慢動作重看路線，或存下成績卡。
+
+**工程臺**可以選一支致動器，凍結示波器，雙指拉開波形，再用兩個游標量指令到實際動作的時間差。想知道哪個控制器最適合，就讓五種控制器從相同條件開始。取樣可匯出 CSV，實驗錄製可存成 JSON 帶回來重播。從遊樂場切到工程臺，同一顆球仍在場上。
+
+手機直放時上下排列，橫放時左右並排。直接拖實景和展開「精密操控」共用同一組指令。需要中斷時按紅色急停。離開、重新整理或切換語言前，請先下載要保留的作品。影片格式與分享功能依瀏覽器支援而定。
+
+## 在本機執行 V8
+
+需要 Node.js 22.13 以上，專案持續整合採用 Node 24 和 pnpm 11。即時畫面需要 WebGL 2 和 WebAssembly。
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev
+pnpm dev --mode zh
 ```
 
-Vite 的預設開發網址為 http://127.0.0.1:4186/。靜態建置會將共用應用及相容舊書籤的入口輸出至 dist/。
+開啟 http://127.0.0.1:4186/。要開英文開發版可改用 `pnpm dev`。想在站內切換語言和使用下載功能，依序執行 `pnpm build` 和 `pnpm start`，再開啟 http://127.0.0.1:4187/?scene=marine&lang=zh-Hant 。使用完畢按 Ctrl+C 停止。
+
+Windows 體驗包內含 `dist/index.html`。完整解壓縮後，雙擊「啟動 HEXAMOTION.cmd」開啟繁中版。用完雙擊「停止 HEXAMOTION.cmd」。服務只在這台電腦上接受連線。
+
+### 開發驗證
 
 ```sh
-pnpm exec tsc --noEmit
+pnpm typecheck
+pnpm lint
 pnpm test
+pnpm docs:check
 pnpm build
-pnpm start
+pnpm test:local
 ```
 
-## 物理與文件
+更改功能時，請同步兩份[手冊原稿](docs/)和 `docs/manual-meta.json`，用 Python 3.10 以上版本、ReportLab 和適用的中文字型執行 `pnpm docs:build`，再檢查文件。字型與 Python 路徑設定見手冊第 27 章。要建置 GitHub Pages 子路徑，可執行 `node scripts/build-bilingual.mjs /hexamotion/`。瀏覽器設定、錄影、跨裝置測試與證據檢視方式見[視覺驗收工作流](visual-qa/README.md)。
 
-Three.js 負責繪圖，Rapier 以固定 240 Hz 求解套筒、活塞、平台與球的接觸及關節。工程模式另提供以 FK 更新載台的即時運動學模式。十三種產業應用的手勢、模型限制和第一手來源收錄在手冊第三章。
+## 模型與適用範圍
 
-`tests/worlds.ts` 驗證四個 3D 情境與機構的同步關係。以預設機構量得船體與台面合成傾角 RMS 分別為 3.373°、0.348°。地震測試中，試體相對行程峰值為 13.540 mm，九層建築依一階振形、以 90 倍長度比例顯示樓層側移。其餘測試條件與讀值見手冊第 26 章。
+逆向運動學將台面姿態換算成六支致動器的目標長度。Rapier 每秒計算 240 次剛體、接觸和關節。缸體下座可隨連桿擺動，同時約束軸向扭轉。Three.js 依同一份狀態繪製機構和情境。自動畫質調整時，物理步長維持不變。
 
-功能修改時，同步更新 docs/system-manual.md 與 docs/manual-meta.json。使用安裝了 ReportLab 並能使用繁體中文字型的 Python 3.10+ 執行 pnpm docs:build，再執行 pnpm docs:check。正式建置會核對下載檔與來源的雜湊。
+在固定輸入的一次海浪實驗中，浪向 45%、浪高 75%，船身和台面的傾角均方根分別為 3.373°、0.348°。重做方式和模型假設見第 26 章。這套系統用於體驗和教學。縮尺運動、負載估算與簡化結構的結果無法作為實機安全認證依據。
 
-### 授權
-
-本專案原創程式碼及文件採用 [MIT 授權](LICENSE)。第三方套件、模型、材質與其他素材沿用原授權，詳見[場景素材目錄](public/worlds/)及各套件的授權說明。
+[介面](app/)、[模擬核心](lib/)和[測試](tests/)均隨專案提供。原創程式和文件採 [MIT 授權](LICENSE)。第三方套件、[情境模型](public/worlds/)、[地球材質](public/worlds/docking/credits.txt)和[攝影棚照明](public/stage/credits.txt)沿用各自授權。

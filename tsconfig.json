@@ -30,7 +30,6 @@
     "app/**/*.ts",
     "app/**/*.tsx",
     "lib/**/*.ts",
-    "components/**/*.tsx",
     "tests/**/*.ts",
     "vite.config.ts"
   ],

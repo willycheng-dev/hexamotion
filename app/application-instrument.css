@@ -1,61 +1,420 @@
+/* The same optical head can be read beside the scenario, from the mobile
+   title or as a passive meter in an enlarged inspection view. */
 .application-instrument {
-  position: absolute;
-  right: 16px;
-  top: 53px;
-  width: 112px;
-  color: #39453f;
-  border-top: 1px solid #8c9690;
-  border-bottom: 1px solid #9ba39b;
-  background: linear-gradient(105deg, #e7ebe5a6, #dce1db9c);
-  padding: 6px 3px 5px;
-  pointer-events: none;
-  text-align: center;
-  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.14vw, 20px);
+  min-width: 0;
+  color: var(--v8-paper);
   font-variant-numeric: tabular-nums;
+  user-select: none;
 }
-.application-instrument .instrument-name {
-  font-size: 11px;
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: 0.09em;
+.application-instrument .ai-optic {
+  flex: 0 0 auto;
+  width: clamp(76px, 41%, 175px);
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 4px 7px #0004);
 }
-.application-instrument svg {
+.application-instrument .ai-optic > svg {
   display: block;
   width: 100%;
   height: auto;
 }
-.application-instrument .instrument-value {
-  font: 600 15px/1.12 var(--mono, monospace);
-  color: #344139;
+.application-instrument[data-gauge="attitude"] .ai-optic {
+  width: clamp(68px, 35%, 134px);
 }
-.application-instrument .instrument-value small {
-  font-size: 0.67em;
-  font-weight: 500;
+.application-instrument .ai-reading {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 4px;
+  min-width: 0;
 }
-.application-instrument .instrument-label {
-  font-size: 10px;
-  line-height: 1.4;
-  color: #4b5b53;
+.ai-reading > span {
+  font: 540 13px/1.24 var(--sans);
+  color: #c6d6e3;
 }
-@media (max-width: 1050px) {
+.ai-reading > strong {
+  font: 560 23px/1.25 var(--mono);
+  color: #87f4dd;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.ai-reading > strong small {
+  font-size: 0.68em;
+  color: #73d7c7;
+  letter-spacing: -0.01em;
+}
+.application-instrument .ai-aux {
+  font: 500 12px/1.3 var(--mono);
+  color: #b8ccdc;
+}
+.scene-brief {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  container: scene-summary / size;
+}
+.scene-brief > .application-instrument {
+  flex: 1;
+  min-height: 0;
+}
+.sb-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+}
+.sb-row h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font: 610 14px/1.16 var(--sans);
+}
+.sb-row h3 svg {
+  color: var(--v8-hot);
+}
+.sb-row button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 8px;
+  color: var(--v8-label);
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  font: 540 12px/1.15 var(--sans);
+}
+.sb-row button.sb-leave {
+  margin-left: auto;
+  padding-inline: 8px;
+  width: auto;
+  min-width: 36px;
+  border: 1px solid var(--v8-rule);
+}
+@media (hover: hover) {
+  .sb-row button:hover,
+  .sb-row button[aria-expanded="true"] {
+    background: #273948;
+    color: #e1ecf6;
+  }
+  .sb-row button.sb-leave:hover {
+    color: var(--v8-hot-text);
+    background: #382723;
+    border-color: #c47e5466;
+  }
+}
+@container scene-summary (max-width:290px) {
+  .sb-row button.sb-leave {
+    width: 36px;
+    padding: 0;
+  }
+  .sb-leave span {
+    display: none;
+  }
+  .sb-row h3 {
+    font-size: 13px;
+  }
   .application-instrument {
-    width: 88px;
-    right: 12px;
-    top: 45px;
+    gap: 8px;
   }
-}
-@media (max-width: 500px) {
-  .application-instrument {
-    width: 65px;
-    right: 7px;
-    top: 41px;
-    padding: 4px 2px;
+  .ai-reading > strong {
+    font-size: 19px;
   }
-  .application-instrument .instrument-name,
-  .application-instrument .instrument-label {
-    font-size: 9px;
-  }
-  .application-instrument .instrument-value {
+  .ai-reading > span {
     font-size: 12px;
+  }
+  .application-instrument .ai-aux {
+    font-size: 11px;
+  }
+  .application-instrument .ai-optic {
+    width: 39%;
+  }
+}
+@container scene-summary (max-height:176px) {
+  .application-instrument[data-gauge="attitude"] .ai-optic {
+    width: clamp(64px, min(35cqw, 100cqh - 41px), 125px);
+  }
+}
+@container scene-summary (max-width:234px) {
+  .sb-row h3 svg,
+  .application-instrument .ai-aux {
+    display: none;
+  }
+  .sb-row {
+    gap: 1px;
+  }
+  .application-instrument .ai-optic,
+  .application-instrument[data-gauge="attitude"] .ai-optic {
+    width: min(34cqw, 84px);
+  }
+  .ai-reading > strong {
+    font-size: 17px;
+  }
+}
+.studio .stage .application-instrument {
+  position: absolute;
+  right: 16px;
+  top: 65px;
+  padding: 11px;
+  flex-direction: column;
+  text-align: center;
+  gap: 9px;
+  width: 154px;
+  pointer-events: none;
+  border: 1px solid #849db847;
+  box-shadow:
+    0 8px 19px #0002,
+    inset 0 1px #fff1;
+  background: linear-gradient(145deg, #20303de8, #0e151eee);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  text-shadow: none;
+}
+.studio .stage .application-instrument .ai-optic {
+  width: 100%;
+}
+.studio .stage .application-instrument[data-gauge="attitude"] .ai-optic {
+  width: 90px;
+}
+.studio .stage .application-instrument .ai-reading {
+  align-items: center;
+}
+.studio .stage .ai-reading > strong {
+  font-size: 19px;
+}
+.studio .stage .ai-reading > span {
+  font-size: 12px;
+}
+@container rig (max-width:925px) {
+  .studio .stage .application-instrument {
+    right: 9px;
+    top: 60px;
+    width: 116px;
+    padding: 7px;
+    gap: 6px;
+  }
+  .studio .stage .application-instrument[data-gauge="attitude"] .ai-optic {
+    width: 65px;
+  }
+  .studio .stage .application-instrument .ai-aux {
+    display: none;
+  }
+  .studio .stage .ai-reading > strong {
+    font-size: 16px;
+  }
+}
+@container rig (max-height:465px) or (max-width:640px) {
+  .studio .stage .application-instrument {
+    top: 10px;
+    right: auto;
+    left: 10px;
+    width: 104px;
+  }
+  .studio .stage .application-instrument[data-gauge="attitude"] .ai-optic {
+    width: 50px;
+  }
+  .studio .stage .application-instrument .ai-aux {
+    display: none;
+  }
+  .studio .stage .ai-reading > span {
+    font-size: 11px;
+  }
+  .studio .stage .ai-reading > strong {
+    font-size: 15px;
+  }
+}
+@container rig (max-height:360px) or (max-width:505px) {
+  .studio .stage .application-instrument {
+    width: 95px;
+    top: 7px;
+    left: 7px;
+    padding: 5px 4px;
+  }
+  .studio .stage .application-instrument .ai-optic {
+    display: none;
+  }
+  .studio .stage .ai-reading > strong {
+    font-size: 13px;
+  }
+}
+.studio .mobile-identity .mobile-brief {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: visible;
+  container: brief / inline-size;
+}
+.mobile-identity .sb-phone {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-height: 39px;
+  width: 100%;
+  text-align: start;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  border-radius: 7px;
+}
+.mobile-identity .sb-phone svg:first-child {
+  margin-inline-end: 9px;
+}
+.mobile-identity .sb-name {
+  flex: auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+/* Layout, mute, pause and brake all take real space. Size the scene
+   name against its actual slot, including translated and embedded pages. */
+@container brief (max-width:210px) {
+  .studio .mobile-identity .sb-phone > svg:first-child {
+    display: none;
+  }
+}
+@container brief (max-width:171px) {
+  .studio .mobile-identity .sb-phone .sb-name small {
+    display: none;
+  }
+}
+@container brief (max-width:145px) {
+  .studio .mobile-identity .sb-phone .sb-name > span {
+    font-size: 15px;
+    line-height: 1.12;
+    white-space: normal;
+  }
+}
+@container brief (max-width:116px) {
+  .studio .mobile-identity .sb-phone .sb-name > span {
+    font-size: 13px;
+  }
+}
+.mobile-identity .sb-name > span {
+  min-width: 0;
+}
+.mobile-identity .sb-phone svg:last-child {
+  flex: none;
+  color: #aac1d4;
+  transition: transform 0.18s ease-out;
+}
+.mobile-identity .sb-phone[aria-expanded="true"] svg:last-child {
+  color: var(--v8-hot-text);
+  transform: rotate(180deg);
+}
+.mobile-identity .sb-phone:focus-visible {
+  outline-offset: 0;
+}
+.mobile-identity .sb-phone:active {
+  transform: scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-identity .sb-phone svg:last-child {
+    transition: none;
+  }
+  .mobile-identity .sb-phone:active {
+    transform: none;
+  }
+}
+.console-fly.sb-description .application-instrument {
+  margin-bottom: 12px;
+}
+.console-fly.sb-description .application-instrument .ai-optic {
+  max-width: 120px;
+  min-width: 65px;
+}
+.console-fly.sb-description p {
+  margin: 0 0 0.7em;
+  line-height: 1.54;
+  color: #e9f2fa;
+}
+.console-fly.sb-description p + p {
+  color: #adc2d4;
+}
+.console-fly.sb-description .sb-detail {
+  color: #83e9d8;
+  background: #0a151f;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+.sb-description .sb-sources {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px 14px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--v8-rule);
+  margin: 0 0 7px;
+}
+.sb-description .sb-sources :is(.coach-link, .sb-credits) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.35;
+  min-height: 40px;
+  border: 0;
+  color: #9de9de;
+}
+.sb-description .sb-sources svg {
+  flex: none;
+  margin: 0;
+}
+.sb-description .sb-sources .sb-credits {
+  color: #c1d3e3;
+}
+.console-fly.sb-description .sb-exit {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 9px;
+  border: 1px solid #945737;
+  background: #442b1c;
+  color: #ffb080;
+}
+@media (max-height: 450px) and (min-width: 555px) {
+  .console-fly.sb-description {
+    width: min(645px, calc(100vw - 16px));
+  }
+  .sb-description .fly-body:has(.application-instrument) {
+    display: grid;
+    grid-template-columns: minmax(210px, 1fr) 1.21fr;
+    align-content: start;
+    gap: 4px 14px;
+    padding-block: 9px;
+  }
+  .sb-description .fly-body:has(.application-instrument) .application-instrument {
+    grid-row: 1/3;
+    grid-column: 1;
+  }
+  .sb-description .fly-body:has(.application-instrument) p {
+    grid-column: 2;
+    margin: 0;
+    font-size: 12px;
+  }
+  .sb-description .fly-body:has(.application-instrument) .sb-detail {
+    grid-column: 2;
+    grid-row: 3;
+    margin: 0;
+    font-size: 12px;
+  }
+  .sb-description .fly-body:has(.application-instrument) .sb-sources {
+    grid-row: 3;
+    grid-column: 1;
+    gap: 0 12px;
+    margin: 0;
+  }
+  .sb-description .fly-body:has(.application-instrument) .sb-sources a {
+    font-size: 12px;
+    min-height: 33px;
+  }
+  .sb-description .fly-body:has(.application-instrument) .sb-exit {
+    grid-column: 1/-1;
   }
 }

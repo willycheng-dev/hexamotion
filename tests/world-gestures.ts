@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { WorldGesture, worldKeyCommand, type SceneCommand } from "../lib/world-gesture";
+import { MouseSpan, WorldGesture, worldKeyCommand, type SceneCommand } from "../lib/world-gesture";
 import { worldIds, type WorldId } from "../lib/worlds/types";
 
 const extent = { width: 420, height: 300 };
@@ -157,3 +157,57 @@ test("keyboard has a neutral and fine movement, and down pulls the flight yoke",
     assert.equal(worldKeyCommand(id, zero, "Space", false), null);
   }
 });
+
+for (const id of worldIds) {
+  test(id + ": mouse pair uses both contacts, recovers neutral and honors fine gain", () => {
+    for (const [width, height] of [
+      [180, 96],
+      [420, 300],
+      [920, 650],
+    ]) {
+      const bounds = { width, height };
+      const hx = Math.max(86, Math.min(244, 0.31 * width)),
+        hy = Math.max(63, Math.min(175, 0.4 * height));
+      const precise = ["optics", "docking", "photonics"].includes(id);
+      const pinch = isVector(id) || ["cinema", "machining", "camera", "vibration"].includes(id);
+      const sensitivity = precise ? 0.25 : 1;
+      for (const sign of [1, -1])
+        for (const fine of [false, true]) {
+          const p = { x: width * 0.06, y: height * 0.95 };
+          const span = new MouseSpan(14, p, id, bounds);
+          const g = new WorldGesture(id);
+          const [a, b] = span.project(p);
+          g.begin(span.pointer, a, 0);
+          g.begin(MouseSpan.partner, b, 0);
+          const value = zero;
+          const sample = (fraction: number, start: SceneCommand) => {
+            const [u, v] = span.project({
+              x: p.x + sign * 0.65 * hx * fraction,
+              y:
+                p.y +
+                (id === "flight" ? 1 : -1) *
+                  sign *
+                  0.8 *
+                  (pinch ? Math.min(hx, hy) : hy) *
+                  fraction,
+            });
+            assert.ok(Math.hypot(v.y - u.y, v.x - u.x) >= 23.99);
+            g.move(span.pointer, u);
+            g.move(MouseSpan.partner, v);
+            return g.sample(start, bounds, fine);
+          };
+          const gain = sign * sensitivity * (fine ? 0.25 : 1);
+          const moved = sample(1, value);
+          near(moved.x, gain * 0.65);
+          near(moved.y, gain * 0.8);
+          const back = sample(0, moved);
+          near(back.x, 0);
+          near(back.y, 0);
+          assert.equal(g.contacts.size, 2);
+          assert.equal(g.end(MouseSpan.partner, 40, "mouse", true), false);
+          assert.equal(g.end(14, 40, "mouse"), false);
+          assert.equal(g.contacts.size, 0);
+        }
+    }
+  });
+}

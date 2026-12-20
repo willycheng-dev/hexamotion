@@ -1,0 +1,599 @@
+/* Native top-layer consoles. Keep the brake available even while the
+   underlying workspace is inert. Height follows the visual viewport. */
+dialog.ee-dialog {
+  --lab-vh: 100dvh;
+  --lab-cut: clamp(12px, 3.5vh, 42px);
+  --lab-frame: min(calc(var(--lab-vh) - var(--lab-cut) * 2), 840px);
+  --lab-gap: 18px;
+  --lab-pad: 22px;
+  --lab-gap-y: 15px;
+  --lab-rule: #30404d;
+  --lab-pane: #131d25;
+  --lab-elev: #1a2631;
+  color: var(--v8-paper);
+  background: #10181f;
+  font: 500 14px/1.45 var(--sans);
+  isolation: isolate;
+  margin: 0 auto;
+  position: fixed;
+  inset: calc(var(--lab-y, 0px) + (var(--lab-vh) - var(--lab-frame)) /2) 0 auto;
+  padding: 0;
+  width: min(1120px, calc(100vw - 64px));
+  height: var(--lab-frame);
+  max-width: none;
+  max-height: none;
+  box-shadow:
+    0 35px 100px #000b,
+    inset 0 1px #c5eeff0a;
+  overflow: visible;
+  border: 1px solid #415363;
+  border-radius: 18px;
+  container: lab / size;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.ee-dialog::backdrop {
+  background: rgba(1, 6, 10, 0.77);
+  backdrop-filter: blur(7px) saturate(0.72);
+}
+.ee-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: lab-show 0.24s var(--v8-ease);
+}
+@keyframes lab-show {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.ee-dialog :where(h1, h2, h3, h4, p, ul, li, ol, dt, dd, figure) {
+  margin: 0;
+}
+.ee-dialog :where(h2, h3, h4) {
+  text-wrap: balance;
+  font-weight: 650;
+}
+.ee-dialog :where(p, small) {
+  color: var(--v8-label);
+  overflow-wrap: anywhere;
+}
+.ee-dialog :where(p) {
+  font-size: 13.5px;
+  line-height: 1.68;
+  text-wrap: pretty;
+}
+.ee-dialog :where(.lab-shelf, .lab-aside, .lab-scroll, .study-data, .lab-lower) {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  min-width: 0;
+  scrollbar-color: #52697b transparent;
+  scrollbar-width: thin;
+  scroll-padding-block: 14px;
+  touch-action: pan-y pinch-zoom;
+}
+.ee-dialog
+  :where(
+    .lab-crown,
+    .lab-nav,
+    .lab-controls,
+    .lab-title,
+    .lab-link,
+    .lab-pair,
+    .lab-actions,
+    .lab-buttons
+  ) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.ee-dialog .lab-crown {
+  flex-shrink: 0;
+  gap: 12px;
+  background: linear-gradient(#1a2530, #16202a);
+  padding: 12px 17px 12px 22px;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: inset 0 -1px #ffffff0a;
+}
+.ee-dialog .lab-logo {
+  color: var(--v8-hot-text);
+}
+.ee-dialog .lab-crown h2 {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  outline: none;
+}
+.ee-dialog .lab-crown > span {
+  color: #8ea5b8;
+  font: 550 11px/1.1 var(--mono);
+  letter-spacing: 0.11em;
+  white-space: nowrap;
+}
+.ee-dialog .lab-controls {
+  gap: 16px;
+  flex: none;
+  margin-left: auto;
+}
+.ee-dialog .lab-crown .hx-brake {
+  min-height: 40px;
+  margin-left: 0;
+  border-radius: 9px;
+}
+.ee-dialog .lab-dismiss,
+.ee-dialog .lab-info {
+  min-height: 42px;
+  min-width: 42px;
+  border-radius: 9px;
+  background: #22313c;
+  border: 1px solid #364755;
+  color: #d7e3eb;
+  box-shadow: var(--v8-key);
+}
+.ee-dialog .lab-info {
+  min-height: 36px;
+  min-width: 36px;
+  box-shadow: none;
+  background: #22334269;
+  border-color: #3b4f5d;
+  color: #c4d7e3;
+}
+.lab-info-text {
+  display: grid;
+  gap: 12px;
+}
+.lab-info-text p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #c9d6e1;
+}
+.ee-dialog .lab-nav {
+  box-shadow: inset 0 -1px #334451;
+  background: #131d26;
+  flex-shrink: 0;
+  padding-inline: 14px;
+  align-items: stretch;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+.ee-dialog .lab-nav button {
+  position: relative;
+  color: var(--v8-label);
+  font-size: 14px;
+  font-weight: 600;
+  gap: 8px;
+  padding: 6px 18px;
+  min-height: 51px;
+  white-space: nowrap;
+}
+.ee-dialog .lab-nav button::after {
+  content: "";
+  height: 2px;
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  right: 10px;
+  background: var(--v8-hot);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    transform 0.22s var(--v8-ease),
+    opacity 0.18s;
+}
+.ee-dialog .lab-nav button[aria-pressed="true"] {
+  color: var(--v8-hot-text);
+  background: linear-gradient(transparent 3%, #ff874618);
+}
+.ee-dialog .lab-nav button[aria-pressed="true"]::after {
+  opacity: 1;
+  transform: none;
+  box-shadow: 0 0 10px #ff8c524a;
+}
+.ee-dialog .lab-surface {
+  flex: 1;
+  min-height: 0;
+  border-radius: inherit;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  background: linear-gradient(151deg, #111c25, #0d151c 70%);
+  overflow: hidden;
+  position: relative;
+  container: lab-surface / size;
+}
+.ee-dialog .lab-surface > div {
+  animation: hx-page 0.2s var(--v8-ease);
+}
+.ee-dialog .lab-surface > div:has(.scope) {
+  animation: none;
+}
+.ee-dialog .lab-shelf,
+.ee-dialog .lab-aside {
+  --ee-space: var(--lab-gap-y);
+  --ee-pad: var(--lab-pad);
+  --edge: var(--lab-rule);
+  display: flex;
+  flex-direction: column;
+  padding: var(--lab-pad);
+  gap: var(--lab-gap-y);
+}
+.ee-dialog .lab-title {
+  gap: 9px;
+  color: #edf5f9;
+  min-height: 27px;
+}
+.ee-dialog .lab-title h3 {
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 650;
+}
+.ee-dialog .lab-title > svg {
+  color: var(--v8-aqua);
+}
+.ee-dialog .lab-title small {
+  font: 500 11px/1.3 var(--mono);
+  letter-spacing: 0.03em;
+  color: #97abba;
+  margin-left: auto;
+  text-align: right;
+}
+.ee-dialog .lab-title .lab-info {
+  margin-left: auto;
+}
+.ee-dialog .lab-title small + .lab-info {
+  margin-left: 3px;
+}
+.ee-dialog .lab-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ee-dialog .lab-pair button {
+  padding-inline: 7px;
+  font-size: 13px;
+}
+.ee-dialog .lab-actions {
+  gap: 9px;
+}
+.ee-dialog .lab-actions > .hx-primary {
+  flex: auto;
+}
+.ee-dialog .lab-link {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 11px 13px;
+  font-weight: 600;
+  gap: 12px;
+  border: 1px solid #334350;
+  border-radius: 9px;
+  color: #e0eaf2;
+  box-shadow: var(--v8-key);
+  background: linear-gradient(#1c2934, #182430);
+  min-height: 51px;
+}
+.ee-dialog .lab-link > svg:first-child {
+  color: var(--v8-aqua);
+}
+.ee-dialog .lab-link > svg:last-child {
+  margin-left: auto;
+  color: #8ca8b7;
+}
+.ee-dialog .lab-link small {
+  display: block;
+  font-size: 12px;
+  font-weight: 450;
+  color: #9eb0c1;
+  margin-top: 4px;
+}
+.ee-dialog .lab-warning,
+.ee-dialog .lab-note {
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: #ffb281;
+  padding: 6px 9px;
+  background: #281e18;
+  border-left: 2px solid var(--v8-hot);
+}
+.ee-dialog .lab-note {
+  color: #b8e4df;
+  background: #102423;
+  border-color: var(--v8-aqua);
+}
+.ee-dialog .lab-warning small {
+  display: block;
+}
+.ee-dialog .lab-mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.ee-dialog :where(button, input, textarea, select) {
+  text-transform: none;
+}
+.ee-dialog :where(code, kbd) {
+  font: 500 13px/1.4 var(--mono);
+}
+.ee-dialog .lab-ink {
+  color: var(--v8-hot-text);
+}
+.ee-dialog .lab-strong {
+  color: var(--v8-aqua);
+}
+.ee-dialog .ee-strip {
+  flex: none;
+  --edge: var(--lab-rule);
+}
+.ee-dialog .ee-strip button {
+  font-size: 13px;
+}
+.ee-dialog .bench-scrub label {
+  font-weight: 550;
+  color: #c1d1dd;
+}
+.ee-dialog .scrub-value input {
+  color: #ffd0b1;
+  background: #0b151e;
+  font-size: 14px;
+  min-height: 33px;
+  max-width: 80px;
+}
+.ee-dialog .scrub-value small {
+  color: #9aaebd;
+  font: 500 12px var(--mono);
+}
+.ee-dialog .bench-scrub input.hx-range[type="range"] {
+  height: 33px;
+}
+.ee-dialog .ee-data-list {
+  font-size: 13.5px;
+}
+.ee-dialog .ee-data-list dd {
+  font-size: 14px;
+}
+@media (hover: hover) {
+  .ee-dialog
+    :is(
+      .lab-dismiss,
+      .lab-info,
+      .lab-link,
+      .ee-strip button:not([aria-pressed="true"]),
+      .ee-icon,
+      .ee-switch,
+      .ee-choose
+    ):hover:not(:disabled) {
+    background: #283a49;
+    color: white;
+    border-color: #57788d;
+  }
+  .ee-dialog .lab-nav button:hover:not([aria-pressed="true"]) {
+    background: #1b2833;
+    color: white;
+  }
+}
+@media (max-width: 850px), (max-height: 630px) {
+  dialog.ee-dialog {
+    --lab-cut: 0px;
+    --lab-gap: 11px;
+    --lab-pad: 15px;
+    --lab-gap-y: 11px;
+    --lab-frame: var(--lab-vh);
+    width: 100%;
+    border-radius: 0;
+    border: 0;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+}
+@container lab (max-width:880px) or (max-height:740px) {
+  .ee-dialog .lab-crown {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .ee-dialog .lab-crown h2 {
+    font-size: 18px;
+  }
+  .ee-dialog .lab-controls {
+    gap: 9px;
+  }
+  .ee-dialog .lab-nav {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .ee-dialog .lab-nav button {
+    padding-inline: 10px;
+    font-size: 13px;
+    min-height: 46px;
+    gap: 6px;
+  }
+  .ee-dialog .lab-surface {
+    --lab-pad: 15px;
+    --lab-gap-y: 11px;
+  }
+  .ee-dialog .lab-surface p {
+    font-size: 13px;
+  }
+  .ee-dialog .lab-title h3 {
+    font-size: 15px;
+  }
+}
+@container lab (max-width:690px) {
+  .ee-dialog .lab-nav {
+    justify-content: space-evenly;
+    gap: 1px;
+    padding-inline: 0;
+  }
+  .ee-dialog .lab-nav button {
+    padding: 5px 3px;
+    flex: 1;
+    min-height: 47px;
+  }
+  .ee-dialog .lab-nav:has(button:nth-child(5)) button {
+    flex-direction: column;
+    min-height: 53px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .ee-dialog .lab-nav button::after {
+    inset-inline: 5px;
+  }
+  .ee-dialog .lab-crown > span {
+    display: none;
+  }
+  .ee-dialog .lab-surface {
+    --lab-pad: 13px;
+    --lab-gap-y: 10px;
+  }
+  .ee-dialog .lab-pair button,
+  .ee-dialog .ee-strip button {
+    font-size: 12.5px;
+  }
+}
+@container lab (max-width:505px) {
+  .ee-dialog .lab-controls {
+    gap: 6px;
+  }
+  .ee-dialog .lab-crown {
+    padding: 6px 9px;
+  }
+  .ee-dialog .lab-crown .hx-brake {
+    min-width: 43px;
+    padding-inline: 10px;
+  }
+  .ee-dialog .lab-crown .hx-brake span {
+    display: none;
+  }
+  .ee-dialog .lab-nav button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .ee-dialog .lab-title {
+    gap: 6px;
+  }
+  .ee-dialog .lab-surface p {
+    font-size: 12.5px;
+  }
+  .ee-dialog .lab-pair button,
+  .ee-dialog .ee-strip button {
+    font-size: 12px;
+  }
+  .ee-dialog .ee-strip button {
+    min-height: 36px;
+  }
+}
+@container lab (max-width:360px) {
+  .ee-dialog .lab-logo {
+    display: none;
+  }
+  .ee-dialog .lab-crown h2 {
+    font-size: 16px;
+  }
+  .ee-dialog .lab-nav button {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .ee-dialog .lab-nav:has(button:nth-child(5)) button {
+    font-size: 11.5px;
+  }
+  .ee-dialog .lab-surface {
+    --lab-pad: 9px;
+    --lab-gap-y: 8px;
+  }
+  .ee-dialog .lab-title h3 {
+    font-size: 14px;
+  }
+  .ee-dialog .lab-title small {
+    font-size: 10px;
+  }
+  .ee-dialog .ee-strip button,
+  .ee-dialog .lab-pair button {
+    font-size: 11.5px;
+  }
+  .ee-dialog .lab-pair button {
+    min-height: 40px;
+  }
+  .ee-dialog .lab-link {
+    padding: 9px;
+    gap: 7px;
+  }
+  .ee-dialog .lab-nav button span {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .ee-dialog .lab-title .lab-info {
+    min-width: 33px;
+    min-height: 33px;
+  }
+}
+@container lab (max-height:510px) {
+  .ee-dialog .lab-crown {
+    padding-block: 4px;
+  }
+  .ee-dialog .lab-crown .hx-brake,
+  .ee-dialog .lab-dismiss {
+    min-height: 36px;
+  }
+  .ee-dialog .lab-crown h2 {
+    font-size: 16px;
+  }
+  .ee-dialog .lab-nav button {
+    min-height: 38px;
+  }
+  .ee-dialog .lab-nav:has(button:nth-child(5)) button {
+    min-height: 38px;
+    flex-direction: row;
+    font-size: 12px;
+  }
+  .ee-dialog .lab-surface {
+    --lab-pad: 10px;
+    --lab-gap-y: 8px;
+  }
+  .ee-dialog .lab-title .lab-info {
+    min-height: 32px;
+    min-width: 32px;
+  }
+  .ee-dialog .lab-buttons .hx-key,
+  .ee-dialog .lab-buttons .hx-primary {
+    min-height: 37px;
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+}
+@container lab (max-height:385px) and (max-width:625px) {
+  .ee-dialog .lab-nav:has(button:nth-child(5)) button svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ee-dialog[open],
+  .ee-dialog .lab-surface > div {
+    animation: none;
+  }
+  .ee-dialog .lab-nav button::after {
+    transition: none;
+  }
+}
+
+@container lab (max-width:425px) and (max-height:510px) {
+  .ee-dialog .lab-nav:has(button:nth-child(5)) button svg {
+    display: none;
+  }
+  .ee-dialog .lab-nav:has(button:nth-child(5)) button {
+    font-size: 11.5px;
+    min-width: 0;
+  }
+}
+@container lab (max-width:325px) {
+  .ee-dialog .lab-nav:has(button:nth-child(5)) button {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+}

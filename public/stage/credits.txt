@@ -1,0 +1,8 @@
+Empty Warehouse 01 (2K Radiance HDR)
+Sergej Majboroda · Poly Haven · CC0
+https://polyhaven.com/a/empty_warehouse_01
+https://polyhaven.com/license
+https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr
+SHA-256 9734d30c83fe480a2a7c7521b7bdb816d869c2468d45d3794bde729d6181f830
+Unmodified. Used for the hangar ground projection and environment lighting only.
+Other stages and their reflection cards are generated at runtime.

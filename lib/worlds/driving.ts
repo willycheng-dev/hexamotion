@@ -1,10 +1,21 @@
+import { photograph } from "./decode";
+import { source as soundAt } from "./acoustics";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { DecalGeometry } from "three/addons/geometries/DecalGeometry.js";
 import { raceCourse, raceLapLength } from "./race-course";
-import type { WorldFrame, WorldView } from "./types";
+import { earthHeight, pavementDepth, roadPlane, type RoadPlane } from "./circuit-profile";
+import { defaultView, type WorldFrame, type WorldView, type Optics } from "./types";
+import { cabin, frame as follow, portrait } from "./shot";
+import { trackside } from "./trackside";
+import { circuitLight } from "./circuit-light";
+import { trackCoat } from "./track-coat";
+import { raceSensor } from "./race-sensor";
+import { makeRacingCrew } from "./racing-crew";
+import { wheelFinish } from "./racing-textile";
+import { trackFinish } from "./track-finish";
 
 const asset = "/worlds/driving/";
 
@@ -52,11 +63,25 @@ function beam(
   parent.add(mesh);
 }
 
+// Align local −Z to the tangent without changing the plan heading. Local Y
+// is the surface normal, so tyre travel and body movement stay orthogonal.
+const surfaceNormal = v(0, 1, 0),
+  rightAxis = v(1, 0, 0),
+  backAxis = v(0, 0, 1);
+const basis = new THREE.Matrix4();
+function conform(object: THREE.Object3D, heading: number, surface: RoadPlane) {
+  const { dx, dz, grade } = surface;
+  surfaceNormal.set(-dx, 1, -dz).normalize();
+  backAxis.set(-Math.sin(heading), -grade, Math.cos(heading)).normalize();
+  rightAxis.crossVectors(surfaceNormal, backAxis).normalize();
+  object.quaternion.setFromRotationMatrix(basis.makeBasis(rightAxis, surfaceNormal, backAxis));
+}
 function groupAt(scene: THREE.Object3D, distance: number, lane: number) {
   const sample = raceCourse(distance, lane),
     group = new THREE.Group();
-  group.position.set(sample.x, 0, sample.z);
-  group.rotation.y = -sample.heading;
+  const base = roadPlane(sample.x, sample.z, sample.heading);
+  group.position.set(sample.x, base.y, sample.z);
+  conform(group, sample.heading, base);
   scene.add(group);
   return group;
 }
@@ -118,10 +143,10 @@ function batchCircuitBoxes(scene: THREE.Scene) {
 }
 
 /** Cross sections are in lateral offset and elevation; UVs follow surveyed track metres. */
-function roadStrip(
+function roadStrip<M extends THREE.Material>(
   scene: THREE.Scene,
   section: number[][],
-  material: THREE.Material,
+  material: M,
   uvWidth = 1,
   uvLength = 1,
   stripe = false,
@@ -130,7 +155,7 @@ function roadStrip(
     uv: number[] = [],
     colors: number[] = [],
     index: number[] = [];
-  const n = Math.ceil(raceLapLength / 1.7),
+  const n = Math.ceil(raceLapLength / 0.966),
     white = new THREE.Color("#ebe8d9"),
     red = new THREE.Color("#a7231c");
   for (let i = 0; i < n; i++) {
@@ -139,8 +164,8 @@ function roadStrip(
       const s = (raceLapLength * (i + end)) / n;
       for (const [offset, y] of section) {
         const at = raceCourse(s, offset);
-        position.push(at.x, y, at.z);
-        uv.push(offset / uvWidth, s / uvLength);
+        position.push(at.x, y + earthHeight(at.x, at.z), at.z);
+        uv.push(offset / uvWidth, (s / raceLapLength) * Math.round(raceLapLength / uvLength));
         colors.push(paint.r, paint.g, paint.b);
       }
     }
@@ -157,7 +182,33 @@ function roadStrip(
   if (stripe) g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   g.setIndex(index);
   g.computeVertexNormals();
-  scene.add(new THREE.Mesh(g, material));
+  // At the station and UV seams duplicate normals must be identical.
+  if (section.length >= 10) {
+    const normals = g.getAttribute("normal");
+    for (let j = 0; j < position.length; j += 3) {
+      const { dx, dz } = roadPlane(position[j], position[j + 2], 0);
+      const nv = 1 / Math.sqrt(1 + dx * dx + dz * dz);
+      normals.setXYZ(j / 3, -dx * nv, nv, -dz * nv);
+    }
+  }
+  // Every strip owns its UV seam, not a facet. Blend only the two
+  // copies of each station in the same folded metal profile.
+  if (section.length < 10) {
+    const norms = g.getAttribute("normal"),
+      a = v(0, 0, 0),
+      b = v(0, 0, 0);
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < section.length; j++) {
+        const l = (2 * i + 1) * section.length + j,
+          r = 2 * ((i + 1) % n) * section.length + j;
+        a.fromBufferAttribute(norms, l).add(b.fromBufferAttribute(norms, r)).normalize();
+        norms.setXYZ(l, a.x, a.y, a.z);
+        norms.setXYZ(r, a.x, a.y, a.z);
+      }
+  }
+  const road = new THREE.Mesh(g, material);
+  scene.add(road);
+  return road;
 }
 
 function billboard(text: string, pale: boolean) {
@@ -223,16 +274,18 @@ function circuit(scene: THREE.Scene, loadTile: (name: string) => THREE.Texture) 
   const grass = loadTile("grass.jpg"),
     asphalt = loadTile("asphalt.jpg");
   grass.repeat.set(62, 62);
-  const grassMesh = new THREE.PlaneGeometry(420, 420, 98, 98);
+  const grassMesh = new THREE.PlaneGeometry(420, 420, 154, 154);
   const sample = Array.from({ length: 160 }, (_, i) => raceCourse((raceLapLength * i) / 160));
   const fade: number[] = [];
   const position = grassMesh.attributes.position;
   for (let j = 0; j < position.count; j++) {
     const x = position.getX(j),
       z = -position.getY(j);
+    position.setZ(j, earthHeight(x, z));
     const d = Math.sqrt(Math.min(...sample.map((p) => (p.x - x) ** 2 + (p.z - z) ** 2)));
-    fade.push(1, 1, 1, 1 - THREE.MathUtils.smoothstep(d, 14, 70));
+    fade.push(1, 1, 1, 1 - THREE.MathUtils.smoothstep(d, 49, 106));
   }
+  grassMesh.computeVertexNormals();
   grassMesh.setAttribute("color", new THREE.Float32BufferAttribute(fade, 4));
   const ground = new THREE.Mesh(
     grassMesh,
@@ -256,21 +309,19 @@ function circuit(scene: THREE.Scene, loadTile: (name: string) => THREE.Texture) 
     bumpScale: 0.012,
     roughness: 0.94,
   });
-  roadStrip(
+  const road = roadStrip(
     scene,
-    [
-      [-5.65, 0.045],
-      [5.65, 0.045],
-    ],
+    Array.from({ length: 13 }, (_, i) => [((i - 6) * 5.65) / 6, pavementDepth]),
     paving,
     4.8,
     4.8,
   );
+  road.name = "Surveyed asphalt";
   const curb = pbr("white", 0.05);
   curb.vertexColors = true;
   const white = pbr("#dad8ce"),
     gravel = pbr("#968977"),
-    armco = pbr("#879090", 0.6, 0.56);
+    armco = pbr("#525d6c", 0.556, 0.56);
   armco.side = THREE.DoubleSide;
   const posts: Parameters<typeof instanced>[3] = [];
   for (const side of [-1, 1]) {
@@ -317,7 +368,11 @@ function circuit(scene: THREE.Scene, loadTile: (name: string) => THREE.Texture) 
     );
     for (let s = 0; s < raceLapLength; s += 4.4) {
       const at = raceCourse(s, side * 9.55);
-      posts.push({ position: v(at.x, 0.43, at.z), size: v(0.12, 0.85, 0.16), angle: -at.heading });
+      posts.push({
+        position: v(at.x, earthHeight(at.x, at.z) + 0.43, at.z),
+        size: v(0.12, 0.85, 0.16),
+        angle: -at.heading,
+      });
     }
   }
   instanced(scene, new THREE.BoxGeometry(), pbr("#5f6562", 0.49), posts);
@@ -355,10 +410,16 @@ function circuit(scene: THREE.Scene, loadTile: (name: string) => THREE.Texture) 
       for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j) * 9, uv.getY(j) * 6);
       const mesh = new THREE.Mesh(g, wire);
       mesh.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x);
-      mesh.position.set((a.x + b.x) / 2, 1.77, (a.z + b.z) / 2);
+      const ax = (a.x + b.x) / 2,
+        az = (a.z + b.z) / 2;
+      mesh.position.set(ax, earthHeight(ax, az) + 1.77, az);
+      mesh.rotation.z = Math.atan2(
+        earthHeight(b.x, b.z) - earthHeight(a.x, a.z),
+        Math.hypot(a.x - b.x, a.z - b.z),
+      );
       scene.add(mesh);
       supports.push({
-        position: v(a.x, 1.47, a.z),
+        position: v(a.x, earthHeight(a.x, a.z) + 1.47, a.z),
         size: v(0.052, 2.93, 0.052),
         angle: -a.heading,
       });
@@ -392,7 +453,7 @@ function circuit(scene: THREE.Scene, loadTile: (name: string) => THREE.Texture) 
         center = lane + Math.tanh(raceCourse(s).curvature * 47) * 1.75;
       for (const d of [-0.25, 0.25]) {
         const at = raceCourse(s, center + d);
-        p.push(at.x, 0.053, at.z);
+        p.push(at.x, earthHeight(at.x, at.z) + 0.053, at.z);
         uv.push(d < 0 ? 0 : 1, s / 2.15);
       }
       if (j) {
@@ -441,9 +502,11 @@ function circuit(scene: THREE.Scene, loadTile: (name: string) => THREE.Texture) 
     const at = groupAt(scene, (raceLapLength * (i + 0.46)) / 22, side * 10.1);
     const ad = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 1.0), i % 2 ? adLight : adDark);
     ad.position.y = 1.04;
+    for (const z of [-3.16, 3.16]) box(at, dark, v(0.068, 1.45, 0.071), v(0.058 * side, 0.718, z));
     ad.rotation.y = (-side * Math.PI) / 2;
     at.add(ad);
   }
+  return { road, ground, curb };
 }
 
 function disposeGraph(root: THREE.Object3D) {
@@ -580,28 +643,7 @@ function raceTrim(car: THREE.Group) {
     beam(car, metal, v(side * 0.53, 0.72, 1.75), v(side * 0.56, 0.972, 1.89), 0.03);
     beam(car, metal, v(side * 0.58, 0.73, 2.0), v(side * 0.56, 0.972, 1.89), 0.027);
   }
-  // A seated driver, hands on the wheel, is visible through the open cockpit.
-  const suit = pbr("#242d31", 0.04, 0.92),
-    helmet = pbr("#f4e7c9", 0.38, 0.19),
-    visor = pbr("#1c383b", 0.83, 0.12);
-  const body = (material: THREE.Material, position: THREE.Vector3, size: THREE.Vector3) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), material);
-    m.position.copy(position);
-    m.scale.copy(size);
-    car.add(m);
-    return m;
-  };
-  body(suit, v(-0.35, 0.76, 0.15), v(0.215, 0.265, 0.15));
-  body(helmet, v(-0.35, 1.005, 0.13), v(0.139, 0.165, 0.157));
-  body(visor, v(-0.35, 1.023, 0.046), v(0.138, 0.075, 0.089));
-  for (const s of [-1, 1]) {
-    const shoulder = v(-0.35 + s * 0.165, 0.84, 0.12),
-      elbow = v(-0.35 + s * 0.21, 0.69, -0.06),
-      hand = v(-0.35 + s * 0.13, 0.805, -0.32);
-    beam(car, suit, shoulder, elbow, 0.056);
-    beam(car, suit, elbow, hand, 0.045);
-    body(suit, hand, v(0.052, 0.045, 0.059));
-  }
+  return makeRacingCrew(car);
 }
 
 function livery(body: THREE.Mesh, car: THREE.Group) {
@@ -667,8 +709,10 @@ export function createDrivingWorld(manager?: THREE.LoadingManager): WorldView {
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(38, 1, 0.12, 620);
   scene.background = new THREE.Color("#b3c9d7");
-  scene.fog = new THREE.FogExp2("#b3c4cb", 0.0028);
-  scene.add(new THREE.HemisphereLight("#d5def3", "#80725c", 0.5));
+  const mist = new THREE.FogExp2("#b3c4cb", 0.0028);
+  scene.fog = mist;
+  const fill = new THREE.HemisphereLight("#d5def3", "#80725c", 0.5);
+  scene.add(fill);
   const sun = new THREE.DirectionalLight("#fff0d8", 1.78);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -688,7 +732,8 @@ export function createDrivingWorld(manager?: THREE.LoadingManager): WorldView {
     sky: THREE.Texture | undefined,
     panorama: THREE.Texture | undefined;
   const tl = new THREE.TextureLoader(manager);
-  tl.load(
+  photograph(
+    tl,
     asset + "horizon.jpg",
     (picture) => {
       if (disposed) {
@@ -722,7 +767,7 @@ export function createDrivingWorld(manager?: THREE.LoadingManager): WorldView {
     undefined,
     () => {},
   );
-  circuit(scene, (name) => {
+  const { road, ground, curb } = circuit(scene, (name) => {
     const t = tl.load(
       asset + name,
       (tex) => {
@@ -744,35 +789,29 @@ export function createDrivingWorld(manager?: THREE.LoadingManager): WorldView {
       o.castShadow = true;
   });
 
+  const landmarks = trackside(scene, manager);
+  const finish = trackCoat(landmarks.plots);
   const chassis = new THREE.Group();
   scene.add(chassis);
   const sprungMass = new THREE.Group();
   chassis.add(sprungMass);
   const fallback = fallbackCar();
   sprungMass.add(fallback);
-  raceTrim(sprungMass);
-  const contact = canvasMap(256, 512, (c) => {
-    c.save();
-    c.translate(128, 256);
-    c.scale(1, 2.1);
-    const g = c.createRadialGradient(0, 0, 38, 0, 0, 124);
-    g.addColorStop(0, "rgba(8,12,13,.9)");
-    g.addColorStop(0.55, "rgba(8,12,13,.63)");
-    g.addColorStop(1, "rgba(8,12,13,0)");
-    c.fillStyle = g;
-    c.fillRect(-128, -128, 256, 256);
-    c.restore();
-  });
-  const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.9, 5.45),
-    new THREE.MeshBasicMaterial({ map: contact, transparent: true, depthWrite: false }),
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(0.09, 0.008, 0.12);
-  shadow.renderOrder = 1;
-  chassis.add(shadow);
-  const wheels: { steering: THREE.Group; spinning: THREE.Group; front: boolean }[] = [];
+  const driver = raceTrim(sprungMass);
+  const sensor = raceSensor(scene, sprungMass);
+  const surface = trackFinish(scene, camera, chassis, sprungMass, road, ground, curb);
+  const optics: Optics = { focus: 6, bloom: 0.123, light: new THREE.Vector3(), flare: 0.19 };
+  const heat = [{ nozzle: new THREE.Vector3(), tail: new THREE.Vector3(), width: 0.24 }];
+  const wheels: { steering: THREE.Group; spinning: THREE.Group; front: boolean; radius: number }[] =
+    [];
   let brakeLights: THREE.MeshStandardMaterial | undefined;
+  let wheel: THREE.Object3D | undefined, lamps: THREE.MeshStandardMaterial | undefined;
+  let screen: THREE.MeshPhysicalMaterial | undefined, disc: THREE.MeshStandardMaterial | undefined;
+  const wheelRest = new THREE.Quaternion(),
+    turn = new THREE.Quaternion();
+  const spindle = v(0, 1, 0),
+    patch = v(0, 0, 0);
+  let ready = false;
   new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).load(
     asset + "racing-458.glb",
     (gltf) => {
@@ -788,6 +827,7 @@ export function createDrivingWorld(manager?: THREE.LoadingManager): WorldView {
       const brakes = pbr("#545452", 0.72, 0.43),
         interior = pbr("#222527", 0.04, 0.87),
         grille = pbr("#181d20", 0.22, 0.64);
+      disc = brakes;
       brakeLights = new THREE.MeshStandardMaterial({
         color: "#b21c11",
         emissive: "#e01308",
@@ -799,21 +839,25 @@ export function createDrivingWorld(manager?: THREE.LoadingManager): WorldView {
       model.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
         const n = o.name;
-        const m = /^(rim_|wheel\d*$|nuts)/.test(n)
-          ? brushed
-          : /^(tire)/.test(n)
-            ? rubber
-            : n === "brakes"
-              ? brakeLights
-              : /^(brake)/.test(n)
-                ? brakes
-                : /^(chrome|metal$)/.test(n)
-                  ? polished
-                  : /^(grills|carbon|plastic_gray)/.test(n)
-                    ? grille
-                    : /^(interior|leather|carpet)/.test(n)
-                      ? interior
-                      : undefined;
+        const m = /^steering_(leather|trim)/.test(n)
+          ? pbr("#20242a", 0.19, 0.63)
+          : n === "steering_centre" || n === "steering_carbon"
+            ? wheelFinish(o, n === "steering_centre")
+            : /^(rim_|wheel\d*$|nuts)/.test(n)
+              ? brushed
+              : /^(tire)/.test(n)
+                ? rubber
+                : n === "brakes"
+                  ? brakeLights
+                  : /^(brake)/.test(n)
+                    ? brakes
+                    : /^(chrome|metal$)/.test(n)
+                      ? polished
+                      : /^(grills|carbon|plastic_gray)/.test(n)
+                        ? grille
+                        : /^(interior|leather|carpet)/.test(n)
+                          ? interior
+                          : undefined;
         if (m) {
           replaced.add(o.material);
           o.material = m;
@@ -831,6 +875,7 @@ export function createDrivingWorld(manager?: THREE.LoadingManager): WorldView {
           clearcoat: 1,
           clearcoatRoughness: 0.1,
         });
+        finish.attach(body.material);
         livery(body, sprungMass);
       }
       const glass = model.getObjectByName("glass");
@@ -845,12 +890,25 @@ export function createDrivingWorld(manager?: THREE.LoadingManager): WorldView {
           clearcoat: 1,
           depthWrite: false,
         });
+        screen = glass.material;
         glass.renderOrder = 1;
       }
-      const lamps = model.getObjectByName("lights_red");
-      if (lamps instanceof THREE.Mesh) {
-        replaced.add(lamps.material);
-        lamps.material = new THREE.MeshStandardMaterial({
+      const head = model.getObjectByName("lights");
+      if (head instanceof THREE.Mesh) {
+        lamps = new THREE.MeshStandardMaterial({
+          color: 0xc2d3da,
+          roughness: 0.17,
+          metalness: 0.59,
+          emissive: 0xaed1f6,
+          emissiveIntensity: 0.41,
+        });
+        replaced.add(head.material);
+        head.material = lamps;
+      }
+      const red = model.getObjectByName("lights_red");
+      if (red instanceof THREE.Mesh) {
+        replaced.add(red.material);
+        red.material = new THREE.MeshStandardMaterial({
           color: "#a40704",
           emissive: "#a90f04",
           emissiveIntensity: 0.28,
@@ -868,13 +926,31 @@ export function createDrivingWorld(manager?: THREE.LoadingManager): WorldView {
         const steering = new THREE.Group(),
           spinning = new THREE.Group();
         steering.position.copy(wheel.position);
-        wheel.parent.add(steering);
+        // Wheel carriers yaw and roll about the hub. They do not inherit chassis
+        // heave, pitch or roll. Use the tyre envelope from the actual loaded mesh.
+        chassis.add(steering);
         steering.add(spinning);
         spinning.add(wheel);
         wheel.position.set(0, 0, 0);
-        wheels.push({ steering, spinning, front: corner[0] === "f" });
+        const front = corner[0] === "f";
+        const tyre = wheel.children.find((o) => o.name.startsWith("tire"));
+        const envelope = tyre
+          ? new THREE.Box3().setFromObject(tyre, true).getSize(new THREE.Vector3())
+          : new THREE.Vector3(0.25, 0.716, 0.716);
+        const radius = envelope.y * 0.5;
+        surface.tyre(steering, envelope.x, tyre?.position.x ?? 0);
+        steering.position.y = radius - 0.0008;
+        steering.name = "carrier_" + corner;
+        surface.brakes(steering, Math.sign(steering.position.x), front);
+        wheels.push({ steering, spinning, front, radius });
+      }
+      wheel = model.getObjectByName("steering_wheel");
+      if (wheel) {
+        wheelRest.copy(wheel.quaternion);
+        driver.mount(wheel);
       }
       sprungMass.add(model);
+      ready = true;
       sprungMass.remove(fallback);
       disposeGraph(fallback);
     },
@@ -885,34 +961,128 @@ export function createDrivingWorld(manager?: THREE.LoadingManager): WorldView {
     target = v(0, 0, 0),
     up = v(0, 1, 0),
     sunOffset = v(-20, 16, -24);
+  optics.light = sunOffset;
+  const lighting = circuitLight(scene, chassis, mist, sun, fill, sunOffset, optics);
   return {
     scene,
     camera,
-    update(frame: WorldFrame, aspect: number) {
+    optics,
+    sources: [soundAt(sprungMass, 5, 0, 0.58, 1.29), soundAt(chassis, 5, -0.824, 0.237, -1.284)],
+    beforeDraw(gl, tier) {
+      finish.draw(gl, tier);
+      sensor.draw(gl, tier);
+      surface.beforeDraw(gl, tier);
+    },
+    update(frame: WorldFrame, aspect: number, prefs = defaultView) {
+      const wet = prefs.variant === 1,
+        dusk = prefs.variant === 2,
+        night = prefs.variant === 3;
+      landmarks.update(frame.t, prefs.variant);
+      lighting(frame, prefs, panorama);
+      const narrow = portrait(aspect);
+      const onBoard = prefs.camera === 1 && ready;
+      const speed = frame.speed / 32;
+      optics.motion = (onBoard ? 0.96 : 0.564) * speed;
+      optics.aperture = onBoard ? 0.079 : 0.153;
+      optics.precipitation = wet ? (onBoard ? 0.65 : 0.3) : 0;
+      if (screen) screen.opacity = onBoard ? 0.083 : wet ? 0.37 : 0.31;
+      if (lamps) lamps.emissiveIntensity = night ? 7.66 : dusk ? 3.57 : wet ? 3.35 : 0.28;
       const station = raceCourse(frame.course, frame.x * 2.35);
-      chassis.position.set(station.x, 0.051, station.z);
-      chassis.rotation.y = -frame.heading;
+      const grade = roadPlane(station.x, station.z, frame.heading);
+      chassis.position.set(station.x, grade.y + pavementDepth, station.z);
+      conform(chassis, frame.heading, grade);
       sun.target.position.copy(chassis.position);
       sun.position.copy(chassis.position).add(sunOffset);
-      sprungMass.rotation.z = frame.roll * 0.18;
-      sprungMass.rotation.x = -frame.pitch * 0.22;
-      if (brakeLights) brakeLights.emissiveIntensity = 0.26 + Math.max(0, frame.pitch) * 17;
-      for (const wheel of wheels) {
-        wheel.steering.rotation.y = wheel.front ? -frame.steering * 0.52 : 0;
-        wheel.spinning.rotation.x = -frame.distance / 0.356;
+      sprungMass.rotation.z = frame.suspensionRoll;
+      sprungMass.rotation.x = frame.suspensionPitch;
+      sprungMass.position.y = frame.suspensionHeave;
+      const braking = THREE.MathUtils.smoothstep(-frame.longitudinal, 0.32, 4.55);
+      if (brakeLights)
+        brakeLights.emissiveIntensity =
+          (night ? 2.49 : dusk ? 1.74 : wet ? 1.53 : 0.34) + 4.88 * braking;
+      if (disc) {
+        disc.emissive.set(0xd52709);
+        disc.emissiveIntensity = 0.72 * braking * speed;
       }
-      const camYaw = -station.heading;
-      const scale = aspect < 1.6 ? 1.11 : 1;
-      viewOffset.set(2.6 * scale, 1.83 * scale, 5.78 * scale).applyAxisAngle(up, camYaw);
-      camera.position.copy(chassis.position).add(viewOffset);
-      target.set(-0.14, 0.79, -0.97).applyAxisAngle(up, camYaw).add(chassis.position);
-      camera.lookAt(target);
-      if (Math.abs(camera.aspect - aspect) > 0.001) {
-        camera.aspect = aspect;
-        camera.updateProjectionMatrix();
+      const k = Math.tan(frame.steering * 0.52) / 2.65;
+      for (const { steering, spinning, front, radius } of wheels) {
+        patch
+          .set(steering.position.x, 0, steering.position.z)
+          .applyQuaternion(chassis.quaternion)
+          .add(chassis.position);
+        const bump = earthHeight(patch.x, patch.z) + pavementDepth - patch.y;
+        steering.position.y = radius - 0.0008 + bump * surfaceNormal.y;
+        steering.rotation.y = front ? -Math.atan2(2.65 * k, 1 - steering.position.x * k) : 0;
+        spinning.rotation.x = -(frame.distance - steering.position.x * frame.axleTurn) / radius;
+      }
+      if (wheel)
+        wheel.quaternion
+          .copy(wheelRest)
+          .multiply(turn.setFromAxisAngle(spindle, frame.steering * 4.36));
+      driver.update(frame, onBoard, wheel);
+      surface.update(frame, prefs);
+      sensor.update(frame, onBoard, prefs.variant);
+      finish.update(frame, prefs, chassis);
+      const blur = heat[0];
+      optics.heat = !night && !wet && prefs.camera === 0 ? heat : undefined;
+      blur.nozzle.set(0, 0.312, 2.217).applyMatrix4(sprungMass.matrixWorld);
+      blur.tail.set(0, 0.431, 3.52).applyMatrix4(sprungMass.matrixWorld);
+      const yaw = -station.heading;
+      if (onBoard) {
+        cabin(
+          camera,
+          aspect,
+          sprungMass,
+          [-0.32 - 0.026 * narrow, 1.013, 0.108 + 0.015 * narrow],
+          [0.071 * (1 - narrow) + frame.steering * 0.088, -0.129, -1],
+          66,
+        );
+        optics.focus = 9;
+        optics.aperture = 0;
+        optics.motion = 0;
+      } else {
+        const nose = prefs.camera === 2;
+        const drone = prefs.camera === 3;
+        const lean = frame.suspensionRoll / 0.03;
+        if (nose) {
+          viewOffset.set(-3.74 + 0.5 * lean, 1.053 + narrow * 1.31, -5.82);
+          target.set(-0.12, 0.606, -0.345);
+        } else if (drone) {
+          viewOffset.set(0.75, 12, 7);
+          target.set(0.15, 0, -3.5);
+        } else {
+          viewOffset.set(
+            2.652 - 0.812 * narrow - 0.33 * lean,
+            1.558 + 0.84 * narrow + 0.1 * speed,
+            5.395 + speed * 0.43,
+          );
+          target.set(-0.075 + 0.168 * lean, 0.745, -0.215);
+        }
+        viewOffset.applyAxisAngle(up, yaw).add(chassis.position);
+        // The stabilized pursuit camera follows the local rise and fall,
+        // but unlike the cabin does not roll with the sprung body.
+        viewOffset.y +=
+          grade.dx * (viewOffset.x - station.x) + grade.dz * (viewOffset.z - station.z);
+        target.applyAxisAngle(up, yaw);
+        target.y += grade.dx * target.x + grade.dz * target.z;
+        target.add(chassis.position);
+        optics.focus = follow(
+          camera,
+          aspect,
+          viewOffset.toArray(),
+          target.toArray(),
+          drone ? 48 : nose ? 30 : 32 + 2.16 * speed,
+          drone ? 0.685 : nose ? 1.44 : 1.22,
+          -0.061 * narrow,
+        );
+        if (drone) optics.motion = 0;
       }
     },
     dispose() {
+      landmarks.dispose();
+      finish.dispose();
+      surface.dispose();
+      sensor.dispose();
       disposed = true;
       sun.shadow.dispose();
       sky?.dispose();

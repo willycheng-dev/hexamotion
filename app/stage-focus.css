@@ -1,0 +1,1346 @@
+/* The same two canvases change places without losing a frame of simulation. */
+.studio .stage-choice {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.studio .stage-choice .layout-select {
+  border: 1px solid var(--v8-mark);
+  border-radius: 10px;
+  min-height: 40px;
+  background: #19242d;
+  color: #d4e1eb;
+  gap: 7px;
+  font: 600 13px/1.3 var(--sans);
+  padding: 4px 10px;
+}
+.stage-choice .layout-tabs {
+  display: none;
+}
+.stage-choice .layout-tabs button {
+  flex: none;
+  gap: 7px;
+  padding-inline: 13px;
+  white-space: nowrap;
+  min-height: 35px;
+}
+.stage-choice .layout-tabs button svg {
+  flex: none;
+}
+.stage-choice .layout-tabs button[aria-pressed="true"] {
+  color: #ffb888;
+  background: #412a21;
+}
+.stage-choice .layout-select[aria-expanded="true"] {
+  border-color: #e58c55;
+  color: var(--v8-hot-text);
+}
+.studio .mobile-head .stage-choice .layout-select {
+  height: 42px;
+  width: 42px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+}
+.studio .mobile-head .layout-select :is(span, svg:last-child) {
+  display: none;
+}
+.studio .mobile-head .layout-select svg {
+  width: 19px;
+  height: 19px;
+}
+@media (min-width: 1530px) {
+  .studio .mast .stage-choice .layout-select {
+    display: none;
+  }
+  .studio .mast .layout-tabs {
+    display: flex;
+  }
+}
+@media (min-width: 965px) {
+  .studio .focus-bar .stage-choice .layout-select {
+    display: none;
+  }
+  .studio .focus-bar .layout-tabs {
+    display: flex;
+  }
+}
+@media (max-width: 899px) {
+  .studio .mast .stage-choice .layout-select {
+    padding: 0;
+    width: 40px;
+  }
+  .studio .mast .stage-choice .layout-select :is(span, svg:last-child) {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .studio[data-compact="true"] .mobile-head:has(.stage-choice) .m-stop span,
+  .studio[data-compact="true"] .mobile-head:has(.stage-choice) .mobile-identity svg:first-child {
+    display: none;
+  }
+  .studio[data-compact="true"] .mobile-head .mobile-actions {
+    gap: 0;
+  }
+}
+@media (max-width: 372px) {
+  .studio[data-compact="true"] .mobile-head:has(.stage-choice) .mobile-actions button {
+    min-width: 39px;
+    width: 39px;
+    padding-inline: 0;
+  }
+  .studio[data-compact="true"] .mobile-head:has(.stage-choice) .mobile-identity h1 {
+    font-size: 13px;
+    white-space: normal;
+    line-height: 1.12;
+  }
+  .studio[data-compact="true"] .mobile-head:has(.stage-choice) .mobile-identity small {
+    display: none;
+  }
+  .studio[data-compact="true"] .mobile-head:has(.mobile-references) .mobile-references {
+    display: none;
+  }
+}
+.layout-menu .fly-body {
+  padding: 8px;
+}
+.layout-menu button[data-pick-layout] {
+  width: 100%;
+  gap: 14px;
+  text-align: left;
+  padding: 14px 11px;
+  justify-content: flex-start;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+.layout-menu button span {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.layout-menu button svg {
+  flex: none;
+  color: var(--v8-label);
+}
+.layout-menu button small {
+  color: var(--v8-label);
+  font-size: 13px;
+}
+.layout-menu button[data-pick-layout]:hover {
+  background: #1d2b36;
+}
+.layout-menu button[aria-pressed="true"] {
+  background: #19262d;
+  border-color: #385057;
+}
+.layout-menu button[aria-pressed="true"] :is(svg, b) {
+  color: var(--v8-aqua);
+}
+body:has(.station-studio:not([hidden]) .studio[data-focused="true"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.station-app .studio[data-focused="true"] .studio-main .workspace.has-world {
+  --focus-side: max(env(safe-area-inset-left), env(safe-area-inset-right), clamp(8px, 1.2vw, 28px));
+  --focus-y: max(env(safe-area-inset-top), clamp(6px, 1.4vh, 18px));
+  --focus-gap: clamp(7px, 1vmin, 12px);
+  --focus-h: 46px;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  min-height: 0;
+  box-sizing: border-box;
+  max-height: none;
+  margin: 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  z-index: 50;
+  display: grid;
+  overflow: hidden;
+  color: var(--v8-paper);
+  background: #070b0f;
+  isolation: isolate;
+  gap: 0;
+  touch-action: manipulation;
+}
+.station-app .studio[data-focused="true"] .studio-main .workspace .right-panel,
+.station-app .studio[data-focused="true"] .studio-main .workspace .world-view > .view-head {
+  display: none;
+}
+.station-app .studio[data-focused="true"] .workspace .focus-bar {
+  z-index: 4;
+  position: absolute;
+  top: var(--focus-y);
+  left: var(--focus-side);
+  right: var(--focus-side);
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--focus-h);
+  gap: 4px;
+  pointer-events: none;
+}
+.focus-bar > * {
+  pointer-events: auto;
+  flex: none;
+}
+.focus-bar .focus-spacer {
+  flex: auto;
+  pointer-events: none;
+}
+.focus-bar strong {
+  font: 650 17px/1.15 var(--sans);
+  letter-spacing: -0.03em;
+  margin: 0 16px 0 6px;
+  text-shadow: 0 2px 6px #0009;
+}
+.focus-bar > button,
+.studio .focus-bar .stage-choice button.layout-select {
+  background: #101920dc;
+  border: 1px solid #bbcddd42;
+  box-shadow:
+    inset 0 1px 0 #ffffff0d,
+    0 2px 9px #0003;
+  border-radius: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  color: #eff8fe;
+  backdrop-filter: blur(16px);
+  padding: 0 11px;
+}
+.focus-bar > button:hover,
+.studio .focus-bar .stage-choice button.layout-select:hover {
+  background: #253540;
+}
+.focus-bar .stage-choice .layout-tabs {
+  background: #101920e6;
+  backdrop-filter: blur(18px);
+  padding: 2px;
+}
+.focus-bar .layout-tabs button {
+  min-height: 40px;
+}
+.focus-bar .focus-stop {
+  color: #ffd1d0;
+  border-color: #dd8d91b0;
+  background: #481b23ec;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+}
+.focus-bar .focus-stop:is(:hover, .engaged) {
+  background: #9f2e36;
+  color: white;
+}
+.focus-bar .focus-mute[aria-pressed="true"] {
+  color: #ffb383;
+}
+@media (max-width: 775px) {
+  .focus-bar strong {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .studio .focus-bar .stage-choice button.layout-select {
+    padding: 0;
+  }
+  .studio .focus-bar .layout-select :is(span, svg:last-child:not(:only-child)),
+  .focus-bar .focus-stop span {
+    display: none;
+  }
+  .focus-bar > button {
+    padding: 0;
+  }
+}
+@media (max-width: 411px) {
+  .station-app .studio[data-focused="true"] .workspace .focus-bar {
+    gap: 2px;
+  }
+  .focus-bar > button,
+  .studio .focus-bar .stage-choice button.layout-select {
+    min-width: 40px;
+  }
+}
+.layout-menu .layout-actions {
+  display: flex;
+  align-items: stretch;
+  margin: 0 0 9px;
+  gap: 7px;
+}
+.layout-menu .layout-actions button {
+  flex: 1;
+  min-height: 44px;
+  gap: 6px;
+  font: 600 13px/1.17 var(--sans);
+  background: #1b2a36;
+  border: 1px solid var(--v8-mark);
+  border-radius: 9px;
+  min-width: 0;
+  padding: 3px 5px;
+}
+.layout-menu .layout-actions button svg {
+  color: var(--v8-aqua);
+}
+.layout-menu .layout-actions button:hover {
+  background: #233947;
+}
+@media (max-width: 421px) {
+  .layout-menu button[data-pick-layout] {
+    padding: 11px 7px;
+    gap: 10px;
+  }
+  .layout-menu button small {
+    line-height: 1.32;
+  }
+}
+.station-app .studio[data-focused="true"] .workspace.has-world .world-view {
+  display: contents;
+  container-type: normal;
+}
+.station-app .studio[data-focused="true"] .workspace.has-world .world-window {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  max-height: none;
+  width: 100%;
+  container: screen / size;
+  align-self: stretch;
+  justify-self: stretch;
+  grid-area: scene;
+  overflow: hidden;
+}
+.station-app .studio[data-focused="true"] .studio-main .workspace.has-world > .viewer {
+  min-height: 0;
+  max-height: none;
+  min-width: 0;
+  grid-area: equipment;
+  container: rig / size;
+  position: relative;
+  width: auto;
+  height: auto;
+  inset: auto;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.station-app
+  .studio[data-focused="true"]
+  .workspace.has-world
+  > .viewer
+  > :is(.view-head, .view-foot),
+.station-app
+  .studio[data-layout="immerse"]
+  .workspace.has-world
+  > .viewer
+  .stage
+  > :not(.webgl, .loading, .push-line, .throw-guide) {
+  display: none;
+}
+.station-app .studio[data-focused="true"] .workspace.has-world > .viewer .stage {
+  display: block;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+}
+.station-app .studio[data-layout="immerse"] .studio-main .workspace.has-world {
+  grid-template: "scene" minmax(0, 1fr) / minmax(0, 1fr);
+}
+.station-app .studio[data-layout="immerse"] .workspace.has-world .world-window {
+  border-radius: 0;
+  border: 0;
+}
+.station-app .studio[data-layout="immerse"] .world-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #010b1880 0, transparent min(24%, 160px));
+  z-index: 1;
+}
+.station-app .studio[data-layout="immerse"] .workspace.has-world .world-data {
+  display: none;
+}
+.station-app
+  .studio[data-layout="immerse"]
+  .workspace
+  .world-window
+  :is(.world-cue, .world-broadcast) {
+  top: calc(var(--focus-y) + var(--focus-h) + var(--focus-gap));
+  z-index: 2;
+}
+.station-app .studio[data-layout="immerse"] .world-window .world-cue {
+  left: var(--focus-side);
+  width: auto;
+}
+.station-app .studio[data-layout="immerse"] .world-window .world-broadcast {
+  right: var(--focus-side);
+}
+.station-app .studio[data-layout="immerse"] .workspace .world-window .mobile-readback {
+  display: flex;
+  align-items: baseline;
+  width: auto;
+  max-width: 40%;
+  gap: 5px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: var(--focus-side);
+  padding: 6px 10px;
+  position: absolute;
+  pointer-events: none;
+  color: #f5fcff;
+  background: #07121eb8;
+  border: 1px solid #fff2;
+  backdrop-filter: blur(10px);
+  font: 500 12px var(--mono);
+  border-radius: 9px;
+}
+.station-app .studio[data-layout="immerse"] .world-window .mobile-readback b {
+  font: 650 clamp(23px, 4vmin, 56px)/1.15 var(--mono);
+}
+.station-app .studio[data-layout="immerse"] .studio-main .workspace.has-world > .viewer {
+  position: absolute;
+  grid-area: auto;
+  z-index: 3;
+  top: var(--pip-top, auto);
+  left: var(--pip-left, auto);
+  width: var(--pip-width, 25vw);
+  height: var(--pip-height, 20vw);
+  border: 1px solid #c5dbf288;
+  border-radius: clamp(14px, 2vmin, 22px);
+  box-shadow:
+    0 0 0 1px #0002,
+    0 10px 45px #0007,
+    0 3px 12px #0003;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    opacity 0.105s ease-out;
+}
+.station-app
+  .studio[data-layout="immerse"]
+  .studio-main
+  .workspace.has-world
+  > .viewer[data-moving="true"] {
+  opacity: 0.84;
+  border-color: #75f5d4;
+  box-shadow:
+    0 0 0 3px #65dfc746,
+    0 17px 60px #0009;
+}
+.station-app
+  .studio[data-layout="immerse"]
+  .studio-main
+  .workspace.has-world
+  > .viewer[data-docking="true"] {
+  border-color: #75f5d4;
+  box-shadow:
+    0 0 0 2px #65dfc736,
+    0 14px 48px #0008;
+}
+.floating-rig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.floating-rig button {
+  position: absolute;
+  pointer-events: auto;
+  padding: 0;
+  touch-action: none;
+  min-width: 40px;
+  min-height: 40px;
+  color: #f3f9ff;
+  text-shadow: 0 2px 5px #000;
+  isolation: isolate;
+}
+.floating-rig button:before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  background: #0b141dbe;
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffffff2d;
+  border-radius: 10px;
+  z-index: -1;
+}
+.studio .floating-rig button:focus-visible {
+  outline: none;
+}
+.studio .floating-rig button:focus-visible::before {
+  outline: 2px solid var(--v8-hot);
+  outline-offset: -1px;
+}
+@media (forced-colors: active) {
+  .studio .floating-rig button:focus-visible::before {
+    outline-color: Highlight;
+  }
+}
+.floating-rig button:hover:before {
+  background: #22394af7;
+}
+.floating-rig .pip-grip {
+  top: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(50%, 104px);
+  cursor: move;
+}
+.floating-rig .pip-grip:active {
+  transform: translateX(-50%) !important;
+}
+.floating-rig .pip-grip span {
+  font: 600 11px/1.4 var(--mono);
+  letter-spacing: 0.05em;
+}
+.floating-rig .pip-size {
+  left: 1px;
+  bottom: 1px;
+  cursor: nesw-resize;
+}
+.floating-rig .pip-expand {
+  right: 1px;
+  bottom: 1px;
+  cursor: zoom-in;
+}
+@container rig (max-width:218px) {
+  .floating-rig .pip-grip span {
+    display: none;
+  }
+  .floating-rig .pip-grip:before {
+    inset: 1px 10px 13px;
+  }
+  .floating-rig .pip-grip svg {
+    margin-top: -11px;
+  }
+  .floating-rig .pip-expand:before {
+    inset: 10px 2px 2px 10px;
+  }
+  .floating-rig .pip-size:before {
+    inset: 10px 10px 2px 2px;
+  }
+  .floating-rig .pip-size svg {
+    margin: 7px 7px 0 0;
+  }
+  .floating-rig .pip-expand svg {
+    margin: 7px 0 0 7px;
+  }
+}
+.studio[data-layout="immerse"]
+  :is(
+    .focus-bar > :not(.focus-stop, .focus-pause, .focus-return),
+    .floating-rig,
+    .world-window::after,
+    .world-window > .world-broadcast
+  ) {
+  transition: opacity 0.27s var(--v8-ease);
+}
+.studio[data-layout="immerse"]
+  .workspace[data-idle="true"]
+  :is(
+    .focus-bar > :not(.focus-stop, .focus-pause, .focus-return),
+    .floating-rig,
+    .world-window .world-broadcast:not(.held),
+    .world-window .world-cue
+  ) {
+  opacity: 0;
+  pointer-events: none;
+}
+.studio[data-layout="immerse"]
+  .workspace[data-idle="true"]
+  :is(.floating-rig, .focus-bar > :not(.focus-stop, .focus-pause, .focus-return))
+  * {
+  pointer-events: none;
+}
+.studio[data-layout="immerse"] .workspace[data-idle="true"] .world-window::after {
+  opacity: 0;
+}
+
+.station-app .studio[data-layout="study"] .studio-main .workspace.has-world {
+  --study-rows: minmax(0, 1fr) minmax(124px, 24dvh) minmax(180px, 34dvh);
+  background: radial-gradient(140% 100% at 70% 110%, #1b2835, #070d12 82%);
+  padding: calc(var(--focus-y) + var(--focus-h) + var(--focus-gap)) var(--focus-side)
+    max(var(--focus-gap), env(safe-area-inset-bottom));
+  grid-template: "scene equipment" "response equipment" "signals equipment" / minmax(
+      245px,
+      30%
+    ) minmax(0, 1fr);
+  grid-template-rows: var(--study-rows);
+  gap: var(--focus-gap);
+}
+.station-app
+  .studio[data-layout="study"]
+  .workspace.has-world
+  :is(.world-window, .world-data, .live-axes, .viewer) {
+  border: 1px solid var(--v8-mark);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px #ffffff06,
+    0 3px 7px #0004;
+}
+.station-app .studio[data-layout="study"] .workspace.has-world .world-window .world-cue {
+  font-size: 12px;
+  left: 7px;
+  top: 7px;
+  max-width: calc(100% - 14px);
+  padding: 6px 10px;
+}
+.station-app .studio[data-layout="study"] .world-window .world-broadcast {
+  display: none;
+}
+.station-app .studio[data-layout="study"] .workspace.has-world .world-data {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  grid-area: response;
+  min-height: 0;
+  min-width: 0;
+  height: auto;
+  padding: 6px 15px;
+  align-items: stretch;
+  gap: 5px;
+  background: #111a23;
+  container: readings / size;
+}
+.station-app .studio[data-layout="study"] .workspace.has-world .world-data > .measure {
+  display: grid;
+  grid-template-columns: minmax(77px, 0.75fr) minmax(70px, 1fr) minmax(40px, 0.72fr);
+  align-items: center;
+  flex: 1;
+  gap: 6px;
+  min-height: 0;
+  color: #ffab72;
+  font-size: 13px;
+}
+.station-app
+  .studio[data-layout="study"]
+  .workspace.has-world
+  .world-data
+  .measure
+  :is(span, b, svg.scope) {
+  min-width: 0;
+  margin: 0;
+  width: auto;
+}
+.station-app .studio[data-layout="study"] .world-data .measure b {
+  font: 600 clamp(14px, 1.4vw, 21px) var(--mono);
+}
+.station-app .studio[data-layout="study"] .world-data .measure span {
+  font: 500 12px/1.25 var(--sans);
+  white-space: normal;
+  color: #d5e2eb;
+}
+.station-app .studio[data-layout="study"] .world-data .measure svg.scope {
+  height: 100%;
+  max-height: 46px;
+  max-width: 100%;
+  display: block;
+}
+.station-app .studio[data-layout="study"] .workspace.has-world .world-data .measure.response {
+  color: #73ebd6;
+}
+.station-app .studio[data-layout="study"] .workspace.has-world .world-data > :is(i, a) {
+  display: none;
+}
+.station-app .studio[data-layout="study"] .workspace.has-world .world-data > .reduction {
+  display: none;
+}
+.live-axes {
+  grid-area: signals;
+  display: flex;
+  flex-direction: column;
+  background: var(--v8-panel);
+  padding: 13px;
+  gap: 8px;
+  container: signals / size;
+  min-height: 0;
+}
+.live-axes header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  line-height: 1;
+  font-size: 13px;
+}
+.live-axes header b {
+  font-weight: 600;
+}
+.live-axes header span {
+  font: 500 11px/1 var(--mono);
+  color: var(--v8-label);
+}
+.axis-values,
+.axis-strokes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.axis-values {
+  border-bottom: 1px solid #48506388;
+  padding: 0 0 8px;
+  row-gap: 5px;
+}
+.axis-values span,
+.axis-strokes button {
+  font: 600 14px/1.3 var(--mono);
+  white-space: nowrap;
+  color: var(--v8-aqua);
+}
+.axis-values span {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-right: 7px;
+}
+.live-axes small {
+  font-size: 11px;
+  color: var(--v8-label);
+}
+.axis-strokes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 1;
+}
+.axis-strokes button {
+  background: #0a121a;
+  border: 1px solid #2d3a46;
+  box-shadow: var(--v8-key);
+  border-radius: 9px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  padding: 4px 9px;
+  min-height: 0;
+  gap: 8px;
+}
+.axis-strokes button:hover {
+  background: #1d2a35;
+  color: white;
+}
+.axis-strokes i {
+  height: 5px;
+  border-radius: 3px;
+  background: #2c3a46;
+  overflow: hidden;
+}
+.axis-strokes i span {
+  display: block;
+  height: 100%;
+  background: var(--v8-aqua);
+  border-radius: 3px;
+}
+.axis-strokes b {
+  font-size: 13px;
+  color: #e6f0f6;
+  font-weight: 600;
+}
+@container signals (max-width:310px) {
+  .axis-values span {
+    font-size: 12px;
+    gap: 0;
+    padding-right: 2px;
+  }
+  .axis-values small,
+  .axis-strokes small {
+    font-size: 10px;
+  }
+  .axis-strokes button {
+    gap: 5px;
+    padding: 3px 6px;
+  }
+}
+@container signals (max-height:206px) {
+  .live-axes header {
+    display: none;
+  }
+  .live-axes .axis-values {
+    padding: 0 0 6px;
+    row-gap: 3px;
+  }
+}
+@container signals (max-height:144px) {
+  .live-axes .axis-values {
+    display: none;
+  }
+}
+@container signals (min-height:405px) {
+  .axis-strokes {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .axis-strokes i {
+    height: 7px;
+  }
+  .axis-strokes b {
+    font-size: 15px;
+  }
+  .axis-values {
+    padding: 12px 0;
+  }
+}
+@media (orientation: portrait) {
+  .station-app .studio[data-layout="study"] .studio-main .workspace.has-world {
+    grid-template:
+      "equipment equipment" minmax(0, 1fr)
+      "scene response" minmax(128px, 26dvh)
+      "signals signals" clamp(134px, 23dvh, 230px)
+      / minmax(0, 1.27fr) minmax(0, 1fr);
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data > .measure {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data .measure svg.scope {
+    width: 100%;
+    height: min(45%, 45px);
+    display: block;
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data .measure b {
+    font-size: clamp(15px, 4.5vw, 24px);
+  }
+  .live-axes {
+    padding: 9px;
+    gap: 6px;
+  }
+  .live-axes .axis-strokes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-window .world-cue span {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-height: 677px) {
+  .station-app .studio[data-layout="study"] .studio-main .workspace.has-world {
+    grid-template: "equipment equipment" minmax(0, 1fr) "scene response" minmax(
+        110px,
+        29dvh
+      ) / minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data {
+    padding: 5px 9px;
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data .measure svg.scope {
+    display: none;
+  }
+  .live-axes {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 665px) {
+  .station-app .studio[data-layout="study"] .studio-main .workspace.has-world {
+    grid-template: "scene equipment" minmax(0, 1fr) "response equipment" clamp(
+        85px,
+        20vh,
+        124px
+      ) / minmax(208px, 34%) minmax(0, 1fr);
+  }
+  .live-axes {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-width: 812px) {
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data {
+    padding-inline: 8px;
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data > .measure {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data .measure svg.scope {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 384px) {
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-window .world-cue span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio[data-focused="true"] * {
+    transition: none !important;
+  }
+}
+
+.studio[data-focused="true"] > :is(.mobile-head, .mast, .mobile-dock) {
+  visibility: hidden;
+}
+.studio[data-focused="true"] .focus-bar .axes-select {
+  display: none;
+}
+.axes-menu .fly-body {
+  padding: 0;
+}
+.axes-menu .live-axes {
+  display: flex;
+  height: min(74dvh, 350px);
+  overflow: auto;
+  padding: 16px;
+}
+.axes-menu .axis-strokes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.axes-menu .axis-strokes button {
+  min-height: 40px;
+}
+@media (orientation: landscape) and (max-height: 665px),
+  (orientation: portrait) and (max-height: 677px) {
+  .studio[data-focused="true"] .focus-bar .axes-select {
+    display: flex;
+  }
+}
+@media (max-width: 1085px) {
+  .studio[data-focused="true"] .focus-bar strong {
+    display: none;
+  }
+}
+@media (max-width: 1529px) {
+  .studio[data-compact="false"] .mast-inner:has(.stage-choice) .engine-status span:nth-child(2) {
+    display: none;
+  }
+  .studio[data-compact="false"] .mast-inner:has(.stage-choice) {
+    gap: clamp(10px, 1.3vw, 23px);
+  }
+}
+@media (max-width: 965px) {
+  .studio[data-compact="false"] .mast-inner:has(.stage-choice) .deck-heading > svg {
+    display: none;
+  }
+  .studio[data-compact="false"] .mast-inner:has(.stage-choice) .deck-heading h1 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 325px) {
+  .studio .world-window .world-cue span {
+    display: none;
+  }
+}
+.station-app .studio[data-layout="study"] .workspace.has-world .world-data > .measure {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.32fr);
+  column-gap: 8px;
+}
+.station-app .studio[data-layout="study"] .workspace.has-world .world-data > .measure > * {
+  grid-area: auto;
+}
+.station-app .studio[data-layout="study"] .workspace.has-world .world-data .measure svg.scope {
+  width: 100%;
+  min-height: 0;
+}
+.station-app .studio[data-layout="study"] .live-axes > .axis-values span {
+  border: 1px solid #43536360;
+  background: #0b111885;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+@container signals (max-width:344px) {
+  .station-app .studio[data-layout="study"] .live-axes > .axis-values span {
+    padding: 5px 4px;
+    font-size: 12px;
+  }
+}
+@container signals (max-height:194px) {
+  .station-app .studio[data-layout="study"] .live-axes > .axis-values span {
+    padding-block: 3px;
+  }
+}
+@media (orientation: landscape) and (max-width: 994px) {
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data {
+    padding-inline: 11px;
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data > .measure {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data .measure svg.scope {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (min-height: 693px) {
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data > .measure {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    row-gap: 2px;
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data .measure svg.scope {
+    grid-area: 1 / 2 / 3 / 3;
+    display: block;
+  }
+  .station-app .studio[data-layout="study"] .world-data .measure b {
+    font-size: clamp(16px, 1.6vw, 25px);
+  }
+  .station-app .studio[data-layout="study"] .workspace.has-world .world-data .measure + .measure {
+    border-top: 1px solid var(--v8-rule);
+  }
+}
+
+.station-app
+  .studio[data-layout="study"]
+  .studio-main
+  .workspace.has-world
+  > .viewer:not(.expanded) {
+  grid-area: equipment;
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+  height: 100%;
+}
+.station-app .studio[data-focused="true"] .studio-main .workspace.has-world .world-window {
+  grid-area: scene;
+}
+.station-app .studio[data-focused="true"] .studio-main .workspace.has-world .world-data {
+  grid-area: response;
+  align-self: stretch;
+}
+.studio[data-layout="study"] .live-axes .axis-values span {
+  min-width: 0;
+}
+@media (orientation: portrait) and (max-width: 353px) {
+  .studio[data-layout="study"] .workspace.has-world .world-data .measure > span {
+    font-size: 11px;
+    line-height: 1.17;
+  }
+  .studio[data-layout="study"] .workspace.has-world .world-data .measure b {
+    font-size: 14px;
+  }
+}
+
+/* Keep the subject clear. During direct input the feedback occupies the
+   same strip as the tutorial. A movable preview stays below both. */
+.station-app
+  .studio[data-layout="immerse"]
+  .workspace
+  .world-window
+  :is(.scene-notice, .gesture-values) {
+  position: absolute;
+  inset: calc(var(--focus-y) + var(--focus-h) + var(--focus-gap)) auto auto var(--focus-side);
+  transform: none;
+  width: max-content;
+  max-width: calc(100% - var(--focus-side)*2 - var(--reserved-shot, 44px) - 9px);
+}
+.station-app .studio[data-layout="immerse"] .workspace .world-window .scene-notice {
+  padding: 8px 11px;
+  font-size: 13px;
+  line-height: 1.35;
+  border-radius: 10px;
+  text-align: left;
+  color: #dcfff6;
+  background: #0b2127ed;
+  border-color: #568a86aa;
+  backdrop-filter: blur(11px);
+}
+.station-app .studio[data-layout="immerse"] .world-window:has(.scene-notice) .world-cue {
+  visibility: hidden;
+  opacity: 0;
+}
+.station-app
+  .studio[data-layout="immerse"]
+  .workspace
+  .world-window[data-dragging]
+  .gesture-values {
+  max-width: calc(100% - var(--focus-side)*2);
+}
+.station-app
+  .studio[data-layout="immerse"]
+  .workspace
+  .world-window
+  :is(.seismic-trace, .mobile-readback) {
+  left: var(--focus-side);
+  right: auto;
+  bottom: max(env(safe-area-inset-bottom), 9px);
+  max-width: 162px;
+}
+.station-app
+  .studio[data-layout="immerse"]
+  .workspace[data-gauge="right"]
+  .world-window
+  :is(.seismic-trace, .mobile-readback) {
+  right: var(--focus-side);
+  left: auto;
+}
+@container screen (max-height:416px) or (max-width:425px) {
+  .station-app .studio[data-layout="immerse"] .workspace .world-window .scene-notice {
+    font-size: 12px;
+    padding: 6px 8px;
+    line-height: 1.27;
+  }
+  .station-app .studio[data-layout="immerse"] .workspace .world-window .world-cue span {
+    display: none;
+  }
+}
+
+/* The rig has its own cameras in inspection, independent of the small
+   scene camera. Keep the measurement values in the opposite corner. */
+.station-app .studio[data-layout="study"] .viewer .stage .rig-tools {
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  top: 10px;
+  right: 10px;
+  left: 10px;
+  max-width: none;
+  gap: 6px;
+}
+.station-app .studio[data-layout="study"] .stage .rig-tools > .select-cam {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 40px;
+  min-width: 42px;
+  gap: 6px;
+  pointer-events: auto;
+  position: relative;
+  white-space: nowrap;
+  padding: 0 11px;
+  color: #ecf6f7;
+  border: 1px solid #9cb2c447;
+  background: #101820e8;
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 2px 10px #0004,
+    inset 0 1px #fff1;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 11px;
+}
+.station-app
+  .studio[data-layout="study"]
+  .stage
+  .rig-tools
+  > .select-cam:is([aria-expanded="true"], :hover) {
+  background: #1b303c;
+  border-color: var(--v8-aqua);
+}
+.station-app .studio[data-layout="study"] .viewer .rig-tools > .open-meter {
+  min-height: 40px;
+}
+.station-app .studio[data-layout="study"] .viewer .rig-tools > .rig-inline {
+  margin-right: auto;
+  min-width: 0;
+}
+.station-app .studio[data-layout="study"] .workspace .viewer .view-toolbar {
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 8px);
+  bottom: clamp(7px, 1.5vmin, 18px);
+  gap: 2px;
+  padding: 3px;
+}
+.station-app .studio[data-layout="study"] .workspace .viewer .view-toolbar button {
+  min-height: 40px;
+  min-width: 42px;
+  font-size: 13px;
+  gap: 6px;
+  padding: 0 10px;
+  justify-content: center;
+}
+.station-app .studio[data-layout="study"] .workspace .viewer .view-toolbar button svg {
+  height: 17px;
+  width: 17px;
+}
+@container rig (max-width:644px) or (max-height:396px) {
+  .station-app .studio[data-layout="study"] .workspace .viewer .view-toolbar button {
+    font-size: 0;
+    gap: 0;
+    min-width: 42px;
+    padding: 0;
+  }
+  .station-app .studio[data-layout="study"] .stage .rig-tools > .select-cam {
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .station-app
+    .studio[data-layout="study"]
+    .stage
+    .rig-tools:not([data-mode="off"])
+    > .select-cam
+    :is(span, svg:last-child) {
+    display: none;
+  }
+  .station-app
+    .studio[data-layout="study"]
+    .stage
+    .rig-tools:not([data-mode="off"])
+    > .select-cam
+    svg:first-child {
+    display: block;
+  }
+  .station-app
+    .studio[data-layout="study"]
+    .viewer
+    .rig-tools
+    .tool-readout
+    span:not(:first-child) {
+    display: none;
+  }
+}
+@container rig (max-width:442px) or (max-height:324px) {
+  .station-app .studio[data-layout="study"] .viewer .stage .rig-tools {
+    background: none;
+    border: 0;
+    right: 6px;
+    left: 6px;
+    top: 6px;
+    gap: 5px;
+  }
+  .station-app
+    .studio[data-layout="study"]
+    .viewer
+    .stage
+    .rig-tools
+    :is(.rig-inline, .open-meter) {
+    border: 1px solid #9cb2c447;
+    background: #101820e8;
+    backdrop-filter: blur(14px);
+  }
+  .station-app
+    .studio[data-layout="study"]
+    .viewer
+    .stage
+    .rig-tools:not([data-mode="off"])
+    .open-meter {
+    border-color: #6de6d080;
+  }
+  .station-app .studio[data-layout="study"] .viewer .stage .rig-tools .open-meter {
+    min-width: 40px;
+    width: 40px;
+    padding: 0;
+  }
+  .station-app
+    .studio[data-layout="study"]
+    .viewer
+    .stage
+    .rig-tools
+    .open-meter
+    :is(span, svg:last-child) {
+    display: none;
+  }
+  .station-app .studio[data-layout="study"] .viewer .view-toolbar {
+    bottom: 5px;
+    gap: 0;
+  }
+  .station-app .studio[data-layout="study"] .viewer .axis {
+    display: none;
+  }
+}
+@container rig (max-width:287px) or (max-height:253px) {
+  .station-app .studio[data-layout="study"] .workspace .viewer .view-toolbar {
+    padding: 2px;
+    gap: 0;
+    bottom: 4px;
+  }
+  .station-app .studio[data-layout="study"] .workspace .viewer .view-toolbar button {
+    min-height: 36px;
+    min-width: clamp(32px, 17cqw, 40px);
+  }
+  .station-app .studio[data-layout="study"] .workspace .viewer .view-toolbar em {
+    margin: 0 3px;
+  }
+  .station-app
+    .studio[data-layout="study"]
+    .stage
+    .rig-tools[data-mode="off"]
+    > .select-cam
+    svg:last-child {
+    display: block;
+  }
+}
+
+/* The apertures travel in screen space. The transport rail and brake always
+   stay at their destinations, available to the user throughout the move. */
+.station-app .studio .workspace.has-world[data-travel] > .world-view {
+  overflow: visible;
+  z-index: 1;
+}
+.station-app .studio .workspace.has-world[data-travel] .world-window {
+  z-index: 1;
+  will-change: transform;
+}
+.station-app .studio .workspace.has-world[data-travel] > .viewer {
+  z-index: 3;
+  will-change: transform;
+}
+.station-app
+  .studio
+  .workspace.has-world[data-travel]
+  :is(
+    .world-window > :not(.world-webgl, .world-loading),
+    .viewer > .stage > :not(.webgl, .loading),
+    .viewer > .view-head,
+    .viewer > .view-foot,
+    .viewer > .floating-rig
+  ) {
+  opacity: var(--travel-ink);
+}
+
+/* The outgoing panes may cross their old screen positions. The brake and
+   workspace controls must win the stacking and hit tests on every frame. */
+.station-app
+  .studio[data-layout="split"]:has(.workspace[data-travel])
+  > :is(.mast, .mobile-head, .mobile-dock) {
+  position: relative;
+  z-index: 8;
+}
+.station-app .studio[data-layout="split"]:has(.workspace[data-travel]) > .mast {
+  background: var(--travel-surface, #0b1014);
+}
+.station-app .studio[data-layout="split"] .workspace.has-world[data-travel] > .viewer {
+  clip-path: inset(var(--head-crop, 0px) 0 var(--foot-crop, 0px) round 13px);
+}
+
+/* The inset may be enlarged or thrown into any corner. Reuse the 44px strip
+   reserved for the live scene cue and camera, above its entire travel area. */
+.station-app
+  .studio[data-layout="immerse"]
+  .world-window
+  .world-loading
+  :is(.take-wait, .scene-retry) {
+  position: absolute;
+  top: calc(var(--focus-y) + var(--focus-h) + var(--focus-gap));
+  inset-inline: var(--focus-side);
+  width: min(360px, 100% - var(--focus-side) * 2);
+  height: 44px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  border-radius: 9px;
+  background: linear-gradient(112deg, #101d29f7, #08111bf0);
+  box-shadow:
+    inset 0 0 0 1px #aec8dd49,
+    0 3px 13px #0004;
+  color: #f1f7fc;
+  font-size: clamp(13px, 2.2cqw, 15px);
+  line-height: 1.23;
+}
+.station-app .studio[data-layout="immerse"] .world-window .world-loading .take-wait {
+  padding: 0 6px 3px;
+  overflow: hidden;
+}
+.station-app .studio[data-layout="immerse"] .world-window .take-wait progress {
+  width: 100%;
+  position: absolute;
+  inset: auto 0 0;
+}
+.station-app .studio[data-layout="immerse"] .world-window .scene-retry {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 5px;
+  align-items: center;
+  padding-left: 5px;
+}
+.station-app .studio[data-layout="immerse"] .world-window .scene-retry button {
+  box-shadow: inset 0 1px 1px #fff6;
+  text-shadow: none;
+}
+@container loader (max-width:320px) {
+  .station-app .studio[data-layout="immerse"] .world-window .scene-retry button {
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+}

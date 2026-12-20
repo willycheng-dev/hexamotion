@@ -1,76 +1,79 @@
-# HEXAMOTION
+# HEXAMOTION · Six-axis motion lab
 
-[Browse 13 scenes](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=catalog&lang=en) · [Wave demo](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=en) · [Gesture guide](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=help&lang=en) · [繁體中文](README.zh-TW.md) · [MIT license](LICENSE)
+[繁體中文](README.zh-TW.md) · [English manual](docs/system-manual.en.md) · [PDF](public/docs/stewart-playground-manual.en.pdf) · [V8 quality report](AAA_QUALITY_REPORT.md) · [MIT license](LICENSE)
 
-HEXAMOTION is a browser-based simulator of a six-axis Stewart platform. Six extendable legs tilt, lift, or steady a deck. The application and the mechanism run side by side, so you can see how the legs respond as you change the inputs.
+A miniature Stewart platform built by hand at university became the starting point for HEXAMOTION. Nine years later, you can try the same idea in a browser. Turn a plane and the deck banks with it. Raise a wave and the legs work to keep the deck level.
 
-**Try it first:** Open the wave demo in a WebGL-capable browser, then drag in the ocean view to change the swell. Watch the ship roll and compare it with the stabilized platform. No account or installation is needed. The simulator opens in English by default. Use the language button to switch between English and Traditional Chinese in one click. Switching keeps the selected scene but reloads the browser session. If the code is blocked or WebGL 2 is unavailable, the page still shows a simulator capture with links to the source and verification results.
+![The moving ship and the six legs responding to the swell](public/docs/figures/marine-en.jpg)
 
-[![Marine compensation: the ship rolls in the ocean view while the six-actuator platform stays closer to level](docs/screenshots/marine-compensation.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=marine&intro=en&lang=en)
+**Try the published build** on [GitHub Pages](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=en) or [ChatGPT Sites](https://hexamotion-studio.ywcheng.chatgpt.site/?scene=marine&lang=en). This guide covers V8 in this source tree. Public links open the deployed version, which may differ. To use this exact build, run it locally.
 
-*Marine compensation: compare the vessel tilt with the residual platform tilt. Click the screenshot to try it.*
+## Try three moves
 
-**Run from source** (Node.js 24 and pnpm 11 recommended):
+1. **Make a wave.** Open Wave Compensation. Drag up on the ocean and sweep sideways to change direction. Watch the hull and deck tilt readings. Open Measure → Attitude on the platform to see both angles against level.
+2. **Move closer.** Choose Inspect to enlarge the machine. Tap the equipment on the deck to follow it, drag to orbit, then tap it again to pull back. The small ocean view still takes commands.
+3. **Catch a turn.** Switch to Driving motion and steer on the road. Open Director, select the most recent 15 seconds and drag the in and out points around a bend. Play it at half speed. Export a still or a video in landscape, portrait or square format.
+
+On a phone, hold a tool icon and slide across the row to read the labels. Lift to dismiss. Looking for a control? Open a screenshot in the in-app manual. Tap the screen icon or press `D` to compare the same step on a phone and a desktop. Swipe to browse and double-tap or pinch to zoom.
+
+| Flight cockpit | Driving motion |
+| --- | --- |
+| ![Aircraft banking and the rig responding](docs/screenshots/flight-cockpit.jpg) | ![Cornering and platform roll](docs/screenshots/racing.jpg) |
+
+The adapted Ferrari 458 model in the driving view is by [vicent091036](https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [changes and credits](public/worlds/driving/credits.txt).
+
+## Thirteen scenarios, three workspaces
+
+![Scene library with a playable clip and readings from the same run](docs/screenshots/library-en.jpg)
+
+Swipe the large preview to change scenes. Scrub the orange playhead to inspect a reading. The eye previews a scene and the title opens it live. Each scene has four camera angles, two gesture demonstrations and sound synthesized from activity in the simulation. Drag with the left mouse button for one finger or the right button for two. In the Two fingers lesson either button works.
+
+**Change angle and conditions in one gesture.** Open Camera & effects in Driving motion. Hold the bottom row and slide through Dry, Rain, Dusk and Night. Slide up to a camera tile and release. Release outside the menu to cancel. There are 116 angle and effect combinations across 13 scenes.
+
+**Look closer at the physics.** Choose Stress on the shake table to see crossed braces alternate between tension and compression. Switch to Gimbal and Trajectories in Image stabilization to compare raw and corrected image motion. In Balance, open Readings to follow the estimated center of pressure over five seconds. Chapters 3 and 18 of the manual cover these teaching models and their limits.
+
+| In Scenarios | What to look for |
+| --- | --- |
+| Flight, driving, railway, motion cinema | Compare bank, braking and the sense of motion from a seat. |
+| Wave compensation, earthquake, vibration sweep, balance | Change the disturbance. Compare the base, deck and test object. |
+| Telescope, spacecraft docking, stabilization, machining, fiber coupling | Center a star, line up a ring or find the coupling peak with a fine two-finger drag. |
+
+In **Playground**, drag a ball from the tray. Try a glass marble and a wooden ball on the same drawn curve. In the fourth maze, brake before the moving gates and time your exit. Review your path in slow motion or save a scorecard.
+
+In **Engineering**, inspect a leg, freeze the scope, pinch to zoom and use two cursors to measure the delay between target and response. Compare five controllers with the same initial conditions. Save samples as CSV or keep a recording as JSON for replay. Playground and Engineering share the same platform state.
+
+On mobile, rotate the phone to switch between stacked and side-by-side views. Direct gestures and Precision controls share the same inputs. Use the red emergency stop to interrupt motion. Download recordings before leaving, refreshing or switching languages. Video formats and sharing depend on browser support.
+
+## Run V8
+
+Use Node.js 22.13 or later. Node 24 with pnpm 11 is the repository's CI combination. Interactive rendering needs WebGL 2 and WebAssembly.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open http://localhost:4186/. Development defaults to English. Run `pnpm dev --mode zh` for Traditional Chinese. To try switching languages with one click locally, build the site and serve `dist` with `pnpm start`.
+Open http://127.0.0.1:4186/ for English. Run `pnpm dev --mode zh` for Traditional Chinese. For both languages and local downloads, run `pnpm build` and `pnpm start`. Open http://127.0.0.1:4187/?scene=marine&lang=en and stop the server with Ctrl+C.
 
-## Take it for a spin
+On Windows, a package containing `dist/index.html` can also be launched with `Start HEXAMOTION.cmd`. Use `Stop HEXAMOTION.cmd` when finished. The server listens on the local computer only.
 
-| Scene | Try this |
-| --- | --- |
-| [Flight cockpit](https://willycheng-dev.github.io/hexamotion/?scene=flight&lang=en) | Drag sideways to bank or pull down to raise the nose. Compare the aircraft and deck angles. |
-| [Racing](https://willycheng-dev.github.io/hexamotion/?scene=driving&lang=en) | Steer across the track, push up to accelerate, and pull down to brake. |
-| [Marine compensation](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=en) | Increase the swell and compare how far the vessel and the compensated deck tilt. |
-| [Earthquake testing](https://willycheng-dev.github.io/hexamotion/?scene=seismic&lang=en) | Increase the excitation and watch the building sway relative to its foundation. |
-
-| Flight | Racing |
-| --- | --- |
-| [![Airliner banking alongside the tilted Stewart platform](docs/screenshots/flight-cockpit.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=flight&lang=en) | [![Race car on a circuit alongside the active Stewart platform](docs/screenshots/racing.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=driving&lang=en) |
-
-*Racing screenshot: the adapted Ferrari 458 model is by [vicent091036](https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). See [asset credits](public/worlds/driving/credits.txt) for changes.*
-
-The other nine scenarios cover telescope alignment, spacecraft docking, tilting trains, motion cinema, camera stabilization, balance testing, precision machining, vibration sweeps, and fiber-optic alignment. Each scene has its own gestures, live measurements, and synthesized sound. Read the [English guide](https://willycheng-dev.github.io/hexamotion/?reference=manual&lang=en) or the [English verification results](https://willycheng-dev.github.io/hexamotion/?reference=verification&lang=en). The original full system manual remains in Traditional Chinese.
-
-## Scene library and 26 gesture demonstrations
-
-[![Telescope preview with the platform tilt trace and scene selector](docs/screenshots/library-en.jpg)](https://willycheng-dev.github.io/hexamotion/?scene=optics&sheet=catalog&lang=en)
-
-In the [interactive scene library](https://willycheng-dev.github.io/hexamotion/?scene=marine&sheet=catalog&lang=en), swipe across the preview to change scenes. Drag the orange playhead to inspect the measurement at that instant. Select the eye to preview another scene or select its title to enter. Each silent clip was recorded from the simulator. The live scene takes over when you enter.
-
-Open the hand icon by the input readings to watch a one- or two-finger demonstration. Try twisting two fingers over the ocean to change the direction of the waves, then spread them apart to increase the swell. You can pause or replay the demonstration without moving the live platform.
-
-## Controls and workspaces
-
-Drag the real-world scene to change its inputs. Drag the platform view to orbit the mechanism. Double-tap the scene to center its inputs, or focus it and press Home. Open **Precision controls** for the scene’s dedicated instruments. On a phone the two views rearrange when you rotate the device.
-
-Use **Playground** to drop a ball, draw a tracking path, try a maze, or record a run. **Engineering** shows actuator travel and loads and provides controller comparisons, fault injection, and data export.
-
-[Play on GitHub Pages](https://willycheng-dev.github.io/hexamotion/?lang=en) · [ChatGPT Sites mirror](https://hexamotion-studio.ywcheng.chatgpt.site/?lang=en)
-
-## Test and build
+### Development checks
 
 ```sh
-pnpm exec tsc --noEmit
+pnpm typecheck
+pnpm lint
 pnpm test
+pnpm docs:check
 pnpm build
-pnpm start
+pnpm test:local
 ```
 
-Open http://localhost:4187/ to serve the production build. On Windows, the repository also includes launch and stop scripts.
+After changing behavior, update both [manual sources](docs/) and `docs/manual-meta.json`. Run `pnpm docs:build` with Python 3.10+, ReportLab and suitable fonts before verifying the documentation. Chapter 27 explains font and interpreter selection. For a repository subpath, build with `node scripts/build-bilingual.mjs /hexamotion/`. The [visual acceptance guide](visual-qa/README.md) covers browser setup, recording, responsive layouts and evidence review.
 
-The [visual acceptance guide](visual-qa/README.md) covers browser tests for gesture response, sample accuracy, video playback, layouts and interruption handling.
+## Model and limits
 
-## How the simulation works
+Inverse kinematics converts a requested pose into six target lengths. Rapier steps rigid bodies, contacts and joints at 240 Hz. The mounts allow each cylinder to swing and constrain axial twist. Three.js renders the mechanism and the scenario from shared state. Adaptive graphics quality leaves the physics step unchanged.
 
-Inverse kinematics converts a six-degree-of-freedom deck pose into six target leg lengths. Rapier advances the rigid bodies and joints at 240 Hz. The lower mounts allow the cylinders to swing while resisting twist around their own axes. Three.js renders the mechanism and the application scene from their shared simulation state.
+In one repeatable sea test, 45% direction and 75% swell gave 3.373° RMS hull tilt and 0.348° deck tilt. See Chapter 26 for the inputs and assumptions. This is an educational simulation. The scaled motion, estimated loads and simplified structures cannot certify physical equipment.
 
-The interface lives in [app](app/), the mechanics and scene models in [lib](lib/), and the regression suite in [tests](tests/). See the [system manual](docs/system-manual.md) for the model assumptions, experiments, and documentation build instructions.
-
-## License
-
-The project's original software and documentation are available under the [MIT License](LICENSE). This does not change the licenses of third-party dependencies, models, textures, or other assets. See the notices in the [scene asset directories](public/worlds/) and the dependencies' respective licenses.
+The [interface](app/), [simulation](lib/) and [tests](tests/) are included. Project code and documentation use the [MIT license](LICENSE). Third-party packages, [scenes](public/worlds/), [Earth textures](public/worlds/docking/credits.txt) and [studio lighting](public/stage/credits.txt) retain their own licenses.

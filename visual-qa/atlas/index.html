@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0c1116">
+    <title>HEXAMOTION · 第三階段影像與操作驗收</title>
+    <link rel="icon" href="%%icon%%">
+    <style>%%CSS%%</style>
+  </head>
+  <body>
+    <header class="cap frame">
+      <h1><img alt="" src="%%logo%%" width="29" height="29">HEXA<em>MOTION</em><span>V8</span></h1>
+      <nav id="groups" aria-label="影像分類"></nav>
+      <a class="audit" href="#results">驗收紀錄 <span aria-hidden="true">↓</span></a>
+    </header>
+    <main>
+      <section class="viewer frame" id="viewer" aria-label="影像對照">
+        <div class="media" id="media">
+          <div id="plane">
+            <img id="b" alt="" draggable="false">
+            <img id="a" alt="" draggable="false">
+            <div id="comparison">
+              <span id="v7" aria-hidden="true">V7</span><span id="v8" aria-hidden="true">V8</span>
+              <i aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m12 10-6 6 6 6m8-12 6 6-6 6" />
+                </svg>
+              </i>
+              <input type="range" min="0" max="100" step="1" id="divider" aria-label="調整新舊版本分界">
+            </div>
+          </div>
+          <button type="button" class="expand" id="expand" aria-label="放大檢視" title="放大檢視">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m10-6v6h-6" /></svg>
+          </button>
+        </div>
+        <div class="rail">
+          <div class="counter">
+            <span><b id="group"></b> <em>/</em> <b id="number"></b> <em>/</em> <span id="outOf"></span></span>
+            <div class="arrows">
+              <button id="prev" aria-label="上一張" title="上一張">
+                <svg class="left" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+              </button>
+              <button id="next" aria-label="下一張" title="下一張">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <h2 id="caption" aria-live="polite"></h2>
+          <div id="actions"></div>
+          <p id="note"></p>
+          <div id="bench"></div>
+          <div class="cue" id="cue"></div>
+        </div>
+        <div class="strip" aria-label="照片清單" role="group" id="strip"></div>
+      </section>
+      <aside class="movie frame" id="director" hidden>
+        <div>
+          <h2>導播台實錄</h2>
+          <p id="film-copy"></p>
+          <div id="film-list" role="group" aria-label="選擇有聲實錄" hidden></div>
+        </div>
+        <video id="clip" controls playsinline preload="metadata"></video>
+      </aside>
+      <section class="proof frame" id="results">
+        <div class="proof-heading">
+          <h2>驗收紀錄</h2>
+          <a href="#groups">回到影像 ↑</a>
+        </div>
+        <div class="totals" id="totals"></div>
+        <div class="ledger" id="ledger"></div>
+        <details id="measures" hidden>
+          <summary>各場景持續操作測試</summary>
+          <div id="table"></div>
+        </details>
+        <details>
+          <summary>對照方法與限制</summary>
+          <p>機構對照以 V7 與 V8 兩套實際模型，在固定燈光、相同姿態、視角與投影矩陣下繪製。這裡的繪製批次只計算對照台上的模型，不代表完整場景效能。</p>
+          <p>攝影棚使用 V8 的即時光照和照片取樣。場景圖取自 WebGL 測試鏡位，操作畫面則由瀏覽器輸入滑鼠或模擬觸控後擷取。不同鏡位的時間不一定相同。預覽短片為靜音，完整系統才會依操作合成聲音。</p>
+          <p>手機和平板以瀏覽器模擬尺寸、方向與觸控。數據不代表實體手機的續航、溫度、觸覺、觸控延遲或 GPU 效能。系統用於體驗及教學，不能用作實機或結構安全認證。</p>
+        </details>
+      </section>
+    </main>
+    <footer class="frame">
+      <span>HEXAMOTION · HX-06</span>
+      <a href="credits.txt">素材與授權</a>
+      <a href="inventory.json">圖片與影片雜湊</a>
+    </footer>
+    <dialog id="detail" aria-label="放大檢視">
+      <video id="reel" controls playsinline preload="none" hidden></video>
+      <div id="detail-bar" hidden>
+        <span id="detail-count" aria-hidden="true"></span>
+        <span id="detail-caption" aria-live="polite"></span>
+        <button type="button" id="detail-device" aria-controls="plane" hidden></button>
+        <button type="button" id="detail-prev" aria-label="上一張" title="上一張">
+          <svg class="left" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+        </button>
+        <button type="button" id="detail-next" aria-label="下一張" title="下一張">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <button id="close" type="button" aria-label="關閉放大檢視" title="關閉">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M5 19 19 5"/></svg>
+      </button>
+      <div id="detail-frame" hidden></div>
+    </dialog>
+    <noscript>請啟用瀏覽器的 JavaScript，以操作左右對照和鏡位選擇。</noscript>
+    <script>const book=%%BOOK%%;</script>
+    <script>%%JS%%</script>
+  </body>
+</html>

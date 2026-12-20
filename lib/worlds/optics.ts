@@ -1,3 +1,4 @@
+import { source as soundAt } from "./acoustics";
 import * as T from "three";
 import {
   group,
@@ -14,10 +15,18 @@ import {
   shadow,
   compact,
   tau,
-  texture,
   type XYZ,
 } from "./precision-art";
-import type { WorldView } from "./types";
+import { defaultView, type WorldView, type Optics } from "./types";
+import { nightSky } from "./night-sky";
+import { frame, cabin, portrait } from "./shot";
+import {
+  focusSegment,
+  primaryFocus,
+  observatoryFittings,
+  opticalPath,
+  starPlate,
+} from "./optical-path";
 
 export function createWorld(manager?: T.LoadingManager): WorldView {
   const ws = studio(manager, "/worlds/optics/environment.webp", {
@@ -26,7 +35,7 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
     fov: 34,
     env: 1.08,
     bg: 0.81,
-    key: 1.57,
+    key: 1.09,
     rot: 1.92,
     blur: 0,
   });
@@ -39,6 +48,24 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
     pad = metal("#747c7d", 0.12, 0.8);
   const base = group(scene);
   cyl(base, 4.02, 4.19, 0.39, [0, -0.2, 0], pad, 88);
+  cyl(base, 3.94, 3.96, 8, [0, -4.395, 0], navy, 88);
+  for (let i = 0; i < 52; i++) {
+    const a = (i * tau) / 52,
+      x = Math.cos(a),
+      z = Math.sin(a);
+    box(base, [0.08, 7.98, 0.062], [3.973 * x, -4.386, 3.973 * z], char).rotation.y = -a;
+    if (i % 5 === 0) {
+      box(base, [0.098, 0.235, 0.48], [3.956 * x, -1.527, 3.956 * z], steel).rotation.y = -a;
+      box(
+        base,
+        [0.1, 0.19, 0.396],
+        [3.969 * x, -1.513, 3.969 * z],
+        glow("#ba7744", 0.49),
+      ).rotation.y = -a;
+    }
+  }
+  for (const height of [-0.332, -0.429, -0.578, -1.928, -2.01, -3.77, -5.58])
+    ring(base, 4.022, 0.025, [0, height, 0], steel);
   ring(base, 3.87, 0.055, [0, 0.016, 0], steel);
   shadow(base, 0, 0, 5.2, 4.6, 0.016, 0.79);
   cyl(base, 1.44, 1.69, 0.39, [0, 0.22, 0], navy, 64);
@@ -74,6 +101,7 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
         envMapIntensity: 1.44,
       }),
   );
+  const tiles: T.Mesh[] = [];
   const rr = 0.265;
   for (let q = -2; q <= 2; q++)
     for (let r = -2; r <= 2; r++) {
@@ -86,12 +114,12 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
         rr * 0.98,
         rr * 0.98,
         0.053,
-        [x, 0.002 + rad * rad * 0.09, z],
+        [x, 0.023 + (rad * rad) / (4 * primaryFocus), z],
         mirrors[(q + 2 * r + 9) % 5],
         6,
       );
-      tile.rotation.x = z * 0.15;
-      tile.rotation.z = -x * 0.15;
+      focusSegment(tile);
+      tiles.push(tile);
     }
   cyl(scope, 0.23, 0.25, 0.13, [0, 0.07, 0], char);
   ring(scope, 0.22, 0.022, [0, 0.15, 0], gold);
@@ -150,72 +178,13 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
   }
   // Service plaque mounted on the pedestal, below the optical path.
   placard(base, [-0.03, 0.37, 1.54], 1.11, 0.29, "T–04  /  OPTICS", "SEGMENTED REFLECTOR");
-  const stars = new Float32Array(390 * 3);
-  let seed = 231;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  for (let i = 0; i < 390; i++) {
-    const a = tau * rand(),
-      h = 0.16 + rand() * 0.78,
-      r = 93;
-    stars.set(
-      [r * Math.cos(a) * Math.sqrt(1 - h * h), r * h, r * Math.sin(a) * Math.sqrt(1 - h * h)],
-      i * 3,
-    );
-  }
-  const sg = new T.BufferGeometry();
-  sg.setAttribute("position", new T.BufferAttribute(stars, 3));
-  scene.add(
-    new T.Points(
-      sg,
-      new T.PointsMaterial({
-        color: 0xc9dcff,
-        size: 0.13,
-        transparent: true,
-        opacity: 0.7,
-        depthWrite: false,
-      }),
-    ),
-  );
+  const sky = nightSky(scene, 120, true);
   const station = group(base, [1.94, 0, 1.07]);
   station.rotation.y = 0.52;
   box(station, [1.43, 0.11, 0.68], [0, 0.09, 0], navy, 0.05);
   rod(station, [0, 0.14, 0], [0, 0.96, 0], 0.086, steel);
   box(station, [1.55, 1.12, 0.16], [0, 1.37, 0], char, 0.055);
-  const face = texture(400, 260, (c) => {
-    c.fillStyle = "#102529";
-    c.fillRect(0, 0, 400, 260);
-    c.strokeStyle = "#416266";
-    c.lineWidth = 1.5;
-    for (const rr of [35, 70, 102]) {
-      c.beginPath();
-      c.arc(201, 135, rr, 0, tau);
-      c.stroke();
-    }
-    c.beginPath();
-    c.moveTo(35, 135);
-    c.lineTo(363, 135);
-    c.moveTo(201, 18);
-    c.lineTo(201, 245);
-    c.stroke();
-    c.fillStyle = "#c5daca";
-    c.font = "bold 20px monospace";
-    c.fillText("FOCAL PLANE", 8, 25);
-    c.font = "14px monospace";
-    c.fillText("M2 / XY", 294, 244);
-  });
-  mesh(
-    station,
-    new T.PlaneGeometry(1.38, 0.92),
-    new T.MeshBasicMaterial({ map: face }),
-    [0, 1.38, 0.09],
-  );
-  const sensorMark = group(station, [0, 1.38, 0.104]);
-  const pinpoint = new T.MeshBasicMaterial({ color: 0xffc179 });
-  ring(sensorMark, 0.05, 0.007, [0, 0, 0], pinpoint, "z");
-  mesh(sensorMark, new T.CircleGeometry(0.018, 18), pinpoint, [0, 0, 0]);
+  const plate = starPlate(station);
   // A neighbouring slit dome puts the open engineering telescope in context.
   const dome = group(scene, [-8.7, -0.2, -5.3]);
   const remoteWhite = metal("#b1b9be", 0.43, 0.43);
@@ -252,20 +221,73 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
       steel,
     );
   }
-  compact(dome);
-  compact(base);
+  compact(dome, true);
+  compact(base, true);
+  const rays = opticalPath(scope, secondary, tiles);
+  const fittings = observatoryFittings(scope, base, scene, secondary, dome);
+  const optics: Optics = { bloom: 0.28, contrast: 1.105, exposure: 0.98, aperture: 0.1 };
+  const camera = ws.camera;
+  const point = new T.Vector3(),
+    eye = new T.Vector3();
+  const sea = new T.FogExp2(0x0e2036, 0.0148);
+  scene.fog = sea;
   return {
     scene,
-    camera: ws.camera,
+    camera,
+    optics,
+    sources: [soundAt(scope, 10, -0.91, 0.19, 0), soundAt(secondary, 8, 0, 0.05, 0)],
     dispose() {
       ws.dispose();
-      sg.dispose();
+      rays.dispose();
+      fittings.dispose();
     },
-    update(s, aspect) {
-      ws.compose(aspect);
+    update(s, aspect, prefs = defaultView) {
       secondary.position.set(s.deckX * 5, 2.4 + s.deckZ * 1.8, s.deckY * 5);
       secondary.rotation.set(-s.deckPitch * 3, 0, s.deckRoll * 3);
-      sensorMark.position.set(s.planeX * 0.016, 1.38 + s.planeY * 0.016, 0.104);
+      sky.update(s.t);
+      rays.update(s, prefs.variant !== 1);
+      plate.update(s, prefs.variant !== 1);
+      const slim = portrait(aspect);
+      const orbit = Math.sin(0.091 * s.t);
+      optics.aperture = 0.12;
+      switch (prefs.camera) {
+        case 1:
+          scope.updateMatrixWorld();
+          point.set(0, 1.043, 0).applyMatrix4(scope.matrixWorld);
+          eye.set(2.176, 3.68, 3.154).applyMatrix4(scope.matrixWorld);
+          optics.focus = frame(camera, aspect, eye.toArray(), point.toArray(), 37.2, 1.067);
+          break;
+        case 2:
+          cabin(
+            camera,
+            aspect,
+            station,
+            [0.029, 1.472, 1.851 + slim * 2.09],
+            [-0.013, -0.051 + 0.026 * slim, -1],
+            39,
+          );
+          optics.focus = 1.74 + slim * 2.09;
+          optics.aperture = 0.549;
+          break;
+        case 3:
+          scope.updateMatrixWorld();
+          point.set(0, 2.368, 0).applyMatrix4(scope.matrixWorld);
+          eye.set(0.572, 1.484, 0.302).applyMatrix4(scope.matrixWorld);
+          optics.focus = frame(camera, aspect, eye.toArray(), point.toArray(), 43, 0.82);
+          optics.aperture = 0.62;
+          break;
+        default:
+          optics.focus = frame(
+            camera,
+            aspect,
+            [4.46 + orbit * 0.475, 1.16 + slim * 0.745, 9.56 - 0.16 * orbit],
+            [0.177, 2.395, 0.09],
+            32,
+            0.92,
+            -0.06 * slim,
+          );
+          break;
+      }
       spot.position.x = s.planeX * 0.008;
       spot.position.z = s.planeY * 0.008;
     },

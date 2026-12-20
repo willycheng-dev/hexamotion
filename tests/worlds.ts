@@ -18,7 +18,7 @@ test("The marine scope measures RMS angular reduction on simulation time", () =>
   assert.equal(trace.push(wave), null, "paused samples are ignored");
   for (let i = 1; i < 80; i++) trace.push({ ...wave, t: i / 20 });
   const reading = trace.push({ ...wave, t: 4 });
-  assert.ok(reading && Math.abs((reading.reduction ?? 0) - 80) < .001);
+  assert.ok(reading && Math.abs((reading.reduction ?? 0) - 80) < 0.001);
   assert.match(reading.first, /L120\.0 3\.0$/);
   assert.match(reading.second, /L120\.0 15\.0$/);
   assert.equal(trace.push({ ...wave, t: 8 })?.reduction, null, "no bridging gaps");
@@ -163,13 +163,15 @@ test("All nine rendered storeys follow measured proof-mass motion relative to th
   t.mock.method(HDRLoader.prototype, "load", () => new DataTexture());
   const view = createSeismicWorld();
   t.after(() => view.dispose?.());
-  const ground = view.scene.children.find(
-    (g) => g.children.filter((o) => o instanceof Group).length === 9,
-  );
-  assert.ok(ground);
+  const ground = view.scene.getObjectByName("Seismic foundation");
+  assert.ok(ground instanceof Group);
   const floors = ground.children
-    .filter((g) => g instanceof Group)
+    .filter((g) => g instanceof Group && g.name.startsWith("Instrumented storey "))
     .sort((a, b) => a.position.y - b.position.y);
+  assert.deepEqual(
+    floors.map((o) => o.name),
+    Array.from({ length: 9 }, (_, i) => "Instrumented storey " + (i + 1)),
+  );
   const { s, a, advance } = await setup(t, "seismic");
   const ex = new Vector3(1, 0, 0),
     relative = new Vector3(),

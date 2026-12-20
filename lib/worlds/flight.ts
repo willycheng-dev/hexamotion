@@ -1,47 +1,20 @@
+import { photograph } from "./decode";
+import { source as soundAt } from "./acoustics";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { WorldFrame, WorldView } from "./types";
+import { defaultView, type Optics, type WorldFrame, type WorldView } from "./types";
+import { frame, portrait, halo, glowStamp, cabin } from "./shot";
+import { alpineAir } from "./alpine-air";
+import { fitElevation, mapSide, fineSegments, farSegments, terrainDetail } from "./flight-terrain";
+import { flightDeck } from "./flight-deck";
+import { controlFoil, driveFoil, bend } from "./airfoil";
+import { cone, fanVanes, hatch, spiral } from "./turbofan";
+import { wingFinish, cabinGlass } from "./airframe-finish";
+import { airframeShell, shellPoint, xUV } from "./airframe-shell";
 
 const TAU = Math.PI * 2;
 const ROOT = "/worlds/flight/";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const section = [
-  [-19.6, 1.12, 0.06],
-  [-18.7, 1.07, 0.37],
-  [-17, 0.86, 0.83],
-  [-14.1, 0.44, 1.51],
-  [-11.3, 0.14, 1.89],
-  [-8.4, 0.02, 2.01],
-  [-3.5, 0, 2.04],
-  [6.5, 0, 2.04],
-  [11.7, 0, 2.03],
-  [13.3, -0.02, 1.99],
-  [14.8, -0.11, 1.82],
-  [16.2, -0.24, 1.48],
-  [17.7, -0.43, 0.98],
-  [18.72, -0.54, 0.47],
-  [19.12, -0.57, 0.035],
-];
-const shellCurve = new THREE.CatmullRomCurve3(section.map(([x, y, r]) => V(x, y, r)));
-const stations = shellCurve.getPoints(136);
-const aft = section[0][0],
-  fore = section[section.length - 1][0];
-const xUV = (x: number) => (x - aft) / (fore - aft);
-
-function shellPoint(x: number, angle: number, clearance = 0) {
-  let i = 1;
-  while (i < stations.length - 1 && stations[i].x < x) i++;
-  const a = stations[i - 1],
-    b = stations[i];
-  const u = THREE.MathUtils.clamp((x - a.x) / (b.x - a.x), 0, 1);
-  const radius = THREE.MathUtils.lerp(a.z, b.z, u) + clearance;
-  return V(
-    x,
-    THREE.MathUtils.lerp(a.y, b.y, u) - Math.cos(angle) * radius * 1.045,
-    Math.sin(angle) * radius,
-  );
-}
-
 function meshGrid(points: THREE.Vector3[], uv: number[], rows: number, cols: number) {
   const geo = new THREE.BufferGeometry();
   const pos = points.flatMap((p) => [p.x, p.y, p.z]);
@@ -59,19 +32,6 @@ function meshGrid(points: THREE.Vector3[], uv: number[], rows: number, cols: num
   return geo;
 }
 
-function fuselageGeometry() {
-  const pts: THREE.Vector3[] = [],
-    uvs: number[] = [];
-  for (const { x, y, z: r } of stations) {
-    for (let j = 0; j <= 96; j++) {
-      const theta = (TAU * j) / 96;
-      pts.push(V(x, y - Math.cos(theta) * r * 1.045, Math.sin(theta) * r));
-      uvs.push(xUV(x), j / 96);
-    }
-  }
-  return meshGrid(pts, uvs, stations.length, 97);
-}
-
 function paintAirframe() {
   const canvas = document.createElement("canvas");
   canvas.width = 3072;
@@ -79,7 +39,7 @@ function paintAirframe() {
   const ctx = canvas.getContext("2d")!,
     w = canvas.width,
     h = canvas.height;
-  ctx.fillStyle = "#f0f1ed";
+  ctx.fillStyle = "#d8dbdb";
   ctx.fillRect(0, 0, w, h);
   // The seam is under the fuselage. Mirror the two painted sides around the roof.
   for (const sign of [-1, 1]) {
@@ -140,38 +100,19 @@ function paintAirframe() {
       ctx.fillStyle = "#b05238";
       ctx.fillRect(xx - 5, yy + bh - 11, 10, 2);
     }
-    for (let x = -10.6; x < 11.1; x += 0.68) {
-      if ([-1.2, 1.3].some((d) => Math.abs(x - d) < 0.47)) continue;
-      const xx = px(x),
-        yy = h * 0.184,
-        ww = 24,
-        hh = 29;
-      round(xx - ww * 0.5, yy, ww, hh, 10, "#c1cbc9");
-      const g = ctx.createLinearGradient(0, yy, 0, yy + hh);
-      g.addColorStop(0, "#587280");
-      g.addColorStop(0.36, "#304653");
-      g.addColorStop(1, "#1c2c35");
-      ctx.beginPath();
-      ctx.roundRect(xx - ww * 0.5 + 2, yy + 2, ww - 4, hh - 4, 8);
-      ctx.fillStyle = g;
-      ctx.fill();
-      if (Math.round(x * 13) % 8 === 0) {
-        round(xx - ww * 0.5 + 4, yy + 3, ww - 8, 7, 2, "#b8c1bf");
-      }
-    }
     // Markings are applied to the curved skin rather than a floating text plane.
     ctx.save();
     ctx.translate(px(7.05), h * 0.145);
     ctx.scale(sign > 0 ? 1 : -1, sign);
     ctx.fillStyle = "#233c49";
-    ctx.font = "italic 700 43px Arial";
+    ctx.font = "italic 900 47px Arial";
     ctx.textAlign = "center";
     ctx.fillText("HEXA AIR", 0, 0);
     ctx.restore();
     ctx.save();
     ctx.translate(px(-7.8), h * 0.262);
     ctx.scale(sign > 0 ? 1 : -1, sign);
-    ctx.fillStyle = "#45565c";
+    ctx.fillStyle = "#c9e1f4";
     ctx.font = "600 16px Arial";
     ctx.textAlign = "center";
     ctx.fillText("HX-306", 0, 0);
@@ -292,17 +233,26 @@ function makePlane() {
   const batch = new Assembly(),
     texture = paintAirframe();
   const fanAssemblies: THREE.Group[] = [];
+  const liftingSurfaces: { side: number; wing: THREE.Mesh; tail: THREE.Mesh }[] = [];
+  const wingPaint = wingFinish("aileron"),
+    tailPaint = wingFinish("elevator");
   const skin = alloy("#ffffff", 0.24, 0.28);
   skin.map = texture;
-  const white = alloy("#ecefe9", 0.23, 0.3),
+  const white = alloy("#d9dcda", 0.23, 0.3),
     silver = alloy("#aab5b7", 0.78, 0.23);
   const navy = alloy("#183d52", 0.38, 0.29),
     orange = alloy("#f37337", 0.27, 0.32);
   const black = alloy("#1e272b", 0.42, 0.38),
     lines = alloy("#7c898e", 0.37, 0.42),
-    glass = alloy("#233846", 0.65, 0.145);
+    glass = alloy("#314957", 0.38, 0.145);
+  glass.envMapIntensity = 1.25;
   const blade = alloy("#6f8288", 0.8, 0.24);
-  batch.add(fuselageGeometry(), skin);
+  const body = airframeShell();
+  const glazing = cabinGlass();
+  batch.add(body.shell, skin);
+  batch.add(body.rims, alloy("#b4bdbf", 0.59, 0.32));
+  batch.add(body.seals, black);
+  batch.add(body.panes, glazing);
   for (const sign of [-1, 1]) {
     // Three windshield panes per side wrap around the narrowing cockpit.
     const glassPanels = [
@@ -360,41 +310,11 @@ function makePlane() {
         batch.add(tube(edge, 0.026), silver);
       }
     }
-    const wing: AirfoilStation[] = [
-      [1.28, 5.25, -7.25, -0.69, 0.125],
-      [3.8, 3.86, -7.07, -0.54, 0.105],
-      [7.3, 1.85, -6.8, -0.3, 0.088],
-      [12.6, -1.3, -6.48, 0.18, 0.072],
-      [16.9, -4.03, -6.1, 0.78, 0.058],
-      [17.25, -4.53, -5.99, 1.05, 0.052],
-    ];
-    batch.add(foil(wing, sign), white);
-    // Raised spoiler/flap seams and the polished leading-edge anti-icing strip.
-    const edge = (fraction: number, bump: number) =>
-      wing.map(([z, lead, trail, y, t]) =>
-        V(
-          THREE.MathUtils.lerp(lead, trail, fraction),
-          y +
-            (lead - trail) *
-              (0.012 * 4 * fraction * (1 - fraction) +
-                5 *
-                  t *
-                  (0.2969 * Math.sqrt(fraction) -
-                    0.126 * fraction -
-                    0.3516 * fraction ** 2 +
-                    0.2843 * fraction ** 3 -
-                    0.1036 * fraction ** 4)) +
-            bump,
-          z * sign,
-        ),
-      );
-    batch.add(patch([...edge(0.008, 0.012), ...edge(0.048, 0.012).reverse()]), silver);
-    for (const u of [0.55, 0.78]) batch.add(tube(edge(u, 0.018), 0.017), lines);
-    for (const i of [2, 3, 4])
-      batch.add(
-        tube([edge(0.36, 0.024)[i], edge(0.61, 0.024)[i], edge(0.94, 0.024)[i]], 0.014),
-        lines,
-      );
+    const wing = new THREE.Mesh(controlFoil("aileron", sign), wingPaint);
+    const tail = new THREE.Mesh(controlFoil("elevator", sign), tailPaint);
+    wing.name = "HX-306 · wing " + sign;
+    tail.name = "HX-306 · stabilizer " + sign;
+    liftingSurfaces.push({ side: sign, wing, tail });
     for (const z of [4.5, 7.7, 10.8])
       batch.add(oval(-5.66, -0.55 + z * 0.037, z * sign, 2.17, 0.25, 0.22), white);
     // Blended winglet, vertical navigation lamp and horizontal stabilizer.
@@ -408,21 +328,9 @@ function makePlane() {
     const lamp = alloy(sign > 0 ? "#52b888" : "#f04d3f", 0.06, 0.2);
     lamp.emissive.set(sign > 0 ? "#167750" : "#c02a1e");
     batch.add(oval(-5.94, 3.13, sign * 17.68, 0.21, 0.08, 0.055), lamp);
-    batch.add(
-      foil(
-        [
-          [0.92, -11.8, -18.42, 1.17, 0.105],
-          [3.0, -13.0, -18.45, 1.36, 0.085],
-          [6.8, -15.95, -18.97, 1.76, 0.06],
-          [7.05, -16.42, -19.02, 1.78, 0.045],
-        ],
-        sign,
-      ),
-      white,
-    );
     // Nacelle, open intake with separate fan stage, spinner, hot core nozzle and pylon.
-    const x = 2.3,
-      y = -1.26,
+    const x = 3.52,
+      y = -2.11,
       z = sign * 5.47;
     batch.add(
       latheX(
@@ -509,49 +417,79 @@ function makePlane() {
       ),
       black,
     );
+    const fan = new Assembly();
+    fan.add(latheX(cone, 0, 0, 0), black);
+    fan.add(fanVanes(28), blade);
+    fan.add(spiral(), white);
+    // Flush service hatches and strake strips on the cowling
+    for (const [offset, r] of [
+      [0.94, 1.229],
+      [1.65, 1.213],
+    ]) {
+      batch.add(
+        new THREE.TorusGeometry(r, 0.009, 6, 72).rotateY(Math.PI * 0.5).translate(x + offset, y, z),
+        lines,
+      );
+    }
+    for (const az of [-0.74, 0.74]) {
+      const co = Math.cos(az),
+        si = Math.sin(az);
+      batch.add(
+        tube(
+          [
+            V(x - 0.61, y + 1.229 * co, z + 1.229 * si),
+            V(x + 0.72, y + 1.227 * co, z + 1.227 * si),
+            V(x + 1.644, y + 1.207 * co, z + 1.207 * si),
+          ],
+          0.01,
+        ),
+        lines,
+      );
+    }
+    for (const a of [-1.11, 1.11, -1.67, 1.67]) {
+      for (const delta of [-0.324, 0.591]) batch.add(hatch(a, delta, V(x, y, z)), silver);
+    }
+    for (const [dx, r, depth] of [
+      [1.687, 1.209, 0.021],
+      [1.794, 1.197, 0.012],
+      [-0.473, 1.229, 0.014],
+    ]) {
+      batch.add(
+        new THREE.TorusGeometry(r, depth, 6, 72).rotateY(Math.PI / 2).translate(x + dx, y, z),
+        silver,
+      );
+    }
+    // A diffuse annulus integrates the fast blade reflections between exposures.
+    const blur = alloy("#3b4751", 0.61, 0.279);
+    blur.transparent = true;
+    blur.opacity = 0.54;
+    blur.depthWrite = false;
     batch.add(
       latheX(
         [
-          [1.35, 0.3],
-          [1.53, 0.275],
-          [1.74, 0.195],
-          [1.89, 0.035],
+          [1.64, 0.272],
+          [1.624, 0.725],
+          [1.56, 0.986],
         ],
         x,
         y,
         z,
       ),
-      silver,
+      blur,
     );
-    const fan = new Assembly();
-    for (let j = 0; j < 28; j++) {
-      const a = (j / 28) * TAU;
-      const ring = (r: number, theta: number, dx: number) =>
-        V(dx, r * Math.cos(theta), r * Math.sin(theta));
-      fan.add(
-        patch([
-          ring(0.3, a, 1.51),
-          ring(0.55, a + 0.11, 1.49),
-          ring(0.96, a + 0.19, 1.55),
-          ring(0.982, a + 0.3, 1.38),
-          ring(0.55, a + 0.24, 1.36),
-        ]),
-        blade,
-      );
-    }
     const rotor = fan.finish();
     rotor.position.set(x, y, z);
     fanAssemblies.push(rotor);
     batch.add(
       foil(
         [
-          [0.04, 2.21, -1.89, 0, 0.11],
-          [0.48, 1.51, -2.25, 0, 0.135],
-          [1.48, 0.03, -2.57, 0, 0.115],
+          [0.04, 1.0, -1.55, 0, 0.115],
+          [0.37, 0.51, -2.36, 0, 0.135],
+          [0.72, -0.73, -3.04, 0, 0.094],
         ],
         1,
         true,
-      ).translate(x, y + 0.4, z),
+      ).translate(x, y + 1.018, z),
       white,
     );
     batch.add(
@@ -608,17 +546,84 @@ function makePlane() {
     }
   });
   group.name = "HEXA AIR · twin-engine transport";
-  return { group, fans: fanAssemblies };
+  // Registered wing parts share a root-to-tip deformation basis. The nearest
+  // station to the engine mounts stays fixed and both lamp housings follow the skin.
+  const flexing: THREE.Mesh[] = [];
+  for (const obj of group.children) {
+    if (!(obj instanceof THREE.Mesh)) continue;
+    const g = obj.geometry as THREE.BufferGeometry;
+    const p = g.attributes.position;
+    const offsets = new Float32Array(3 * p.count);
+    let active = false;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i),
+        z = p.getZ(i);
+      if (Math.abs(z) < 6.7 || x < -10) continue;
+      offsets[i * 3 + 1] = bend(z);
+      active = true;
+    }
+    if (!active) continue;
+    g.morphTargetsRelative = true;
+    g.morphAttributes.position = [new THREE.BufferAttribute(offsets, 3)];
+    obj.updateMorphTargets();
+    flexing.push(obj);
+  }
+  for (const { wing, tail } of liftingSurfaces)
+    for (const m of [wing, tail]) {
+      m.castShadow = m.receiveShadow = true;
+      group.add(m);
+    }
+  const stamp = glowStamp();
+  const red = halo(group, stamp, 0xff3a0d, [-1.9, 2.29, 0], 1.84);
+  const wingtips = [-1, 1].map((sign) =>
+    halo(group, stamp, sign > 0 ? 0x46ebaf : 0xff2611, [-5.96, 3.135, 17.71 * sign], 1.2),
+  );
+  const wingtipLights = wingtips.map((l) =>
+    halo(group, stamp, 0xd7faff, [l.position.x - 0.09, 3.15, l.position.z], 2.47),
+  );
+  function flex(f: WorldFrame, dusk: boolean) {
+    const t = f.t;
+    glazing.emissiveIntensity = dusk ? 0.81 : 0.038;
+    glass.emissive.set(dusk ? 0x231a14 : 0x081017);
+    const amount =
+      0.32 +
+      Math.abs(f.roll) * 0.38 +
+      f.pitch * 1.82 +
+      0.054 * Math.sin(t * 3.84) +
+      0.032 * Math.sin(t * 5.61 + 0.71);
+    for (const { wing, tail, side } of liftingSurfaces) {
+      driveFoil(wing, amount, -side * f.aileron);
+      driveFoil(tail, 0, -f.elevator);
+    }
+    for (const mesh of flexing) mesh.morphTargetInfluences![0] = amount;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    red.material.opacity = reduced ? 0.56 : Math.max(0, 1 - 14 * Math.abs((t % 1.28) - 0.84)) * 2.4;
+    for (let i = 0; i < 2; i++) {
+      const l = wingtips[i],
+        strobe = wingtipLights[i];
+      l.position.y = 3.134 + amount * bend(17.68);
+      l.material.opacity = dusk ? 1.6 : 0.64;
+      strobe.position.y = l.position.y + 0.063;
+      strobe.material.opacity = reduced
+        ? 0
+        : Math.max(0, 1 - 28 * Math.min(Math.abs((t % 1.28) - 0.27), Math.abs((t % 1.28) - 0.43))) *
+          2.65;
+    }
+  }
+  return { group, fans: fanAssemblies, flex };
 }
 
 function addLandscape(world: THREE.Group, signal: AbortSignal, manager?: THREE.LoadingManager) {
-  const side = 40320,
-    intervals = 256;
-  const map = new THREE.TextureLoader(manager).load(ROOT + "oberland.webp");
+  const side = mapSide;
+  const map = photograph(new THREE.TextureLoader(manager), ROOT + "oberland.webp");
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
-  const geometry = new THREE.PlaneGeometry(side, side, intervals, intervals).rotateX(-Math.PI / 2);
-  const distant = new THREE.PlaneGeometry(side, side, 64, 64).rotateX(-Math.PI / 2);
+  const geometry = new THREE.PlaneGeometry(side, side, fineSegments, fineSegments).rotateX(
+    -Math.PI / 2,
+  );
+  const distant = new THREE.PlaneGeometry(side, side, farSegments, farSegments).rotateX(
+    -Math.PI / 2,
+  );
   // The orthophoto includes real terrain illumination. Soft atmospherics restore distance.
   const material = new THREE.MeshBasicMaterial({
     map,
@@ -643,21 +648,7 @@ function addLandscape(world: THREE.Group, signal: AbortSignal, manager?: THREE.L
     })
     .then((buffer) => {
       if (signal.aborted) return;
-      const value = new Uint16Array(buffer),
-        position = geometry.getAttribute("position");
-      if (value.length !== position.count) throw new Error("Invalid terrain elevation field");
-      for (let i = 0; i < value.length; i++) position.setY(i, value[i]);
-      position.needsUpdate = true;
-      const low = distant.getAttribute("position");
-      for (let row = 0; row <= 64; row++) {
-        for (let col = 0; col <= 64; col++)
-          low.setY(row * 65 + col, value[row * 4 * (intervals + 1) + col * 4]);
-      }
-      low.needsUpdate = true;
-      distant.computeBoundingSphere();
-      distant.computeBoundingBox();
-      geometry.computeBoundingSphere();
-      geometry.computeBoundingBox();
+      fitElevation(new Uint16Array(buffer), geometry, distant);
       tiles.forEach((tile) => (tile.visible = true));
     })
     .catch((error) => {
@@ -713,14 +704,22 @@ function addLandscape(world: THREE.Group, signal: AbortSignal, manager?: THREE.L
   });
   const wrap = (n: number, range: number) => n - range * Math.floor(n / range + 0.5);
   return {
-    place(x: number, z: number, t: number) {
+    material,
+    place(x: number, z: number, t: number, dusk: boolean, tier: number) {
+      for (const m of cloudMaterials) {
+        m.color.set(dusk ? 0xf6b59c : 0xf5f6f2);
+        m.opacity = tier === 0 ? 0.9 : 0.055;
+      }
       const ix = Math.floor(x / side + 0.5),
         iz = Math.floor(z / side + 0.5);
       for (let i = 0; i < tiles.length; i++) {
         const tx = ix + (i % 3) - 1,
           tz = iz + Math.floor(i / 3) - 1;
         tiles[i].scale.set(tx % 2 === 0 ? 1 : -1, 1, tz % 2 === 0 ? 1 : -1);
-        tiles[i].position.set(tx * side - x, 0, tz * side - z);
+        const cx = tx * side - x,
+          cz = tz * side - z;
+        tiles[i].geometry = terrainDetail(cx, cz) ? geometry : distant;
+        tiles[i].position.set(cx, 0, cz);
       }
       for (const cloud of clouds) {
         cloud.position.x = wrap(cloud.userData.x - x + 3 * t, 48000);
@@ -739,18 +738,30 @@ export function createFlightWorld(manager?: THREE.LoadingManager): WorldView {
   const sky = new THREE.TextureLoader(manager).load(ROOT + "alpine-sky.webp");
   sky.colorSpace = THREE.SRGBColorSpace;
   sky.mapping = THREE.EquirectangularReflectionMapping;
-  scene.background = sky;
-  scene.backgroundIntensity = 1.05;
-  scene.fog = new THREE.FogExp2(0xb6cbd9, 0.000032);
+  scene.environment = sky;
+  const mist = new THREE.FogExp2(0xacc6da, 0.000028);
+  scene.fog = mist;
   const abort = new AbortController(),
     landGroup = new THREE.Group();
+  landGroup.name = "HX-306 · terrain";
   scene.add(landGroup);
   const landscape = addLandscape(landGroup, abort.signal, manager);
-  const { group: plane, fans } = makePlane();
+  const { group: plane, fans, flex } = makePlane();
+  const air = alpineAir(scene, sky, landscape.material);
+  const deck = flightDeck(scene, camera);
+  const optics: Optics = { contrast: 1.115, exposure: 0.93, bloom: 0.13 };
+  const heat = [-1, 1].map(() => ({
+    nozzle: new THREE.Vector3(),
+    tail: new THREE.Vector3(),
+    width: 0.875,
+  }));
   scene.add(plane);
-  scene.add(new THREE.HemisphereLight(0xe5f3ff, 0x879185, 1.08));
+  const bounce = new THREE.HemisphereLight(0xc1d8ff, 0x4d626c, 0.78);
+  scene.add(bounce);
   const light = new THREE.DirectionalLight(0xffedca, 2.15);
   light.position.set(-12, 23, 13);
+  optics.light = light.position;
+  const yAxis = V(0, 1, 0);
   light.castShadow = true;
   light.shadow.mapSize.set(1024, 1024);
   Object.assign(light.shadow.camera, {
@@ -764,53 +775,110 @@ export function createFlightWorld(manager?: THREE.LoadingManager): WorldView {
   light.shadow.bias = -0.00023;
   light.shadow.normalBias = 0.024;
   scene.add(light);
-  const rim = new THREE.DirectionalLight(0xc5e0ff, 1.0);
+  const rim = new THREE.DirectionalLight(0xc5e0ff, 0.53);
   rim.position.set(-7, 5, -9);
   scene.add(rim);
-  let previousDistance = 0,
-    groundX = 3300,
-    groundZ = 1000,
-    altitude = 5500;
   return {
     scene,
     camera,
-    update(f: WorldFrame, aspect: number) {
-      if (camera.aspect !== aspect) {
-        camera.aspect = aspect;
-        camera.updateProjectionMatrix();
-      }
-      if (f.distance < previousDistance) {
-        groundX = 3300;
-        groundZ = 1000;
-        altitude = 5500;
-      }
-      const delta = f.distance >= previousDistance ? f.distance - previousDistance : 0;
-      previousDistance = f.distance;
-      // Camera and plane use a floating local origin. Terrain and cloud translations
-      // come from the simulated ground track and climb angle, never from wall time.
-      // A clockwise pilot heading points towards the starboard (+Z) wing. Three.js
-      // positive rotations about +Y turn the nose (+X) towards port.
+    optics,
+    sources: [soundAt(plane, 38, 3.52, -2.11, -5.47), soundAt(plane, 38, 3.52, -2.11, 5.47)],
+    update(f: WorldFrame, aspect: number, prefs = defaultView) {
+      const { groundX, groundZ, altitude } = f;
       const heading = 0.66 - f.heading;
-      groundX += delta * Math.cos(heading);
-      groundZ -= delta * Math.sin(heading);
-      altitude = THREE.MathUtils.clamp(altitude + delta * Math.sin(f.pitch), 4350, 7200);
-      landscape.place(groundX, groundZ, f.t);
+      const dusk = prefs.variant === 1;
+      const view = prefs.camera;
+      const narrow = portrait(aspect);
+      const cockpit = view === 1;
+      landscape.place(groundX, groundZ, f.t, dusk, prefs.tier);
       landGroup.rotation.y = -heading;
       landGroup.position.y = -altitude;
-      scene.backgroundRotation.y = -heading + 0.37;
+      scene.environmentRotation.y = -heading + 0.37;
+      scene.environmentIntensity = dusk ? 0.49 : 0.85;
+      mist.color.set(dusk ? 0xe2a887 : 0xb0ccdf);
+      mist.density = dusk ? 0.000032 : 0.000026;
+      light.position
+        .set(dusk ? -19 : -9, dusk ? 4.6 : 18, dusk ? -19 : 20)
+        .applyAxisAngle(yAxis, 0.66 - heading);
+      light.color.set(dusk ? 0xffac69 : 0xffeed6);
+      light.intensity = dusk ? 3.35 : 2.0;
+      bounce.intensity = dusk ? 0.56 : 0.82;
+      rim.color.set(dusk ? 0xf28c52 : 0xcce5ff);
+      rim.intensity = dusk ? 0.66 : 0.55;
+      air.update(groundX, groundZ, altitude, f.t, heading, light.position, dusk, prefs.tier);
       plane.rotation.set(f.roll, -f.yaw, f.pitch, "YZX");
       plane.position.y = f.deckZ * 18;
+      plane.visible = !cockpit;
       for (const fan of fans) fan.rotation.x = f.t * (105 + f.speed * 0.29);
-      const distanceScale = THREE.MathUtils.clamp(1.6 / aspect, 1, 1.38);
-      camera.position.set(
-        (25.5 + 1.4 * Math.sin(0.115 * f.t)) * distanceScale,
-        (10.1 + 0.7 * Math.cos(0.1 * f.t)) * distanceScale,
-        (29.4 - 0.5 * Math.sin(f.t * 0.13)) * distanceScale,
+      flex(f, dusk);
+      plane.updateMatrixWorld();
+      optics.heat = cockpit ? undefined : heat;
+      for (let i = 0; i < 2; i++) {
+        const z = i === 0 ? 5.47 : -5.47;
+        heat[i].nozzle.set(0.42, -2.11, z).applyMatrix4(plane.matrixWorld);
+        heat[i].tail.set(-12, -2.3, z).applyMatrix4(plane.matrixWorld);
+      }
+      optics.flare = dusk ? 0.68 : 0.27;
+      optics.aperture = cockpit ? 0.042 : 0.172;
+      optics.warmth = dusk ? 0.033 : 0.006;
+      optics.focus = cockpit ? 0.893 : 40;
+      if (camera.near < 0.2 !== cockpit) {
+        camera.near = cockpit ? 0.114 : 0.6;
+        camera.updateProjectionMatrix();
+      }
+      deck.update(
+        cockpit,
+        aspect,
+        f,
+        plane,
+        altitude,
+        dusk,
+        (prefs.height ?? 520) < 337,
+        !!prefs.instant,
       );
-      camera.lookAt(0.0, 1.0, 0);
+      if (!cockpit) {
+        const clock = f.t;
+        if (view === 2) {
+          cabin(
+            camera,
+            aspect,
+            plane,
+            [8.9, 1.4, 2.56],
+            [-0.95 - 0.09 * narrow, -0.489 - 0.012 * narrow, 1],
+            59,
+          );
+          optics.focus = 7.8;
+          optics.aperture = 0.125;
+        } else if (view === 3) {
+          optics.focus = frame(
+            camera,
+            aspect,
+            [-48, 11.7 + 1.65 * Math.sin(0.22 * clock), -9 + 0.86 * Math.sin(0.14 * clock)],
+            [-3, 1.4, 0],
+            36,
+            1.44,
+            -0.065 * narrow,
+          );
+        } else {
+          optics.focus = frame(
+            camera,
+            aspect,
+            [
+              25.5 + 2.1 * Math.sin(0.136 * clock),
+              10.5 + 1.22 * Math.cos(0.164 * clock) + narrow * 10,
+              29.4 - 1.34 * Math.sin(0.13 * clock),
+            ],
+            [1.6, 1.35, 1],
+            37.6,
+            1.56,
+            -0.09 * narrow,
+          );
+        }
+      }
     },
     dispose() {
       abort.abort();
+      air.dispose();
       landscape.dispose();
       light.shadow.dispose();
       sky.dispose();

@@ -1,5 +1,7 @@
 import {
   useLayoutEffect,
+  useImperativeHandle,
+  type Ref,
   useRef,
   type CSSProperties,
   type KeyboardEvent,
@@ -20,6 +22,7 @@ type Props = {
   disabled: boolean;
   onMove: (x: number, y: number) => void;
   onCenter: () => void;
+  resetControl?: Ref<() => void>;
 };
 
 export const sceneGestureInfo = {
@@ -293,7 +296,15 @@ function command(t: Touch, p: Point, current: Command, first: boolean): Command 
   }
 }
 
-export function SceneControls({ id, value, frame, disabled, onMove, onCenter }: Props) {
+export function SceneControls({
+  id,
+  value,
+  frame,
+  disabled,
+  onMove,
+  onCenter,
+  resetControl,
+}: Props) {
   const live = useRef(value),
     contacts = useRef(new Map<number, Touch>()),
     pinch = useRef<{ gap: number; value: number } | null>(null);
@@ -354,6 +365,8 @@ export function SceneControls({ id, value, frame, disabled, onMove, onCenter }: 
     live.current = delivered.current = { x: 0, y: 0 };
     onCenter();
   }
+  // The outer toolbar uses the same contact and queued-frame cancellation as Home.
+  useImperativeHandle(resetControl, () => reset);
   function down(e: PointerEvent<SVGRectElement>, zone: Region) {
     if (disabled || e.button !== 0) return;
     if (
@@ -379,7 +392,7 @@ export function SceneControls({ id, value, frame, disabled, onMove, onCenter }: 
         theta: angle(p, zone.pivot ?? [0, 0]),
       };
     contacts.current.set(e.pointerId, t);
-    e.currentTarget.dataset.holding="true";
+    e.currentTarget.dataset.holding = "true";
     if (zone.kind === "radius") {
       const pair = [...contacts.current.values()].filter((t) => t.zone.kind === "radius");
       if (pair.length === 2) {
@@ -432,7 +445,7 @@ export function SceneControls({ id, value, frame, disabled, onMove, onCenter }: 
       live.current = delivered.current;
     }
     contacts.current.delete(e.pointerId);
-    if(![...contacts.current.values()].some(other=>other.node===t.node))
+    if (![...contacts.current.values()].some((other) => other.node === t.node))
       delete t.node.dataset.holding;
     if (t?.zone.kind === "radius" && pinch.current) {
       for (const contact of contacts.current.values())
@@ -473,21 +486,23 @@ export function SceneControls({ id, value, frame, disabled, onMove, onCenter }: 
       <output className="instrument-command" aria-label="場景操作指令">
         {axes[0]} {Math.round(value.x * 100)}%，{axes[1]} {Math.round(value.y * 100)}%
       </output>
-      <header className="instrument-header">
-        <span>
-          <i />
-          {spec.name}
-        </span>
-        <button
-          type="button"
-          onClick={reset}
-          disabled={disabled}
-          title="重設兩軸指令（Home）"
-          aria-label="重設場景操作器"
-        >
-          <RotateCcw size={14} />
-        </button>
-      </header>
+      {!resetControl && (
+        <header className="instrument-header">
+          <span>
+            <i />
+            {spec.name}
+          </span>
+          <button
+            type="button"
+            onClick={reset}
+            disabled={disabled}
+            title="重設兩軸指令（Home）"
+            aria-label="重設場景操作器"
+          >
+            <RotateCcw size={14} />
+          </button>
+        </header>
+      )}
       <svg
         viewBox="0 0 344 128"
         className="instrument-face"

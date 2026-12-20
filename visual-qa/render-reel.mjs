@@ -36,7 +36,11 @@ try {
   const chosen = process.argv.slice(2);
   for (const id of ids.filter((s) => !chosen.length || chosen.includes(s))) {
     const page = await browser.newPage({ viewport: { width: 1056, height: 528 } });
-    page.on("pageerror", (e) => console.error(id, e.message));
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text().slice(0, 650));
+    });
     await open(page);
     const data = await page.evaluate(async (id) => {
       const { Simulation, DT } = await import("/lib/simulation.ts");
@@ -88,6 +92,14 @@ try {
       mgr.itemEnd("capture");
       if (!view.scene.environment) view.scene.environment = env.texture;
       await loaded;
+      const { WorldLens } = await import("/lib/worlds/world-lens.ts");
+      const lens = new WorldLens(gl);
+      const shot = { camera: 0, variant: 0, tier: 2, instant: true };
+      const tile = document.createElement("canvas");
+      tile.width = 594;
+      tile.height = 342;
+      const paint = tile.getContext("2d");
+      let thumbnail;
       const b64 = (raw) => {
         const a = new Uint8Array(raw);
         let s = "";
@@ -117,7 +129,7 @@ try {
         width: w,
         height: h,
         framerate: fps,
-        bitrate: 1850000,
+        bitrate: 2360000,
         latencyMode: "realtime",
         hardwareAcceleration: "prefer-software",
         avc: { format: "avc" },
@@ -156,25 +168,66 @@ try {
           sim.tick();
         }
         const f = app.world;
-        view.update(f, 2);
+        // Keep the seam at the same angle. The middle cut is a real
+        // second camera on the same timeline, including instruments and optics.
+        const alt = {
+          flight: 1,
+          driving: 1,
+          marine: 2,
+          seismic: 1,
+          optics: 1,
+          docking: 1,
+          rail: 1,
+          cinema: 2,
+          camera: 2,
+          balance: 2,
+          machining: 1,
+          vibration: 1,
+          photonics: 1,
+        }[id];
+        shot.height = h;
+        shot.camera = i >= 61 && i < 114 ? alt : 0;
+        shot.variant = shot.camera && ["seismic", "machining", "photonics"].includes(id) ? 1 : 0;
+        view.update(f, 2, shot);
         if (i < 0) continue;
-        gl.render(view.scene, view.camera);
+        lens.render(view, f, id, shot);
+        if (i === 11) {
+          paint.drawImage(
+            gl.domElement,
+            (w - (h * tile.width) / tile.height) * 0.5,
+            0,
+            (h * tile.width) / tile.height,
+            h,
+            0,
+            0,
+            tile.width,
+            tile.height,
+          );
+          thumbnail = tile.toDataURL("image/webp", 0.87).split(",")[1];
+        }
         if (i === 0) poster = gl.domElement.toDataURL("image/webp", 0.86).split(",")[1];
         trace.push(+channel[2](f).toFixed(4));
         if ([0, 72, 143].includes(i))
           shots.push(gl.domElement.toDataURL("image/jpeg", 0.88).split(",")[1]);
         const frame = new VideoFrame(gl.domElement, { timestamp: Math.round((i * 1e6) / fps) });
-        encoder.encode(frame, { keyFrame: i % 15 === 0 });
+        encoder.encode(frame, { keyFrame: i % 15 === 0 || i === 61 || i === 114 });
         frame.close();
         if (encoder.encodeQueueSize > 4) await encoder.flush();
         if (error) throw error;
       }
       await encoder.flush();
       encoder.close();
+      lens.dispose();
+      view.dispose?.();
       sim.dispose();
+      env.dispose();
+      gl.dispose();
+      gl.forceContextLoss();
       if (frames.length !== 144) throw Error("Missing frames " + frames.length);
-      return { width: w, height: h, fps, frames, config, trace, shots, poster };
+      return { width: w, height: h, fps, frames, config, trace, shots, poster, thumbnail };
     }, id);
+    if (errors.length) throw Error(id + ": " + errors.join(", "));
+    await fs.writeFile(path.join(folder, id + ".webp"), Buffer.from(data.thumbnail, "base64"));
     const file = silentClip(data);
     await fs.writeFile(path.join(folder, id + ".mp4"), file);
     await fs.writeFile(path.join(folder, id + ".poster.webp"), Buffer.from(data.poster, "base64"));

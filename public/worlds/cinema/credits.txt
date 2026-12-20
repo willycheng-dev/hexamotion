@@ -7,3 +7,7 @@ https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 Sky: Kloppenheim 05 (Pure Sky), Poly Haven, CC0.
 https://polyhaven.com/a/kloppenheim_05_puresky
 https://polyhaven.com/license
+
+Ground detail: Grass Ground by Poly Haven, CC0. https://polyhaven.com/a/grass_ground
+Valley groves reuse the bundled Small Tree 02, Poly Haven, CC0. https://polyhaven.com/a/tree_small_02
+Original procedural conifers, animated water, cart, support trusses, lighting, night pass, moving seat linkages and scenic effects created for this simulator.

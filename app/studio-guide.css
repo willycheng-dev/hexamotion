@@ -1,0 +1,1159 @@
+/* The lesson can borrow the two live renderers. Its optical surface and
+   console stay separate so a finger never blocks the readouts. */
+.studio .console-sheet[data-sheet="help"] {
+  --cs-width: 1134px;
+  --cs-height: 675px;
+}
+.studio .gesture-lesson {
+  --coach-gap: clamp(12px, 2.15cqw, 25px);
+  --coach-key: 46px;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  min-width: 0;
+  grid-template:
+    "keys details" var(--coach-key) "surface details" minmax(0, 1fr) "out actions" var(--coach-key)
+    / minmax(0, 1fr) minmax(334px, 34%);
+  gap: 14px var(--coach-gap);
+}
+.gesture-lesson :is(h3, h4, p, small) {
+  margin: 0;
+  line-height: 1.45;
+}
+.gesture-lesson h4 {
+  font-size: 15px;
+  font-weight: 620;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.gesture-lesson :is(.lesson-tools, .coach-actions) {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  gap: 6px;
+}
+.gesture-lesson .lesson-tools {
+  grid-area: keys;
+  background: #080f15;
+  border-radius: 12px;
+  padding: 3px;
+  gap: 3px;
+  box-shadow: var(--v8-well);
+}
+.gesture-lesson :is(.lesson-tools, .coach-actions) button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 610;
+  line-height: 1.2;
+  white-space: nowrap;
+  border-radius: 9px;
+  border: 1px solid transparent;
+}
+.gesture-lesson .lesson-tools button:last-child {
+  flex: 0 0 var(--coach-key);
+  background: #263543;
+  border-color: #344858;
+  color: #e2effa;
+}
+.gesture-lesson .lesson-tools button[aria-pressed="true"] {
+  color: #ffc29a;
+  border-color: #864b31;
+  background: linear-gradient(145deg, #573224, #34261f);
+  box-shadow: var(--v8-key);
+}
+.gesture-lesson .lesson-surface {
+  position: relative;
+  grid-area: surface;
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+  background: radial-gradient(#1c3042, #080f15);
+  border-radius: 14px;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  --hex-touch-control: 1;
+}
+.lesson-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border: 1px solid #b4e6ff30;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 1px 5px #0006 inset;
+}
+.lesson-surface :is(.practice-touch, .practice-impact, .lesson-overlay, canvas, .practice-line) {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lesson-surface :is(.practice-touch, .practice-impact) {
+  touch-action: none;
+  --hex-touch-control: 1;
+  cursor: crosshair;
+  z-index: 2;
+}
+.lesson-surface .lesson-overlay {
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px #0413218f);
+}
+.lesson-surface .lesson-trail {
+  filter: drop-shadow(0 0 2px #240b03);
+  stroke-linecap: round;
+}
+.lesson-surface .practice-touch[data-dragging] :is(.world-gesture-trace, .world-gesture-trace > *) {
+  opacity: 1;
+}
+.lesson-surface :is(.gesture-values, .direct-hint) {
+  display: none;
+}
+.lesson-surface .lesson-state,
+.practice-impact-note {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+  font: 600 12px/1.2 var(--sans);
+  letter-spacing: 0.03em;
+  color: #fff6e9;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #08131ed6;
+  box-shadow:
+    0 1px 4px #07111738,
+    inset 0 0 0 1px #d7effd42;
+}
+.lesson-state > i {
+  display: block;
+  border-radius: 100%;
+  background: var(--v8-hot);
+  box-shadow: 0 0 10px #ff8c52aa;
+  width: 6px;
+  height: 6px;
+}
+.lesson-state[data-live="true"] > i {
+  background: var(--v8-aqua);
+  box-shadow: 0 0 10px #65fee3aa;
+}
+.lesson-duration {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  z-index: 5;
+  background: #ff8655;
+  pointer-events: none;
+  transform-origin: left;
+}
+.lesson-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #0b1219c4;
+  color: #ffd9d4;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding-inline: 10px;
+}
+.practice-cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.9;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  color: var(--v8-aqua);
+  filter: drop-shadow(0 0 4px #0a3135);
+}
+.practice-impact-note {
+  top: auto;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.practice-impact [data-off="true"] {
+  color: var(--v8-hot-text);
+}
+.practice-line {
+  stroke: #ff9458;
+  stroke-width: 2;
+  fill: #36200e9c;
+  filter: drop-shadow(0 1px 3px #0005);
+  pointer-events: none;
+}
+.practice-line circle:last-child {
+  stroke: var(--v8-aqua);
+  fill: #123731a8;
+}
+.lesson-output {
+  min-width: 0;
+  grid-area: out;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 0 15px;
+  border: 1px solid #2e3c47;
+  border-radius: 9px;
+  font: 600 14px/1.25 var(--mono);
+  background: var(--v8-port);
+  color: var(--v8-hot-text);
+  box-shadow: var(--v8-well);
+}
+.lesson-output span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.lesson-output span + span {
+  color: #a1f0e3;
+  text-align: right;
+}
+.lesson-output span:before {
+  content: "";
+  width: 4px;
+  height: 11px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.coach-column {
+  min-width: 0;
+  min-height: 0;
+  grid-area: details;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(13px, 3.8cqh, 26px);
+  padding: 0 2px;
+}
+.coach-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+}
+.coach-heading h3 {
+  font-size: 23px;
+  line-height: 1.16;
+  font-weight: 630;
+  letter-spacing: 0.005em;
+}
+.coach-heading svg {
+  flex: none;
+  color: #ff9962;
+}
+.coach-instruction h4 {
+  color: #7cebd4;
+  margin-bottom: 5px;
+  font-weight: 640;
+}
+.coach-instruction p {
+  font-size: 16px;
+  font-weight: 540;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.coach-instruction small,
+.coach-reminder {
+  display: block;
+  font-size: 13px;
+  color: #b8c7d3;
+  text-wrap: pretty;
+}
+.coach-instruction small {
+  margin-top: 5px;
+}
+.coach-reminder {
+  padding-block-start: 14px;
+  border-top: 1px solid var(--v8-rule);
+}
+.coach-goal,
+.coach-art {
+  background: linear-gradient(160deg, #192831, #121d24);
+  box-shadow: var(--v8-key);
+  border: 1px solid #304350;
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.coach-goal h4 {
+  color: var(--v8-paper);
+  font-size: 14px;
+  letter-spacing: 0.015em;
+}
+.coach-goal h4 svg,
+.coach-goal[data-aligned="true"] h4 {
+  color: #84edd1;
+}
+.coach-track > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #c1d0da;
+  font-size: 13px;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.coach-track em {
+  font: 600 13px/1.25 var(--mono);
+  color: var(--v8-aqua);
+}
+.coach-track b {
+  font-weight: 560;
+}
+.coach-scale {
+  display: block;
+  height: 15px;
+  position: relative;
+  margin: 6px 4px 0;
+}
+.coach-scale svg {
+  display: block;
+  overflow: visible;
+}
+.coach-mini {
+  display: none;
+}
+:is(.coach-scale, .coach-mini) > :is(i, b, strong) {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+:is(.coach-scale, .coach-mini) > i {
+  height: 13px;
+  left: var(--left);
+  right: calc(100% - var(--right));
+  transform: translateY(-50%);
+  background: #45dac141;
+  box-shadow: inset 0 0 0 1px #4de7bcca;
+  border-radius: 3px;
+  border-inline: 1px solid #75ebd1;
+}
+:is(.coach-scale, .coach-mini) > b {
+  height: 11px;
+  width: 2px;
+  left: var(--aim);
+  background: #6cf7d6;
+}
+:is(.coach-scale, .coach-mini) > strong {
+  width: 11px;
+  height: 11px;
+  left: var(--now);
+  border-radius: 50%;
+  background: #ff9052;
+  border: 2px solid #ffe7d7;
+  box-shadow: 0 0 8px #ffa57897;
+}
+[data-stage="demo"] :is(.coach-scale, .coach-mini) > strong {
+  background: #18252d66;
+  border-color: #ffbd90;
+  box-shadow: none;
+}
+[data-stage="ready"] :is(.coach-scale, .coach-mini) > strong {
+  visibility: hidden;
+}
+:is(.coach-track, .lesson-output span)[data-good="true"] :is(.coach-scale, .coach-mini) > strong {
+  background: #44e6cb;
+  box-shadow: 0 0 10px #60ffda98;
+  border-radius: 3px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.lesson-state svg {
+  color: var(--v8-aqua);
+}
+/* Keep a thin live target at the bottom of each readout where the full lesson
+   rulers do not fit. Reserve separate text and gauge rows even in split view. */
+@container console-sheet ((max-width:648px) and (height < 399px)) or ((min-width:456px) and (max-height:244px)) {
+  .gesture-lesson .lesson-output:has(.coach-mini) {
+    align-items: stretch;
+  }
+  .lesson-output span:has(.coach-mini) {
+    position: relative;
+    flex: 1 0 auto;
+    padding-bottom: 7px;
+  }
+  .lesson-output span + span:has(.coach-mini) {
+    justify-content: flex-end;
+  }
+  .coach-mini {
+    display: block;
+    position: absolute;
+    inset: auto 4px 4px;
+    height: 1px;
+    background: #688296;
+  }
+  .coach-mini > i {
+    height: 6px;
+    border-radius: 1px;
+  }
+  .coach-mini > b {
+    height: 5px;
+    width: 1px;
+  }
+  .coach-mini > strong {
+    height: 6px;
+    width: 6px;
+    border-width: 1px;
+  }
+}
+.coach-column .scene-controls {
+  margin: 0;
+  max-width: 430px;
+  border-color: #3f5566;
+}
+
+.coach-art {
+  position: relative;
+  min-height: 70px;
+  height: min(25cqh, 177px);
+  padding: 0;
+  overflow: hidden;
+}
+.coach-art img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  object-position: 50% 46%;
+}
+.coach-art span {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  padding: 30px 15px 12px;
+  gap: 7px;
+  color: #cdf3ea;
+  background: linear-gradient(transparent, #0c141bde 72%);
+  font-size: 13px;
+}
+.gesture-lesson .coach-actions {
+  grid-area: actions;
+}
+.gesture-lesson .coach-actions button {
+  background: #21303b;
+  border-color: #344858;
+  color: #dce9f3;
+  font-size: 13px;
+  box-shadow: var(--v8-key);
+}
+.gesture-lesson .coach-actions .coach-release {
+  background: #ff945d;
+  border-color: #ffad7f;
+  color: #231911;
+}
+.gesture-lesson .coach-actions .coach-notes {
+  flex: 0.7;
+}
+.gesture-lesson .coach-actions .coach-next[data-fine="true"] {
+  color: var(--v8-aqua);
+}
+.coach-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.coach-tips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #cfdeeb;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.coach-tips svg,
+.coach-link svg {
+  color: var(--v8-hot-text);
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+}
+.coach-tips p {
+  margin: 0;
+}
+.coach-link {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  color: #81ebd5;
+  font-size: 14px;
+  border-top: 1px solid var(--v8-rule);
+}
+@media (hover: hover) {
+  .gesture-lesson
+    :is(.coach-actions, .lesson-tools)
+    button:hover:not([aria-pressed="true"], :disabled, .coach-release) {
+    background: #314350;
+    color: white;
+  }
+  .gesture-lesson .coach-actions .coach-release:hover {
+    background: #ffab79;
+  }
+}
+
+/* The controls redraw against the space inside the title bar, dock and notches. */
+@container console-sheet (max-width:985px) or (max-height:503px) {
+  .studio .gesture-lesson {
+    grid-template-columns: minmax(0, 1fr) minmax(284px, 36%);
+    --coach-key: 44px;
+    row-gap: 10px;
+  }
+  .gesture-lesson .coach-actions .coach-notes {
+    flex: 0 0 44px;
+  }
+  .gesture-lesson .coach-actions .coach-notes span {
+    display: none;
+  }
+  .coach-heading h3 {
+    font-size: 20px;
+  }
+  .coach-column {
+    gap: 15px;
+  }
+  .coach-instruction p {
+    font-size: 15px;
+  }
+  .coach-goal {
+    padding: 14px;
+    gap: 12px;
+  }
+  .coach-reminder {
+    padding-block-start: 10px;
+  }
+}
+@container console-sheet (max-height:444px) or (max-width:768px) {
+  .studio .gesture-lesson {
+    --coach-gap: 12px;
+    gap: 8px var(--coach-gap);
+  }
+  .gesture-lesson :is(.lesson-tools, .coach-actions) button {
+    padding: 0 3px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .gesture-lesson .lesson-tools button svg:not(:only-child) {
+    display: none;
+  }
+  .coach-column {
+    gap: 12px;
+    padding: 0;
+  }
+  .coach-heading h3 {
+    font-size: 18px;
+  }
+  .coach-goal {
+    padding: 12px;
+    gap: 9px;
+  }
+  .coach-instruction h4,
+  .coach-goal h4 {
+    font-size: 14px;
+  }
+  .coach-instruction p {
+    font-size: 14px;
+    line-height: 1.42;
+  }
+  .coach-instruction small,
+  .coach-reminder {
+    font-size: 12px;
+  }
+  .coach-track > div:first-child,
+  .coach-track em {
+    font-size: 12px;
+  }
+
+  .lesson-output {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+@container console-sheet (max-height:405px) {
+  .coach-reminder,
+  .coach-instruction small {
+    display: none;
+  }
+  .coach-scale {
+    margin-top: 2px;
+  }
+}
+@container console-sheet (max-height:366px) {
+  .coach-heading {
+    display: none;
+  }
+  .studio .gesture-lesson {
+    --coach-key: 41px;
+    row-gap: 6px;
+  }
+  .coach-goal {
+    gap: 5px;
+    padding: 9px 12px;
+  }
+  .coach-column {
+    gap: 10px;
+  }
+  .coach-instruction p {
+    font-size: 13px;
+    line-height: 1.38;
+  }
+  .coach-instruction h4 {
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+  .lesson-surface .lesson-state,
+  .practice-impact-note {
+    top: 7px;
+    left: 7px;
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .practice-impact-note {
+    top: auto;
+    bottom: 6px;
+    left: 50%;
+  }
+}
+/* The viewport can be fractional after sheet padding. Use complementary
+   ranges so a 455.9 px practice area always has a defined layout. */
+@container console-sheet ((width < 715px) and (min-height:399px)) or (width < 456px) {
+  .studio .gesture-lesson {
+    grid-template:
+      "keys" var(--coach-key) "surface" minmax(96px, 1fr) "out" 36px
+      "details" auto "actions" var(--coach-key) / minmax(0, 1fr);
+    gap: 8px;
+  }
+  .gesture-lesson .lesson-tools button {
+    padding: 0 2px;
+    gap: 4px;
+  }
+  .gesture-lesson .lesson-tools button:last-child {
+    flex-basis: 39px;
+  }
+  .gesture-lesson .lesson-tools {
+    gap: 2px;
+  }
+  .coach-column {
+    gap: 12px;
+  }
+  .coach-heading h3 {
+    font-size: 19px;
+  }
+  .coach-goal {
+    padding: 11px 14px;
+    gap: 9px 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coach-goal h4 {
+    grid-column: 1/-1;
+  }
+  .coach-track > div:first-child {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .coach-track b {
+    font-size: 12px;
+  }
+  .coach-reminder {
+    border: 0;
+    padding: 0;
+  }
+  .coach-art {
+    display: none;
+  }
+  .coach-instruction p {
+    font-size: 15px;
+  }
+  .coach-column .scene-controls {
+    margin: auto;
+  }
+  .gesture-lesson .coach-actions .coach-notes {
+    flex: 0 0 44px;
+  }
+  .gesture-lesson .coach-actions .coach-notes span {
+    display: none;
+  }
+}
+@container console-sheet (max-width:714px) and (max-height:654px) {
+  .coach-column {
+    gap: 9px;
+  }
+  .coach-instruction small,
+  .coach-reminder {
+    display: none;
+  }
+  .coach-instruction p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .coach-heading {
+    display: none;
+  }
+  .coach-goal h4 {
+    font-size: 13px;
+  }
+  .coach-instruction h4 {
+    margin-bottom: 2px;
+  }
+  .coach-column .instrument-face {
+    max-height: 115px;
+  }
+}
+@container console-sheet (max-width:714px) and (max-height:514px) {
+  .studio .gesture-lesson {
+    --coach-key: 41px;
+    row-gap: 6px;
+  }
+  .coach-column {
+    gap: 7px;
+  }
+  .coach-instruction p {
+    font-size: 13px;
+    line-height: 1.36;
+  }
+  .coach-goal {
+    padding: 8px 11px;
+    gap: 6px 12px;
+  }
+  .coach-scale {
+    margin-top: 2px;
+  }
+  .coach-column .instrument-face {
+    max-height: 102px;
+  }
+  .gesture-lesson[data-kind="fine"] .coach-instruction h4 {
+    display: none;
+  }
+}
+@container console-sheet (max-width:345px) {
+  .gesture-lesson :is(.lesson-tools, .coach-actions) button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .gesture-lesson .lesson-tools button:last-child {
+    flex-basis: 36px;
+  }
+  .gesture-lesson .coach-actions {
+    gap: 5px;
+  }
+  .gesture-lesson .coach-actions .coach-notes {
+    flex-basis: 40px;
+  }
+  .gesture-lesson .coach-actions :is(.coach-next, .coach-center, .coach-release) svg {
+    display: none;
+  }
+  .coach-track > div:first-child,
+  .coach-track em,
+  .coach-track b {
+    font-size: 11px;
+    gap: 2px;
+  }
+  .lesson-output {
+    font-size: 12px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .lesson-output span {
+    gap: 5px;
+  }
+  .lesson-output span:before {
+    display: none;
+  }
+  .coach-instruction p {
+    font-size: 13px;
+  }
+  .coach-goal {
+    padding: 7px 8px;
+    gap: 6px 10px;
+  }
+}
+@container console-sheet (width < 456px) and (height < 399px) {
+  .studio .gesture-lesson {
+    grid-template-rows: 40px minmax(86px, 1fr) 29px auto 39px;
+    gap: 5px;
+  }
+  .coach-goal,
+  .coach-instruction h4 {
+    display: none;
+  }
+  .coach-column .instrument-face {
+    max-height: 86px;
+  }
+  .coach-column {
+    gap: 5px;
+  }
+  .coach-instruction p {
+    font-size: 12px;
+  }
+}
+@container console-sheet (min-width:456px) and (height < 399px) {
+  .studio .gesture-lesson {
+    --coach-gap: 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(206px, 39%);
+    grid-template-rows: 40px minmax(0, 1fr) 38px;
+    gap: 6px var(--coach-gap);
+  }
+  .gesture-lesson :is(.coach-actions, .lesson-tools) button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .gesture-lesson .coach-actions {
+    gap: 4px;
+  }
+  .gesture-lesson .coach-actions .coach-notes {
+    flex-basis: 38px;
+  }
+  .gesture-lesson .coach-actions :is(.coach-next, .coach-center, .coach-release) svg {
+    display: none;
+  }
+  .gesture-lesson .lesson-tools button:last-child {
+    flex-basis: 37px;
+  }
+  .coach-goal {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px 10px;
+    gap: 5px 13px;
+  }
+  .coach-goal h4 {
+    grid-column: 1/-1;
+  }
+  .coach-track > div:first-child,
+  .coach-track em,
+  .coach-track b {
+    font-size: 11px;
+  }
+  .coach-column .instrument-face {
+    max-height: 104px;
+  }
+  .coach-column {
+    gap: 8px;
+  }
+  .coach-instruction p {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .lesson-output {
+    font-size: 12px;
+  }
+  .coach-art {
+    height: 35cqh;
+  }
+  .gesture-lesson[data-kind="fine"] .coach-instruction h4 {
+    display: none;
+  }
+}
+@container console-sheet (min-width:456px) and (max-width:648px) and (height < 399px) {
+  .coach-goal,
+  .coach-art {
+    display: none;
+  }
+  .coach-instruction p {
+    font-size: 12px;
+  }
+  .gesture-lesson .lesson-tools {
+    gap: 1px;
+    padding: 2px;
+  }
+  .gesture-lesson .lesson-tools button {
+    padding-inline: 1px;
+  }
+  .gesture-lesson .lesson-tools button:last-child {
+    flex-basis: 35px;
+  }
+  .gesture-lesson .coach-actions .coach-notes {
+    flex-basis: 36px;
+  }
+  .gesture-lesson .coach-actions button {
+    padding: 0 2px;
+  }
+  .lesson-output span:before {
+    display: none;
+  }
+  .lesson-output {
+    padding: 0 7px;
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+@container console-sheet (min-width:456px) and (max-height:244px) {
+  .coach-goal,
+  .coach-art {
+    display: none;
+  }
+  .coach-instruction p {
+    font-size: 12px;
+  }
+  .coach-column .instrument-face {
+    max-height: 86px;
+  }
+  .coach-column {
+    gap: 5px;
+  }
+}
+@container console-sheet (min-width:456px) and (max-height:202px) {
+  .studio .gesture-lesson {
+    grid-template-rows: 38px minmax(0, 1fr) 31px;
+    row-gap: 5px;
+  }
+  .coach-column .instrument-face {
+    max-height: 76px;
+  }
+  .lesson-surface .lesson-state {
+    font-size: 10px;
+  }
+  .practice-impact-note {
+    display: none;
+  }
+}
+
+.coach-brief {
+  display: none;
+}
+.coach-column .scene-controls {
+  flex-shrink: 0;
+}
+@container console-sheet (max-height:545px) or (max-width:595px) {
+  .coach-brief {
+    display: inline;
+  }
+  .coach-full {
+    display: none;
+  }
+}
+@container console-sheet (min-width:456px) and (max-height:195px) {
+  .coach-column .instrument-face {
+    max-height: 68px;
+  }
+}
+@container console-sheet (min-width:715px) and (max-width:820px) and (min-height:610px) {
+  .coach-instruction p {
+    font-size: 15px;
+  }
+}
+
+/* The practise sheet already has a visible Finish key, a close button
+   and a brake. Give the scene that row in a short, nearly square window. */
+@media (max-width: 482px) and (max-height: 459px) {
+  .studio[data-compact="true"] .console-sheet[data-sheet="help"] > .mobile-dock {
+    display: none;
+  }
+  .studio[data-compact="true"] .console-sheet[data-sheet="help"] > .sheet-heading {
+    padding-block: calc(4px + env(safe-area-inset-top)) 4px;
+  }
+  .studio[data-compact="true"] .console-sheet[data-sheet="help"] > .sheet-body {
+    --cs-space: 5px;
+    padding-bottom: max(5px, env(safe-area-inset-bottom));
+  }
+}
+@container console-sheet (width < 456px) and (max-height:323px) {
+  .studio .gesture-lesson {
+    grid-template-rows: 38px minmax(82px, 1fr) 25px auto 37px;
+    gap: 4px;
+  }
+  .coach-column {
+    gap: 3px;
+  }
+  .coach-column .instrument-face {
+    max-height: clamp(60px, 100cqh - 236px, 80px);
+  }
+  .lesson-output {
+    font-size: 12px;
+  }
+}
+@container console-sheet (width < 456px) and (max-height:290px) {
+  .studio .gesture-lesson[data-kind="fine"] {
+    grid-template-rows: 36px minmax(82px, 1fr) auto 36px;
+    grid-template-areas: "keys" "surface" "details" "actions";
+  }
+  .gesture-lesson[data-kind="fine"] .lesson-output {
+    display: none;
+  }
+}
+.coach-keys .coach-topics {
+  margin-bottom: 12px;
+  gap: 3px;
+}
+.coach-keys .coach-topics button {
+  font-weight: 610;
+}
+.coach-tips[data-topic="0"] [data-index],
+.coach-tips[data-topic="1"] li:not([data-index="1"]),
+.coach-tips[data-topic="2"] li:not([data-index="2"]) {
+  display: none;
+}
+@media (max-height: 475px) and (min-width: 484px) {
+  .console-fly.coach-keys {
+    width: min(686px, calc(100vw - 16px));
+  }
+  .console-fly.coach-keys .fly-body {
+    display: grid;
+    grid-template-columns: 157px minmax(0, 1fr) 126px;
+    gap: 4px 14px;
+    align-content: center;
+    align-items: center;
+  }
+  .coach-keys .coach-topics {
+    grid-area: 1/1/3/2;
+    flex-direction: column;
+    margin: 0;
+  }
+  .coach-keys .coach-tips {
+    grid-area: 1/2/3/3;
+    gap: 9px;
+    margin: 0;
+  }
+  .coach-keys .coach-link {
+    grid-column: 3;
+    font-size: 13px;
+    border: 0;
+    gap: 7px;
+    margin: 0;
+  }
+  .coach-keys .coach-link svg {
+    margin: 0;
+  }
+  .coach-keys .coach-tips li {
+    font-size: 13px;
+    line-height: 1.37;
+    gap: 7px;
+  }
+}
+@media (max-height: 382px) and (min-width: 484px), (max-width: 569px) and (orientation: landscape) {
+  .console-fly.coach-keys .fly-body {
+    grid-template-columns: 93px minmax(0, 1fr) 107px;
+    gap: 6px 12px;
+    padding-inline: 10px;
+  }
+  .coach-keys .coach-tips li,
+  .coach-keys .coach-link {
+    font-size: 12px;
+  }
+}
+@media (max-width: 368px) {
+  .coach-keys .coach-tips li {
+    font-size: 13px;
+    line-height: 1.44;
+    gap: 7px;
+  }
+}
+
+/* The short edge of a foldable or a camera split may leave only
+   220 CSS pixels for both instruments after the title bar. */
+@container console-sheet (min-width:393px) and (width < 456px) and (height < 269px) {
+  .studio .gesture-lesson,
+  .studio .gesture-lesson[data-kind="fine"] {
+    grid-template:
+      "keys details" 40px "surface details" minmax(82px, 1fr) "out actions" 39px
+      / minmax(215px, 1fr) minmax(170px, 41%);
+    gap: 5px 7px;
+  }
+  .gesture-lesson[data-kind="fine"] .lesson-output {
+    display: flex;
+  }
+  .gesture-lesson :is(.lesson-tools, .coach-actions) button {
+    font-size: 11.5px;
+    gap: 2px;
+    padding: 0 1px;
+  }
+  .gesture-lesson .lesson-tools button:last-child {
+    flex-basis: 34px;
+  }
+  .gesture-lesson .coach-actions .coach-notes {
+    flex-basis: 35px;
+  }
+  .gesture-lesson .coach-actions {
+    gap: 3px;
+  }
+  .gesture-lesson .coach-actions :is(.coach-next, .coach-center, .coach-release) svg,
+  .lesson-output span:before {
+    display: none;
+  }
+  .coach-column .instrument-face {
+    max-height: 88px;
+  }
+  .coach-column {
+    gap: 6px;
+  }
+  .lesson-output {
+    font-size: 11.5px;
+    padding: 1px 6px;
+    gap: 3px;
+  }
+  .coach-column .scene-controls {
+    margin: 0;
+  }
+}
+
+/* In a shallow split view, keep both exits in reach and use the spare
+   width at the end of the lesson selector for the two safety keys. */
+@media (max-width: 410px) and (max-height: 326px) {
+  .studio[data-compact="true"] .console-sheet[data-sheet="help"] {
+    grid-template-rows: minmax(0, 1fr);
+    --coach-inset: calc(5px + env(safe-area-inset-top));
+  }
+  .studio[data-compact="true"] .console-sheet[data-sheet="help"] > .sheet-heading {
+    position: absolute;
+    inset: var(--coach-inset) var(--cs-edge) auto auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    gap: 4px;
+    z-index: 2;
+  }
+  .studio[data-compact="true"] .console-sheet[data-sheet="help"] > .sheet-heading > div {
+    display: none;
+  }
+  .studio[data-compact="true"] .console-sheet[data-sheet="help"] > .sheet-heading .sheet-stop {
+    min-width: 40px;
+    width: 40px;
+    gap: 0;
+    padding: 0;
+    font-size: 0;
+  }
+  .studio[data-compact="true"] .console-sheet[data-sheet="help"] > .sheet-body {
+    padding-top: var(--coach-inset);
+  }
+  .studio .gesture-lesson .lesson-tools {
+    margin-right: 89px;
+    gap: 2px;
+    padding: 2px;
+  }
+  .studio .gesture-lesson .lesson-tools button {
+    padding-inline: 1px;
+    font-size: 12px;
+    gap: 2px;
+  }
+  .studio .gesture-lesson .lesson-tools [data-lesson] svg,
+  .studio[data-compact="true"] .console-sheet[data-sheet="help"] > .sheet-heading::before {
+    display: none;
+  }
+  .studio .gesture-lesson .lesson-tools button:last-child {
+    flex-basis: 34px;
+  }
+}

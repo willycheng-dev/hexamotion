@@ -23,6 +23,7 @@ test("Scene references and the catalog can reopen on the selected scene", () => 
   assert.equal(scene.sheet, "catalog");
   const article = { ...scene, reference: "credits:optics" as const };
   assert.deepEqual(route(workspacePath(article)), article);
+  assert.equal(route("/?reference=credits:stage").reference, "credits:stage");
   assert.equal(route("/?reference=credits:unknown").reference, null);
   assert.equal(route("/?panel=unknown&scene=unknown").scene, "manual");
 });

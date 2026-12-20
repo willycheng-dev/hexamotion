@@ -40,6 +40,7 @@ export function Modal({
   close,
   children,
   wide = false,
+  panel,
   navigation,
   quickStop,
 }: {
@@ -48,13 +49,13 @@ export function Modal({
   close: () => void;
   children: ReactNode;
   wide?: boolean;
+  panel?: "tools" | "leg" | "telemetry" | "help";
   navigation?: ReactNode;
   quickStop?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const el = ref.current!;
-    el.showModal();
     const viewport = window.visualViewport;
     function fitKeyboard() {
       if (!viewport || viewport.scale !== 1) return;
@@ -69,6 +70,11 @@ export function Modal({
     viewport?.addEventListener("scroll", fitKeyboard);
     const prior = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Apply the viewport and scroll constraints before native top-layer
+    // layout. Some browsers focus the quick stop ahead of React's autoFocus.
+    el.showModal();
+    const first = el.querySelector<HTMLButtonElement>(".sheet-heading .icon-btn");
+    if (first && first !== document.activeElement) first.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = prior;
       viewport?.removeEventListener("resize", fitKeyboard);
@@ -76,10 +82,11 @@ export function Modal({
       el.close();
     };
   }, []);
-  const dismiss = useSheetPull(ref, Boolean(navigation), close);
+  const dismiss = useSheetPull(ref, Boolean(navigation), close, panel);
   return (
     <dialog
-      className={"studio-dialog" + (wide ? " wide" : "")}
+      className={"studio-dialog" + (wide ? " wide" : "") + (panel ? " console-sheet" : "")}
+      data-sheet={panel}
       ref={ref}
       aria-label={title}
       onCancel={(e) => {
@@ -99,9 +106,7 @@ export function Modal({
         }
       }}
     >
-      <header
-        className="sheet-heading"
-      >
+      <header className="sheet-heading">
         <div>
           <span className="eyebrow">
             <i />

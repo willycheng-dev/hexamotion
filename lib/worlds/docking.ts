@@ -1,14 +1,15 @@
+import { source as soundAt } from "./acoustics";
 import * as T from "three";
-import type { WorldView } from "./types";
+import { defaultView, type WorldView, type Optics } from "./types";
+import { earthLimb } from "./earth-limb";
+import { rendezvous } from "./rendezvous";
+import { frame, portrait, cabin } from "./shot";
 import {
   batch,
   box,
-  finishTexture,
-  fit,
   glow,
   group,
   mat,
-  mesh,
   oval,
   placard,
   ring,
@@ -25,79 +26,11 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(38, 2, 0.08, 1250);
   scene.background = new T.Color("#020810");
-  scene.environmentIntensity = 0.58;
-  scene.add(new T.HemisphereLight("#b4d6ff", "#3a5065", 1.5));
-  sun(scene, [6, 9, 8], 3.25, "#fff2cf", 8);
-  const loader = new T.TextureLoader(manager);
-  const globe = mesh(
-    scene,
-    new T.SphereGeometry(163, 104, 70),
-    new T.MeshStandardMaterial({
-      map: finishTexture(loader.load("/worlds/docking/earth-day.jpg")),
-      roughness: 1,
-      metalness: 0,
-      emissive: 0x063047,
-      emissiveIntensity: 0.15,
-    }),
-    -54,
-    -182,
-    -137,
-  );
-  globe.castShadow = globe.receiveShadow = false;
-  globe.rotation.set(0.17, 1.64, -0.28);
-  const cloud = mesh(
-    scene,
-    new T.SphereGeometry(163.7, 96, 64),
-    new T.MeshStandardMaterial({
-      color: 0xffffff,
-      alphaMap: loader.load("/worlds/docking/earth-clouds.jpg"),
-      transparent: true,
-      opacity: 0.94,
-      roughness: 1,
-      depthWrite: false,
-    }),
-    ...(globe.position.toArray() as XYZ),
-  );
-  cloud.castShadow = cloud.receiveShadow = false;
-  cloud.rotation.copy(globe.rotation);
-  const atm = mesh(
-    scene,
-    new T.SphereGeometry(165.1, 96, 64),
-    new T.ShaderMaterial({
-      side: T.BackSide,
-      transparent: true,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-      vertexShader:
-        "varying vec3 n;varying vec3 eye;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);eye=-p.xyz;gl_Position=projectionMatrix*p;}",
-      fragmentShader:
-        "varying vec3 n;varying vec3 eye;void main(){float q=pow(1.-abs(dot(normalize(n),normalize(eye))),7.);gl_FragColor=vec4(.12,.58,1.,q*.88);}",
-    }),
-    ...(globe.position.toArray() as XYZ),
-  );
-  atm.castShadow = atm.receiveShadow = false;
-  const noise = seeded(45),
-    stars = new Float32Array(1100 * 3);
-  for (let i = 0; i < 1100; i++) {
-    const phi = noise() * 2 * Math.PI,
-      c = 2 * noise() - 1,
-      s = Math.sqrt(1 - c * c);
-    stars.set([s * Math.cos(phi) * 750, c * 750, s * Math.sin(phi) * 750], 3 * i);
-  }
-  const sg = new T.BufferGeometry();
-  sg.setAttribute("position", new T.BufferAttribute(stars, 3));
-  scene.add(
-    new T.Points(
-      sg,
-      new T.PointsMaterial({
-        color: 0xc8e2ff,
-        size: 0.65,
-        sizeAttenuation: true,
-        transparent: true,
-        opacity: 0.76,
-      }),
-    ),
-  );
+  const sky = new T.HemisphereLight(0x99c4ff, 0x40608a, 0.89);
+  scene.add(sky);
+  const key = sun(scene, [6, 9, 8], 3.25, "#fff2cf", 9);
+  key.shadow.normalBias = 0.008;
+  const globe = earthLimb(scene, new T.TextureLoader(manager));
   const white = mat("#cfcec3", 0.52, 0.44),
     silver = mat("#a3a9a8", 0.82, 0.32),
     metal = mat("#6b7380", 0.83, 0.33),
@@ -130,9 +63,9 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
     color: 0xe5bd64,
     map: foil,
     bumpMap: foil,
-    bumpScale: 0.04,
-    metalness: 0.7,
-    roughness: 0.55,
+    bumpScale: 0.00109,
+    metalness: 0.86,
+    roughness: 0.339,
   });
   const arrayMap = tex(
     (c, w, h) => {
@@ -231,7 +164,7 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
     box(aft, gold, [0.47, 1.0, 0.46], [x, side * 1.46, -0.14]);
     tube(aft, metal, [x, side * 1.62, -0.14], [x, side * 4.14, -0.14], 0.11);
     for (let j = 0; j < 2; j++)
-      array(aft, [x + (j - 0.5) * 1.74, side * 3.55, -0.17], 1.67, 3.55, -0.19);
+      array(aft, [x + (j - 0.5) * 1.57, side * 3.55, -0.17 - (j - 0.5) * 0.678], 1.67, 3.55, 0.41);
   }
   box(station, blanket, [1.78, 0.68, 1.26], [-5.2, 1.22, 0.04], 0.06);
   for (let i = 0; i < 6; i++) {
@@ -412,18 +345,81 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
     oval(marker, led, [0.022, 0.033, 0.033], [0.03, 0.78 * Math.cos(a), 0.78 * Math.sin(a)]);
   }
   batch(marker);
+  const rig = rendezvous(station, craft, camera, scene);
+  const optics: Optics = { exposure: 0.98, bloom: 0.163, contrast: 1.138, contact: 0.316 };
   return {
     scene,
     camera,
-    update(f, aspect) {
+    optics,
+    sources: [soundAt(craft, 11, 1.53, 0.51, 0.794), soundAt(collar, 11, 0.32, 0.27, -0.055)],
+    dispose() {
+      rig.dispose();
+    },
+    update(f, aspect, prefs = defaultView) {
+      const dusk = prefs.variant === 1;
+      scene.environmentIntensity = dusk ? 0.316 : 0.587;
+      const sunAxis = globe(f.t, dusk);
+      key.position.copy(sunAxis).multiplyScalar(16);
+      key.color.setHex(dusk ? 0xffba7d : 0xfff2de);
+      key.intensity = dusk ? 4.83 : 4.32;
+      sky.intensity = dusk ? 0.532 : 0.831;
       const gap = Math.max(0, 0.025 - f.deckZ);
-      craft.position.set(-2.01 + gap * 83, 0.1 + f.planeY * 0.045, f.planeX * 0.055);
+      const tx = -1.849 + gap * 89,
+        ty = 0.1 + f.planeY * 0.038,
+        tz = -f.planeX * 0.038;
+      craft.position.set(tx, ty, tz);
       craft.rotation.set(f.deckRoll, 0, f.deckPitch);
+      const nose = prefs.camera === 1;
+      craft.visible = !nose;
       led.color.set(f.metric < 3 ? "#4ce9b1" : "#dca552");
-      led.emissive.copy(led.color);
-      globe.rotation.y = 1.64 + f.t * 0.0008;
-      cloud.rotation.y = 1.64 + f.t * 0.00097;
-      fit(camera, aspect, [4.4, 3.18, 12.2], [-0.78, 0.21, 0], 36, 1.77);
+      led.emissive.copy(led.color).multiplyScalar(2.2);
+      optics.light = sunAxis;
+      optics.flare = 0.12;
+      optics.aperture = 0.033;
+      optics.bloom = dusk ? 0.266 : 0.156;
+      optics.warmth = dusk ? -0.05 : 0.012;
+      const q = portrait(aspect);
+      switch (prefs.camera) {
+        case 1:
+          // Virtual view along the moving vehicle axis. Stand off to keep
+          // all three latches in frame at contact, even on a tall phone.
+          cabin(camera, aspect, craft, [1.596 + 1.387 * q, 0, 0], [-1, 0, 0], 61);
+          optics.focus = tx + 3.666 + q * 1.387;
+          break;
+        case 2:
+          optics.focus = frame(
+            camera,
+            aspect,
+            [-0.021 + tx * 0.29, 1.12, 4.056],
+            [(tx - 2) * 0.5, (ty + 0.1) * 0.5, tz * 0.5],
+            38,
+            1.455,
+          );
+          optics.aperture = 0.474;
+          break;
+        case 3:
+          optics.focus = frame(
+            camera,
+            aspect,
+            [7.869 + tx * 0.74, 3.124 + q * 0.46, 5.83 + tz],
+            [-1.096, 0.153, 0],
+            42,
+            1.329,
+          );
+          optics.aperture = 0.136;
+          break;
+        default:
+          optics.focus = frame(
+            camera,
+            aspect,
+            [3.25 + Math.sin(f.t * 0.071), 2.178 + q * 2.39, 12.266],
+            [tx * 0.301 - 1.41, 0.036, 0],
+            36,
+            1.586,
+          );
+          break;
+      }
+      rig.update(f, dusk, nose);
     },
   };
 }

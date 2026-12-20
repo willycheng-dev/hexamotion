@@ -5,6 +5,6 @@ https://github.com/microsoft/Microsoft-Rocketbox
 https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md
 GLB conversion by Tanmay, react-ai-voice-avatar, MIT:
 https://github.com/927tanmay/react-ai-voice-avatar/blob/main/assets/avatars/LICENSE.md
-Adaptations here: removed unused facial morph targets, optimized textures, posed arms and torso for the standing task. MIT text in rocketbox-license.txt.
+Adaptations here: removed unused facial morph targets, optimized textures, removed the original shoe faces at load time, fitted original HEXAMOTION footwear, inverse kinematics for the legs and a stabilised gaze with estimated arm response. Dual overhead reels, the contact field and all tests are original. MIT text in rocketbox-license.txt.
 Window photograph: Spruit Sunrise by Greg Zaal, Poly Haven CC0.
 https://polyhaven.com/a/spruit_sunrise

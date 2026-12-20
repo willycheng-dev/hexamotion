@@ -1,9 +1,12 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { BookOpen, Gamepad2, Moon, PanelsTopLeft, SlidersHorizontal, Sun } from "lucide-react";
+import { lazy, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { WorkspaceLoader } from "./workspace-loader";
+import { useProduction } from "./film-slot";
+import { Clapperboard, BookOpen, Gamepad2, PanelsTopLeft, SlidersHorizontal } from "lucide-react";
+import { LightControls, useDisplay } from "./console-elements";
 import Studio from "./studio";
 import { settleLaunchPreview } from "./launch-state";
 import { isWorld } from "../lib/worlds/types";
-import { languageSwitchHref, otherLocale, otherLocaleLabel } from "../lib/locale";
+import { locale, languageSwitchHref, otherLocale, otherLocaleLabel } from "../lib/locale";
 import {
   readWorkspaceRoute,
   workspacePath,
@@ -21,31 +24,25 @@ type Overlay = "sheet" | "reference";
 
 function HexLogo() {
   return (
-    <svg
-      viewBox="0 0 44 44"
-      width="28"
-      height="28"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.6"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m22 3 16 9v19l-16 10-16-10V12z" />
-      <path d="m6 12 16 10 16-10M22 22v19M6 31l16-9 16 9" />
-      <path d="m13 8 16 10v9" opacity=".72" />
-    </svg>
+    <img
+      data-emblem
+      className="station-emblem"
+      src={import.meta.env.BASE_URL + "stage/mark.png"}
+      alt=""
+      draggable={false}
+      width={31}
+      height={31}
+    />
   );
 }
 
 export default function Station() {
   const [route, setRoute] = useState(currentRoute);
-  const [inspection, setInspection] = useState(false);
-  const lightLabel = inspection ? "切換至深色攝影棚" : "切換至淺色工程檢視";
+  const { stage } = useDisplay();
   const [usedLab, setUsedLab] = useState(!!route.panel);
   const [usedStudio, setUsedStudio] = useState(!route.panel);
   const lastPlay = useRef<LabPanel>(
-    route.panel && route.panel !== "engineering" ? route.panel : "free",
+    route.panel && route.panel !== "engineering" && route.panel !== "film" ? route.panel : "free",
   );
   const lastLab = useRef<LabPanel>(route.panel || "free");
   const [announced, announce] = useState("");
@@ -69,11 +66,11 @@ export default function Station() {
     return () => window.removeEventListener("popstate", restore);
   }, []);
   useEffect(() => {
-    if (route.panel || route.reference) settleLaunchPreview("ready");
+    if (route.reference) settleLaunchPreview("ready");
     if (route.panel) {
       setUsedLab(true);
       lastLab.current = route.panel;
-      if (route.panel !== "engineering") lastPlay.current = route.panel;
+      if (route.panel !== "engineering" && route.panel !== "film") lastPlay.current = route.panel;
     } else setUsedStudio(true);
     const title =
       route.reference === "manual"
@@ -111,6 +108,14 @@ export default function Station() {
     const r = currentRoute();
     if (kind !== r.reference) commit({ ...r, reference: kind }, !!r.reference, "reference");
   }
+  const production = useProduction(
+    [route.panel, route.scene, route.reference].join("/"),
+    route.panel === "film",
+    () => {
+      const r = currentRoute();
+      commit({ ...r, panel: lastPlay.current }, true);
+    },
+  );
   function enter(panel: LabPanel | null, scene?: SceneId) {
     const r = currentRoute();
     const next = {
@@ -143,6 +148,10 @@ export default function Station() {
     }
     if (p === "/verification.html" || p === "/verification.en.html") {
       openReference("verification");
+      return true;
+    }
+    if (p === import.meta.env.BASE_URL + "stage/credits.txt") {
+      openReference("credits:stage");
       return true;
     }
     const credit = p.match(/^\/worlds\/([^/]+)\/credits\.txt$/)?.[1];
@@ -188,17 +197,35 @@ export default function Station() {
   }
   const mode = route.panel === "engineering" ? "engineering" : route.panel ? "play" : "studio";
   const tabs = [
-    { key: "studio", name: "場景控制", icon: PanelsTopLeft, panel: null },
+    {
+      key: "studio",
+      name: "場景控制",
+      short: locale === "en" ? "Scene" : "情境",
+      icon: PanelsTopLeft,
+      panel: null,
+    },
     {
       key: "play",
       name: "遊樂場",
+      short: locale === "en" ? "Play" : "遊樂場",
       icon: Gamepad2,
       panel: route.panel && route.panel !== "engineering" ? route.panel : lastPlay.current,
     },
-    { key: "engineering", name: "工程臺", icon: SlidersHorizontal, panel: "engineering" as const },
+    {
+      key: "engineering",
+      name: "工程臺",
+      short: locale === "en" ? "Lab" : "工程臺",
+      icon: SlidersHorizontal,
+      panel: "engineering" as const,
+    },
   ] as const;
   return (
-    <div className="station-app" data-inspection={inspection} onClick={intercept}>
+    <div
+      className="station-app"
+      data-stage={stage}
+      data-inspection={stage === "inspection"}
+      onClick={intercept}
+    >
       <header className="station-topbar">
         <div className="station-topbar-inner">
           <a
@@ -212,7 +239,7 @@ export default function Station() {
             </b>
           </a>
           <nav className="station-tabs" aria-label="主要工作區">
-            {tabs.map(({ key, name, icon: Icon, panel }) => (
+            {tabs.map(({ key, name, short, icon: Icon, panel }) => (
               <a
                 key={key}
                 aria-label={name}
@@ -221,12 +248,24 @@ export default function Station() {
               >
                 <Icon size={17} />
                 <span>{name}</span>
+                <small aria-hidden="true">{short}</small>
               </a>
             ))}
           </nav>
-          <button type="button" className="station-light" title={lightLabel}
-            aria-label={lightLabel} onClick={() => setInspection((value) => !value)}>
-            {inspection ? <Moon size={18} /> : <Sun size={18} />}
+          <LightControls />
+          <button
+            type="button"
+            className="station-film"
+            data-director="open"
+            aria-label="導播台"
+            title="導播台"
+            onClick={() => {
+              if (route.sheet) sheet(null);
+              production.open();
+            }}
+          >
+            <Clapperboard size={18} />
+            <span>導播台</span>
           </button>
           <button
             type="button"
@@ -260,7 +299,8 @@ export default function Station() {
             inert={!!route.panel}
           >
             <Studio
-              inspection={inspection}
+              production={production}
+              stage={stage}
               running={!route.panel && !route.reference}
               requestedScene={route.scene}
               dialog={!route.panel && !route.reference ? route.sheet : null}
@@ -275,41 +315,47 @@ export default function Station() {
             hidden={!route.panel}
             inert={!route.panel}
           >
-            <Suspense
-              fallback={
-                <div className="station-loading" role="status">
-                  正在準備實驗工作區…
-                </div>
-              }
-            >
+            <WorkspaceLoader screen="lab" back={() => enter(null)}>
               <Lab
-                inspection={inspection}
+                production={production}
+                stage={stage}
                 maze={route.maze}
                 challenge={route.challenge}
                 active={!!route.panel && !route.reference}
                 panel={route.panel ?? lastLab.current}
                 onPanelChange={enter}
+                onCourse={(id, kind) => {
+                  const r = currentRoute();
+                  const panel = kind ?? r.panel;
+                  if (panel === "maze" || panel === "challenge") {
+                    commit(
+                      {
+                        ...r,
+                        panel,
+                        maze: panel === "maze" ? id : null,
+                        challenge: panel === "challenge" ? id : null,
+                      },
+                      r.panel === panel,
+                    );
+                  }
+                }}
                 onHome={() => enter(null)}
                 onDocument={openReference}
               />
-            </Suspense>
+            </WorkspaceLoader>
           </div>
         )}
       </div>
       {route.reference && (
-        <Suspense
-          fallback={
-            <div className="station-reference-loading" role="status">
-              正在開啟文件…
-            </div>
-          }
-        >
+        <WorkspaceLoader screen="reference" back={() => closeOverlay("reference")}>
           <Reference
             kind={route.reference}
+            scene={route.scene}
+            onSwitch={openReference}
             onClose={() => closeOverlay("reference")}
             onNavigate={navigate}
           />
-        </Suspense>
+        </WorkspaceLoader>
       )}
       <span className="station-announcement" role="status">
         {announced}

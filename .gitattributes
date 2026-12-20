@@ -5,3 +5,6 @@
 /public/worlds/previews/*.json text eol=lf
 /public/docs/stewart-playground-manual.md -text
 /public/docs/stewart-playground-manual.pdf binary
+/public/docs/stewart-playground-manual.en.pdf binary
+/public/docs/stewart-playground-manual.en.md -text
+/public/docs/figures/*.jpg binary

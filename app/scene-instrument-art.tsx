@@ -215,10 +215,10 @@ function Flight({ p, v, f }: ArtProps) {
   return (
     <>
       <path d="M46 58Q88 2 167 12" fill="none" stroke={line} strokeDasharray="2 5" />
-      <Text x={39} y={40}>
+      <Text x={20} y={49}>
         左
       </Text>
-      <Text x={202} y={40}>
+      <Text x={220} y={49}>
         右
       </Text>
       <rect

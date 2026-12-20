@@ -1,0 +1,254 @@
+/* A single real range control covers the caption and the trace, including on
+   the narrow experiment recorder. The plot itself never receives a pointer. */
+.hx-review .hx-track.hx-rail-time {
+  --ink-time: #72e6d4;
+  container: reading / inline-size;
+  position: relative;
+  flex: 1 1 0%;
+  height: 40px;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 4px;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hx-review .hx-track.hx-rail-time:has(input:focus-visible) {
+  outline: 2px solid var(--v8-hot);
+  outline-offset: 1px;
+}
+.hx-review .hx-track.hx-rail-time[data-fine="true"] {
+  --ink-time: #ffb686;
+  background: #ff8a4512;
+}
+.hx-review .hx-track.hx-rail-time input[type="range"].hx-rail-input {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: block;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  touch-action: none;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.hx-review .hx-track.hx-rail-time input[type="range"].hx-rail-input:disabled {
+  cursor: default;
+}
+.hx-track.hx-rail-time > header {
+  position: absolute;
+  inset: 1px 2px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  pointer-events: none;
+  color: var(--v8-label);
+  white-space: nowrap;
+  font: 500 11px/1.15 var(--mono);
+}
+.hx-track.hx-rail-time > header em,
+.hx-track.hx-rail-time > header small {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font: 500 11px/1.15 var(--sans);
+}
+.hx-track.hx-rail-time > header em {
+  color: var(--ink-time);
+}
+.hx-track.hx-rail-time > header i {
+  font: 500 11px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.hx-review .hx-track.hx-rail-time > header b {
+  font: 500 11px/1.05 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #dce8f2;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.hx-track.hx-rail-time > section {
+  pointer-events: none;
+  position: absolute;
+  inset: 15px 0 3px;
+  border-bottom: 1px solid #566778;
+  color: var(--ink-time);
+  background:
+    linear-gradient(90deg, #81ebdb0c var(--hx-progress), transparent var(--hx-progress)),
+    repeating-linear-gradient(90deg, #9bb3ca33 0 1px, transparent 1px 5%) left bottom / 100% 5px
+      no-repeat,
+    linear-gradient(#5b829018, #4e748418);
+}
+.hx-track.hx-rail-time > section > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.hx-rail-time .hx-position {
+  position: absolute;
+  inset: -1px auto -2px clamp(1px, var(--hx-progress), 100% - 2px);
+  width: 2px;
+  background: #ffd5ab;
+  box-shadow: 0 0 5px #ff8e4475;
+}
+.hx-rail-time .hx-position::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -3px;
+  width: 8px;
+  height: 5px;
+  background: #ff995e;
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+.hx-rail-time[data-grab="true"] .hx-position {
+  background: white;
+}
+.hx-rail-time[data-grab="true"] .hx-position::before {
+  background: #ffe1bd;
+}
+.hx-rail-time .hx-landmark {
+  position: absolute;
+  top: 15%;
+  left: clamp(4px, var(--hx-landmark), 100% - 4px);
+  width: 8px;
+  height: 8px;
+  background: #ffb17e;
+  border: 1px solid #442111;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+@container reading (max-width:392px) {
+  .hx-track.hx-rail-time > header small {
+    display: none;
+  }
+}
+@container reading (max-width:265px) {
+  .hx-track.hx-rail-time > header i {
+    display: none;
+  }
+}
+@container reading (max-width:198px) {
+  .hx-track.hx-rail-time > header {
+    justify-content: center;
+  }
+  .hx-track.hx-rail-time > header em {
+    display: none;
+  }
+}
+@container reading (max-width:135px) {
+  .hx-review .hx-track.hx-rail-time > header b span {
+    display: none;
+  }
+}
+.hx-bench .hx-recap button.hx-peak {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  gap: 8px;
+  font-size: 13px;
+  color: #edf5f8;
+  border: 1px solid #8d6549;
+  border-radius: 8px;
+  background: linear-gradient(105deg, #36261e, #221f20);
+  white-space: nowrap;
+}
+.hx-bench .hx-recap button.hx-peak[data-on="true"] {
+  border-color: var(--v8-hot);
+  background: #40291e;
+}
+.hx-recap .hx-peak svg {
+  color: #ffb17e;
+  flex: none;
+}
+.hx-recap .hx-peak strong {
+  font-weight: 600;
+}
+.hx-recap .hx-peak b,
+.hx-recap .hx-peak time {
+  font: 500 12px/1.1 var(--mono);
+  color: #ffbc88;
+}
+.hx-recap .hx-peak time {
+  color: #efdfd2;
+  margin-left: auto;
+}
+@container tray (max-width:337px) {
+  .hx-bench .hx-recap button.hx-peak {
+    padding-inline: 7px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .hx-recap .hx-peak b,
+  .hx-recap .hx-peak time {
+    font-size: 11px;
+  }
+}
+@container tray (max-width:290px) {
+  .hx-recap .hx-peak time {
+    display: none;
+  }
+  .hx-recap .hx-peak b {
+    margin-left: auto;
+  }
+}
+@container tray (max-height:221px) or ((min-width:555px) and (max-height:606px)) {
+  .hx-bench .hx-recap button.hx-peak {
+    display: none;
+  }
+}
+
+.hx-rail-time .hx-interval {
+  position: absolute;
+  inset-block: 0;
+  left: var(--hx-pair-from);
+  width: var(--hx-pair-size);
+  background: #7ec8e025;
+  border-bottom: 1px solid #9cd3f4;
+}
+.hx-rail-time .hx-anchor {
+  position: absolute;
+  inset: -1px auto -2px clamp(1px, var(--hx-anchor), 100% - 2px);
+  width: 2px;
+  background: #75f4db;
+}
+.hx-rail-time .hx-anchor::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -3px;
+  width: 8px;
+  height: 5px;
+  background: #75f4db;
+  clip-path: polygon(0 100%, 100% 100%, 100% 55%, 50% 0, 0 55%);
+  z-index: 1;
+}
+.hx-rail-time[data-pin="true"] .hx-anchor,
+.hx-rail-time[data-pin="true"] .hx-anchor::after {
+  background: #fff;
+}
+.hx-rail-time[data-pin="true"] .hx-position {
+  background: #ffc39b;
+}
+.hx-rail-time[data-pin="true"] .hx-position::before {
+  background: #ff9753;
+}
+.hx-review .hx-track.hx-rail-time[data-pin="true"] > header b {
+  color: #85f4dc;
+}

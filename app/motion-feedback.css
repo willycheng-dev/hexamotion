@@ -222,89 +222,6 @@
     padding: 4px 6px;
   }
 }
-.studio .gesture-lesson {
-  background: #0c151d;
-  border: 1px solid #374654;
-  border-radius: 10px;
-  margin: 0 0 17px;
-  overflow: hidden;
-}
-.gesture-lesson header,
-.lesson-output {
-  display: flex;
-  align-items: center;
-  padding-inline: 6px;
-  gap: 3px;
-}
-.gesture-lesson header button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  font-size: 14px;
-  padding: 0 10px;
-  color: #c0d2de;
-  justify-content: center;
-}
-.gesture-lesson header button[aria-pressed="true"] {
-  color: #ffb181;
-}
-.gesture-lesson header button[aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  height: 2px;
-  left: 8px;
-  right: 8px;
-  background: var(--accent);
-}
-.gesture-lesson header button:last-child {
-  margin-left: auto;
-  min-width: 44px;
-}
-.gesture-lesson button:focus-visible {
-  outline-offset: -3px;
-}
-.lesson-surface {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-.lesson-surface img {
-  position: absolute;
-  inset: 0;
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-  filter: brightness(0.51) saturate(0.78);
-  z-index: -1;
-}
-.lesson-surface svg {
-  display: block;
-  width: 100%;
-  max-height: 166px;
-}
-.lesson-output {
-  flex-wrap: wrap;
-  justify-content: space-between;
-  color: #ffc69a;
-  font: 600 13px/1.4 var(--sans);
-  font-variant-numeric: tabular-nums;
-  padding: 9px 14px;
-}
-.lesson-output span + span {
-  color: var(--data);
-}
-@media (max-width: 390px), (max-height: 420px) {
-  .gesture-lesson header button {
-    font-size: 12px;
-    padding-inline: 5px;
-  }
-  .lesson-output {
-    font-size: 12px;
-    padding-inline: 9px;
-  }
-}
 .studio .instrument-zone[data-holding] {
   stroke: var(--instrument-color);
   stroke-width: 1.35;
@@ -433,68 +350,6 @@
 .studio .scene-feedback .control-content {
   scroll-margin-block: 16px;
 }
-.lesson-text {
-  padding: 10px 14px 12px;
-  margin: 0;
-  font: 500 14px/1.52 var(--sans);
-  color: #e8eef6;
-  background: #15232d;
-  border-top: 1px solid #293b47;
-  text-wrap: pretty;
-}
-.gesture-lesson header button {
-  white-space: nowrap;
-}
-@media (orientation: landscape) and (max-height: 650px) {
-  .studio[data-compact="true"] .studio-dialog:has(.gesture-lesson) {
-    width: min(100vw, 822px);
-  }
-  .studio[data-compact="true"] .gesture-lesson {
-    display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
-  }
-  .gesture-lesson header {
-    grid-area: 1/2;
-  }
-  .gesture-lesson .lesson-surface {
-    grid-area: 1/1/-1/2;
-    display: grid;
-    align-items: center;
-  }
-  .lesson-surface svg {
-    max-height: min(41dvh, 174px);
-  }
-  .lesson-text {
-    grid-area: 2/2;
-    align-content: center;
-    padding: 6px 12px;
-    font-size: 13px;
-  }
-  .lesson-output {
-    grid-area: 3/2;
-    gap: 4px;
-    align-items: center;
-    padding: 8px 12px;
-  }
-}
-@media (orientation: landscape) and (max-width: 700px) {
-  .studio[data-compact="true"] .gesture-lesson {
-    grid-template-columns: minmax(0, 1fr) minmax(252px, 1.16fr);
-  }
-  .studio[data-compact="true"] .gesture-lesson header button {
-    font-size: 12px;
-    padding-inline: 4px;
-  }
-  .lesson-text {
-    font-size: 12px;
-    padding: 6px 10px;
-  }
-  .lesson-output {
-    font-size: 11px;
-    padding: 7px 10px;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .scene-feedback .precision-toggle svg,
   .scene-feedback .feedback-icon svg,
@@ -513,15 +368,6 @@
     from {
       transform: rotate(-55deg);
       opacity: 0.5;
-    }
-  }
-  .gesture-lesson header button[aria-pressed="true"]::after {
-    animation: lesson-focus 0.17s cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  @keyframes lesson-focus {
-    from {
-      opacity: 0.5;
-      transform: scaleX(0.4);
     }
   }
   .world-window[data-dragging="2"] .world-gesture-chord {

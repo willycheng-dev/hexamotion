@@ -1,14 +1,21 @@
-import { useLayoutEffect, useRef } from "react";
-import { WorldGesture, worldKeyCommand, type SceneCommand } from "../lib/world-gesture";
+import { createContext, useContext, useLayoutEffect, useRef } from "react";
+import { MouseSpan, WorldGesture, worldKeyCommand, type SceneCommand } from "../lib/world-gesture";
 import { strokePath } from "./gesture-feedback";
 import type { WorldId } from "../lib/worlds/types";
+
+// One queue per running studio. The simulation loop consumes coalesced
+// commands before stepping both views. A private animation callback also
+// works when the studio loop is absent, e.g. a standalone gesture preview.
+export const BeforeSimulation = createContext<Set<() => void> | null>(null);
 
 export function useWorldGesture(
   id: WorldId,
   disabled: boolean,
   stick: SceneCommand,
   onInput: (x: number, y: number) => void,
+  practicePair = false,
 ) {
+  const beforeSimulation = useContext(BeforeSimulation);
   const surface = useRef<HTMLDivElement>(null);
   const send = useRef(onInput);
   const value = useRef(stick);
@@ -33,6 +40,7 @@ export function useWorldGesture(
     let bounds: DOMRect | null = null;
     let frame: number | null = null;
     let fine = false;
+    let mouse: MouseSpan | null = null;
     let showValuesBelow = false;
     function paint(linger = false) {
       const contacts = [...gesture.contacts.values()];
@@ -68,27 +76,58 @@ export function useWorldGesture(
       value.current = next;
       send.current(next.x, next.y);
     }
+    function unschedule() {
+      if (frame === null) return;
+      cancelAnimationFrame(frame);
+      frame = null;
+      beforeSimulation?.delete(applyPending);
+    }
     function flush() {
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-        frame = null;
-      }
+      unschedule();
       if (bounds) publish(gesture.sample(value.current, bounds, fine));
     }
+    function applyPending() {
+      if (frame === null) return;
+      flush();
+      paint();
+    }
     function schedule() {
-      if (frame === null)
-        frame = requestAnimationFrame(() => {
-          frame = null;
-          flush();
-          paint();
-        });
+      if (frame !== null) return;
+      frame = requestAnimationFrame(applyPending);
+      beforeSimulation?.add(applyPending);
     }
     function point(e: PointerEvent) {
       return { x: e.clientX - bounds!.left, y: e.clientY - bounds!.top };
     }
+    function engage(span: MouseSpan, time: number) {
+      gesture.clear();
+      const [a, b] = span.project(span.origin);
+      gesture.begin(span.pointer, a, time);
+      gesture.begin(MouseSpan.partner, b, time);
+    }
+    function advance(e: PointerEvent) {
+      const p = point(e);
+      if (!mouse) return gesture.move(e.pointerId, p);
+      if (gesture.contacts.size === 1) {
+        // Preserve a normal left double-click to reset in the two-finger lesson.
+        if (Math.hypot(p.x - mouse.origin.x, p.y - mouse.origin.y) < 2) return false;
+        engage(mouse, e.timeStamp);
+      }
+      const [a, b] = mouse.project(p);
+      const first = gesture.move(mouse.pointer, a);
+      const second = gesture.move(MouseSpan.partner, b);
+      return first || second;
+    }
+    function context(e: MouseEvent) {
+      if (!(e.target as Element)?.closest("button,a")) e.preventDefault();
+    }
     function down(e: PointerEvent) {
+      const right = e.pointerType === "mouse" && e.button === 2;
+      const pair = right || (practicePair && e.pointerType === "mouse");
       if (
-        e.button !== 0 ||
+        (e.button !== 0 && !right) ||
+        mouse ||
+        (pair && gesture.contacts.size) ||
         gesture.contacts.size >= 2 ||
         (e.target as Element)?.closest("button,a")
       )
@@ -98,6 +137,10 @@ export function useWorldGesture(
         showValuesBelow = e.clientY - bounds.top < Math.min(72, bounds.height * 0.4);
       } else flush();
       if (!gesture.begin(e.pointerId, point(e), e.timeStamp)) return;
+      if (pair) {
+        mouse = new MouseSpan(e.pointerId, point(e), id, bounds!);
+        if (right) engage(mouse, e.timeStamp);
+      }
       fine = e.shiftKey;
       e.preventDefault();
       node!.setPointerCapture(e.pointerId);
@@ -108,17 +151,22 @@ export function useWorldGesture(
       if (!bounds || !gesture.contacts.has(e.pointerId)) return;
       fine = e.shiftKey;
       let moved = false;
-      for (const sample of e.getCoalescedEvents?.() ?? [])
-        if (gesture.move(e.pointerId, point(sample))) moved = true;
-      if (gesture.move(e.pointerId, point(e)) || moved) schedule();
+      for (const sample of e.getCoalescedEvents?.() ?? []) if (advance(sample)) moved = true;
+      if (advance(e) || moved) schedule();
     }
     function end(e: PointerEvent) {
       if (!bounds || !gesture.contacts.has(e.pointerId)) return;
       const cancelled = e.type !== "pointerup";
-      if (!cancelled) {
+      if (cancelled) unschedule();
+      else {
         fine = e.shiftKey;
-        gesture.move(e.pointerId, point(e));
+        advance(e);
         flush();
+      }
+      if (mouse) {
+        if (gesture.contacts.has(MouseSpan.partner))
+          gesture.end(MouseSpan.partner, e.timeStamp, e.pointerType, true);
+        mouse = null;
       }
       const reset = gesture.end(e.pointerId, e.timeStamp, e.pointerType, cancelled);
       if (node!.hasPointerCapture(e.pointerId)) node!.releasePointerCapture(e.pointerId);
@@ -130,13 +178,11 @@ export function useWorldGesture(
       paint(!cancelled);
     }
     function cancel() {
-      const captured = [...gesture.contacts.keys()];
+      const captured = mouse ? [mouse.pointer] : [...gesture.contacts.keys()];
+      mouse = null;
       gesture.clear();
       bounds = null;
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-        frame = null;
-      }
+      unschedule();
       for (const pointer of captured)
         if (node!.hasPointerCapture(pointer)) node!.releasePointerCapture(pointer);
       paint();
@@ -156,6 +202,7 @@ export function useWorldGesture(
       }
       publish(next);
     }
+    node.addEventListener("contextmenu", context);
     node.addEventListener("pointerdown", down);
     node.addEventListener("pointermove", move);
     node.addEventListener("pointerup", end);
@@ -168,6 +215,7 @@ export function useWorldGesture(
     return () => {
       cancel();
       delete node.dataset.readBelow;
+      node.removeEventListener("contextmenu", context);
       node.removeEventListener("pointerdown", down);
       node.removeEventListener("pointermove", move);
       node.removeEventListener("pointerup", end);
@@ -178,6 +226,6 @@ export function useWorldGesture(
       window.removeEventListener("resize", cancel);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [id, disabled]);
+  }, [id, disabled, practicePair, beforeSimulation]);
   return surface;
 }

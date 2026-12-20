@@ -1,4 +1,6 @@
+import { photograph } from "./decode";
 import * as T from "three";
+import { colorPart, solidColor, solidMaterial } from "./solid-stock";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -192,19 +194,24 @@ export function shadow(
   o.castShadow = false;
   return o;
 }
-export function compact(g: T.Object3D) {
-  for (const child of g.children.slice()) if (child instanceof T.Group) compact(child);
+export function compact(g: T.Object3D, pack = false) {
+  for (const child of g.children.slice()) if (child instanceof T.Group) compact(child, pack);
+  let solids: T.MeshStandardMaterial | undefined;
   const batches = new Map<T.Material, T.Mesh[]>();
   for (const o of g.children)
     if (
       o instanceof T.Mesh &&
       !Array.isArray(o.material) &&
       !o.material.transparent &&
+      !o.material.vertexColors &&
+      !(o instanceof T.InstancedMesh) &&
+      !o.children.length &&
       !o.userData.moving
     ) {
-      const list = batches.get(o.material) || [];
+      const m = pack && solidColor(o.material) ? (solids ??= solidMaterial()) : o.material;
+      const list = batches.get(m) || [];
       list.push(o);
-      batches.set(o.material, list);
+      batches.set(m, list);
     }
   for (const [material, list] of batches) {
     if (list.length < 3) continue;
@@ -214,6 +221,7 @@ export function compact(g: T.Object3D) {
       const src = part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone();
       for (const key of Object.keys(src.attributes))
         if (!["position", "normal", "uv"].includes(key)) src.deleteAttribute(key);
+      if (material === solids) colorPart(src, part.material as T.MeshStandardMaterial);
       src.applyMatrix4(part.matrix);
       parts.push(src);
     }
@@ -253,7 +261,7 @@ export function studio(
   let disposed = false;
   let backdrop: T.Texture | undefined;
   if (typeof document !== "undefined")
-    backdrop = new T.TextureLoader(manager).load(image, (t) => {
+    backdrop = photograph(new T.TextureLoader(manager), image, (t) => {
       if (disposed) {
         t.dispose();
         return;

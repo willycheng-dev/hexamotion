@@ -1,3 +1,14 @@
 import "./globals.css";
-import "./workbench.css";
+import "./bench.css";
+import "./play-deck.css";
+import "./engine.css";
+import "./engine-racks.css";
+import "./lab-windows.css";
+import "./control-lab.css";
+import "./studies.css";
+import "./geometry.css";
+import "./lab-rig.css";
+import "./lab-edit.css";
+import "./lab-files.css";
+import "./lab-guide.css";
 export { default } from "./page";

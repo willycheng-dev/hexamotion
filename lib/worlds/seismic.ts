@@ -1,25 +1,27 @@
+import { curbFleet } from "./curb-fleet";
+import { streetfront } from "./streetfront";
+import { planters, streetTrees } from "./street-trees";
+import { source as soundAt } from "./acoustics";
 import { installFacade } from "./seismic-architecture";
 import * as T from "three";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { WorldView, WorldFrame } from "./types";
+import { defaultView, type WorldView, type WorldFrame, type Optics } from "./types";
+import { city } from "./urban-horizon";
+import { responseFrame } from "./response-frame";
 
 const ROOT = "/worlds/seismic/";
-const STORIES = 9,
-  LEVEL = 3.32,
-  SCENE_SCALE = 90;
-// Each storey is displaced by the first bending mode of the same measured, one-axis proof mass.
-export function structuralDrift(displacement: number, level: number) {
-  return displacement * SCENE_SCALE * (1 - Math.cos((Math.PI * 0.5 * level) / STORIES));
-}
+import { STORIES, LEVEL, SCENE_SCALE, structuralDrift, shownX } from "./seismic-model";
+export { structuralDrift } from "./seismic-model";
 export function createSeismicWorld(manager?: T.LoadingManager): WorldView {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(38, 1, 0.15, 800);
   scene.background = new T.Color(0xb4cbd6);
-  scene.fog = new T.FogExp2(0xc5d1d3, 0.0034);
-  const fixed = new T.Group(),
-    ground = new T.Group();
-  scene.add(fixed, ground);
+  const haze = new T.FogExp2(0xc5d1d3, 0.0034);
+  scene.fog = haze;
+  const ground = new T.Group();
+  ground.name = "Seismic foundation";
+  scene.add(ground);
   let disposed = false;
   let skyTexture: T.DataTexture | null = null;
   new HDRLoader(manager).load(ROOT + "streetscape.hdr", (tex) => {
@@ -34,10 +36,7 @@ export function createSeismicWorld(manager?: T.LoadingManager): WorldView {
     scene.environmentIntensity = 0.83;
   });
   const loader = new T.TextureLoader(manager);
-  const backdrop = loader.load(ROOT + "streetscape.webp");
-  backdrop.mapping = T.EquirectangularReflectionMapping;
-  backdrop.colorSpace = T.SRGBColorSpace;
-  scene.background = backdrop;
+  scene.background = new T.Color(0x86aac7);
   scene.backgroundRotation.y = -0.82;
   scene.backgroundIntensity = 1;
   function texture(file: string, repeat: number, color: boolean) {
@@ -154,8 +153,29 @@ export function createSeismicWorld(manager?: T.LoadingManager): WorldView {
   box(site, curb, 0, -0.04, -37, 165, 0.33, 13);
   box(site, stone, -39, 0.005, 1, 19, 0.36, 93);
   box(site, stone, 0, -0.02, -0.2, 40, 0.54, 34);
-  box(site, curb, 0, 0.18, -0.2, 39.9, 0.16, 33.8);
-  const grout = mat(0x98978d, 0.9);
+  const pavPanel = concreteTex.clone(),
+    pavRelief = concreteN.clone();
+  pavPanel.repeat.set(6, 5);
+  pavRelief.repeat.set(6, 5);
+  const paving = new T.MeshStandardMaterial({
+    color: 0xbab8b2,
+    map: pavPanel,
+    normalMap: pavRelief,
+    normalScale: new T.Vector2(0.18, 0.18),
+    roughness: 0.861,
+  });
+  paving.customProgramCacheKey = () => "cut-stone";
+  paving.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      `
+      #include <map_fragment>
+      diffuseColor.rgb = mix(vec3(.428,.414,.39),diffuseColor.rgb,.616);
+    `,
+    );
+  };
+  box(site, paving, 0, 0.18, -0.2, 39.9, 0.16, 33.8);
+  const grout = mat(0x6f6e66, 0.9);
   for (let z = -15; z <= 16; z += 2.2) box(site, grout, 0, 0.264, z, 39.7, 0.008, 0.024);
   for (let x = -18; x <= 19; x += 2.2) box(site, grout, x, 0.264, -0.3, 0.025, 0.008, 33.6);
   // Pavement paint, pedestrian crossing and curb cuts give the base a fixed visual scale.
@@ -169,66 +189,61 @@ export function createSeismicWorld(manager?: T.LoadingManager): WorldView {
     box(site, painted, -28.5, -0.102, 12 + i * 0.74, 4.9, 0.025, 0.36);
   }
   const wood = mat(0x735c45, 0.9);
-  const leaves = ["tree_small_02", "jacaranda_tree", "shrub_02"].map((id) => {
-    const map = loader.load(ROOT + id + ".webp");
-    map.colorSpace = T.SRGBColorSpace;
-    return new T.MeshBasicMaterial({
-      map,
-      transparent: false,
-      alphaTest: 0.39,
-      side: T.DoubleSide,
-      color: 0xcad6b9,
-    });
-  });
-  const treeGeometry = new T.PlaneGeometry(1, 1);
-  function planting(x: number, z: number, i: number) {
-    const tall = i < 2,
-      h = tall ? (i === 1 ? 7.7 : 6.7) : 1.5,
-      w = h * [0.72, 1.32, 3.15][i];
-    box(site, slab, x, 0.48, z, tall ? 2.1 : 4.3, 0.39, tall ? 2.1 : 1.35);
-    box(site, soil, x, 0.686, z, tall ? 1.91 : 4.1, 0.02, tall ? 1.91 : 1.2);
-    const mesh = new T.Mesh(treeGeometry, leaves[i]);
-    mesh.position.set(x, 0.69 + h / 2, z);
-    mesh.scale.set(w, h, 1);
-    mesh.rotation.y = 0.57;
-    mesh.castShadow = true;
-    ground.add(mesh);
+  for (const [x, z, i, top] of planters) {
+    const w = i === 2 ? 4.3 : 2.1,
+      d = i === 2 ? 1.35 : 2.1;
+    // The three sidewalk elevations differ. Keep each planter foot on its paving.
+    box(site, black, x, top - 0.382, z, w - 0.21, 0.084, d - 0.21);
+    box(site, slab, x, top - 0.174, z, w, 0.337, d);
+    box(site, soil, x, top - 0.009, z, w - 0.18, 0.022, d - 0.174);
   }
-  [
-    [-16, -12, 1],
-    [-16, 3, 0],
-    [15, -7, 0],
-    [17, 5, 1],
-    [-14, 13, 0],
-    [-7, 11, 2],
-    [2, 11, 2],
-    [8, 11, 2],
-    [-35, -22, 1],
-    [-35, -8, 0],
-    [-36, 8, 1],
-    [-22, -34, 0],
-    [-11, -34, 0],
-    [7, -34, 1],
-    [28, -34, 0],
-  ].forEach(([x, z, i]) => planting(x, z, i));
+  const trees = streetTrees(ground);
+  const survey = curbFleet(ground);
+  const lamps = new T.Group();
+  lamps.name = "Cantilever lights";
+  lamps.matrixAutoUpdate = false;
+  const lightParts: Batches = new Map();
+  ground.add(lamps);
   for (const [x, z] of [
     [17, 14],
     [-18, 14],
     [-18, -15],
     [17, -15],
   ]) {
-    tube(site, black, x, 2.8, z, 0.072, 5.1);
-    box(site, silver, x + 0.63, 5.32, z, 1.36, 0.1, 0.14);
-    box(site, lamp, x + 1.15, 5.24, z, 0.62, 0.075, 0.29);
+    const sign = Math.sign(x);
+    tube(lightParts, black, x, 2.8, z, 0.072, 5.1);
+    tube(lightParts, black, x, 0.58, z, 0.126, 0.62);
+    tube(lightParts, silver, x, 0.319, z, 0.213, 0.114);
+    for (const y of [0.906, 1.632, 5.261]) tube(lightParts, silver, x, y, z, 0.083, 0.069);
+    box(lightParts, black, x + sign * 0.64, 5.32, z, 1.38, 0.132, 0.153);
+    box(lightParts, silver, x + sign * 1.15, 5.288, z, 0.717, 0.161, 0.32);
+    box(lightParts, lamp, x + sign * 1.15, 5.192, z, 0.62, 0.053, 0.297);
   }
-  for (const x of [-7.8, -4, 5.5, 9.2]) {
-    box(site, wood, x, 0.87, 13, 2.45, 0.14, 0.59);
-    for (const dx of [-0.83, 0.83]) box(site, black, x + dx, 0.53, 13, 0.12, 0.6, 0.51);
+  finish(lightParts, lamps);
+  // Boardwalk seating with individual slats, back rails and anchored feet.
+  for (const x of [-8.64, -4.86, 4.86, 8.64]) {
+    for (let i = 0; i < 5; i++) box(site, wood, x, 0.757, 12.79 + 0.101 * i, 2.419, 0.063, 0.089);
+    for (let j = 0; j < 3; j++)
+      box(site, wood, x, 0.904 + j * 0.162, 12.644 - j * 0.024, 2.419, 0.132, 0.059);
+    for (const dx of [-0.879, 0.879]) {
+      box(site, black, x + dx, 0.697, 12.986, 0.087, 0.082, 0.643);
+      box(site, black, x + dx, 0.782, 12.557, 0.084, 1.027, 0.074);
+      box(site, black, x + dx, 0.478, 13.179, 0.084, 0.436, 0.074);
+      box(site, silver, x + dx, 0.291, 12.87, 0.164, 0.052, 0.851);
+      box(site, black, x + dx, 0.941, 12.92, 0.057, 0.049, 0.681);
+      box(site, black, x + dx, 0.849, 13.209, 0.049, 0.181, 0.046);
+    }
   }
-  for (const x of [-10, -6, -2, 2, 6, 10]) tube(site, silver, x, 0.77, 15.5, 0.087, 0.98);
+  for (const x of [-10, -6, -2, 2, 6, 10]) {
+    tube(site, silver, x, 0.743, 15.5, 0.087, 0.964);
+    tube(site, black, x, 0.317, 15.5, 0.137, 0.095);
+    tube(site, black, x, 1.191, 15.5, 0.088, 0.116);
+    tube(site, painted, x, 1.191, 15.5, 0.089, 0.047);
+  }
   // Two stepped wings use deep window recesses and actual exterior mullions and brise-soleil.
   for (let k = 0; k < STORIES; k++) {
     const story = new T.Group();
+    story.name = "Instrumented storey " + (k + 1);
     story.position.y = (k + 1) * LEVEL + 0.28;
     story.matrixAutoUpdate = false;
     ground.add(story);
@@ -330,14 +345,15 @@ export function createSeismicWorld(manager?: T.LoadingManager): WorldView {
     }
     finish(b, level);
   }
-  installFacade(floors, LEVEL, () => disposed, fixed, manager);
+  installFacade(floors, LEVEL, () => disposed, manager);
+  if (typeof document !== "undefined") streetfront(ground);
   finish(site, ground);
   unit.dispose();
   ball.dispose();
   cylinder.dispose();
-  scene.add(new T.HemisphereLight(0xf2f6ef, 0x797064, 1.38));
+  scene.add(new T.HemisphereLight(0xf2f6ef, 0x797064, 1.122));
   const sun = new T.DirectionalLight(0xffe9c8, 2.45);
-  sun.position.set(-39, 65, 42);
+  sun.position.set(-59, 42, 36);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1536, 1536);
   Object.assign(sun.shadow.camera, {
@@ -368,19 +384,52 @@ export function createSeismicWorld(manager?: T.LoadingManager): WorldView {
   );
   line.computeLineDistances();
   ground.add(line);
+  const optics: Optics = {
+    contrast: 1.13,
+    exposure: 0.942,
+    light: sun.position,
+    flare: 0.18,
+    bloom: 0.12,
+  };
+  const skyline =
+    typeof document !== "undefined" ? city(scene, ground, floors[0], floors.at(-1)!, LEVEL) : null;
+  const meter =
+    typeof document !== "undefined"
+      ? responseFrame(scene, ground, floors, camera, LEVEL, SCENE_SCALE, structuralDrift)
+      : null;
   const cameraRay = new T.Vector3(0.62, -0.04, 1).normalize(),
     focus = new T.Vector3(0, 14.8, 0);
-  function update(f: WorldFrame, aspect: number) {
+  function update(f: WorldFrame, aspect: number, prefs = defaultView) {
     // Rig model x/y horizontal correspond to world X and Z; world height is Y.
+    trees.update(f);
+    survey.update(f);
+    const tipX = (0.214 * Math.tanh((f.postX * SCENE_SCALE) / 0.214)) / 5.1;
+    const tipZ = (0.214 * Math.tanh((f.postZ * SCENE_SCALE) / 0.214)) / 5.1;
+    lamps.matrix.makeShear(0, 0, tipX, tipZ, 0, 0);
+    lamps.matrix.setPosition(-0.26 * tipX, 0, -0.26 * tipZ);
+    lamps.matrixWorldNeedsUpdate = true;
     ground.position.set(f.deckX * SCENE_SCALE, f.deckZ * SCENE_SCALE, f.deckY * SCENE_SCALE);
-    fixed.position.copy(ground.position);
     for (let i = 0; i < floors.length; i++) {
       const story = floors[i],
-        top = structuralDrift(f.specimen, i + 1),
-        bottom = structuralDrift(f.specimen, i);
+        top = shownX(f, i + 1, prefs.variant === 2),
+        bottom = shownX(f, i, prefs.variant === 2);
       story.position.x = top;
       story.matrix.makeShear(0, 0, (top - bottom) / LEVEL, 0, 0, 0).setPosition(story.position);
       story.matrixWorldNeedsUpdate = true;
+    }
+    if (meter) {
+      const open = prefs.variant > 0;
+      haze.color.set(open ? 0x293d4c : 0xb5bfc4);
+      haze.density = open ? 0.00751 : 0.00565;
+      scene.backgroundIntensity = open ? 0.131 : 0.714;
+      scene.backgroundBlurriness = open ? 0.164 : 0.058;
+      scene.environmentIntensity = open ? 0.375 : 0.736;
+      sun.intensity = open ? 1.08 : 2.475;
+      sun.color.set(open ? 0xb1ddf5 : 0xffceb1);
+      line.visible = false;
+      skyline?.update(f, open);
+      meter.update(f, aspect, prefs, optics);
+      return;
     }
     camera.aspect = aspect;
     camera.fov = 37;
@@ -392,11 +441,15 @@ export function createSeismicWorld(manager?: T.LoadingManager): WorldView {
   return {
     scene,
     camera,
+    optics,
+    sources: [soundAt(ground, 44, -4, 0, 2.3), soundAt(floors[7], 42, 6.73, -0.84, 5.4)],
     update,
     dispose() {
       disposed = true;
+      meter?.dispose();
+      trees.dispose();
       skyTexture?.dispose();
-      backdrop.dispose();
+      skyline?.dispose();
     },
   };
 }

@@ -54,9 +54,9 @@
   letter-spacing: 0.015em;
 }
 .studio .studio-dialog.wide .sheet-heading .eyebrow {
-  font: 500 10px/1.4 var(--mono);
+  font: 500 11px/1.4 var(--mono);
   color: #afbdcc;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.11em;
 }
 .studio .studio-dialog.wide .sheet-body {
   min-width: 0;
@@ -565,6 +565,10 @@
 .studio-dialog .catalog-search:focus-within {
   border-color: #ff9b6b;
   box-shadow: 0 0 0 2px #ff89431a;
+}
+.studio-dialog .catalog-search:has(input:focus-visible) {
+  outline: 2px solid #ffb584;
+  outline-offset: 2px;
 }
 .studio-dialog .catalog-search > svg {
   flex: none;
@@ -1460,5 +1464,29 @@
 @media (orientation: portrait) and (min-width: 700px) {
   .studio[data-compact="true"] .scene-browser {
     grid-template-rows: min(53cqw, 43cqh) minmax(0, 1fr);
+  }
+}
+
+/* On phones the gallery already covers the viewport. A simple scrim
+   avoids sampling both live WebGL surfaces through a full-screen blur.
+   Keep real 3D and the frame clock running behind the drawer. */
+.studio[data-compact="true"] .studio-dialog.wide[open]::backdrop {
+  background: rgb(6 10 15 / calc(0.83 * var(--sheet-opacity, 1)));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.studio[data-compact="true"] .studio-dialog.wide[open] {
+  box-shadow: none;
+}
+.studio[data-compact="true"] .studio-dialog.wide .scene-entry {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 61px;
+}
+.studio[data-compact="true"] .studio-dialog.wide .scene-thumb {
+  border-radius: 0;
+}
+@media (orientation: landscape) {
+  .studio[data-compact="true"] .studio-dialog.wide .scene-entry {
+    contain-intrinsic-block-size: auto 47px;
   }
 }

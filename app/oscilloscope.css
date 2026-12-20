@@ -1,0 +1,767 @@
+/* The chart and its measurement readout always scale as a unit. */
+div.scope {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  container: hx-scope / size;
+  background: #0e1923;
+  box-shadow: var(--v8-well);
+  overflow: hidden;
+  border: 1px solid #354351;
+  border-radius: 12px;
+  color: var(--v8-paper);
+}
+div.scope .scope-mast,
+.scope-legend,
+div.scope .scope-mapping,
+div.scope [data-mark],
+div.scope .scope-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+div.scope .scope-mast {
+  height: 43px;
+  gap: 2px;
+  padding-inline: 7px;
+  box-shadow: inset 0 -1px #243443;
+  position: relative;
+}
+div.scope .scope-mast > * {
+  flex-shrink: 0;
+}
+div.scope .scope-tag {
+  margin-inline: 6px;
+  font-size: 14px;
+}
+div.scope .scope-tag svg,
+div.scope button.scope-channel svg:first-child {
+  color: var(--v8-aqua);
+}
+div.scope .scope-tag small,
+div.scope em {
+  color: #97abba;
+  font: 500 11px/1.1 var(--mono);
+  white-space: nowrap;
+}
+div.scope .scope-mast button {
+  min-height: 38px;
+  min-width: 39px;
+  border-radius: 6px;
+  font-size: 13px;
+  gap: 5px;
+  padding-inline: 8px;
+}
+div.scope button.scope-channel {
+  font-size: 14px;
+  font-weight: 650;
+  color: #e6f1f8;
+}
+div.scope button.scope-channel span {
+  max-width: 23ch;
+  white-space: nowrap;
+}
+div.scope .scope-live {
+  font: 600 11px/1 var(--mono);
+  color: var(--v8-aqua);
+  margin-left: auto;
+  padding-inline: 10px;
+  border-right: 1px solid var(--v8-rule);
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+div.scope .scope-live:before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+div.scope .scope-mast .scope-freeze[aria-pressed="true"],
+div.scope[data-held="true"] .scope-live {
+  color: var(--v8-hot-text);
+}
+div.scope .scope-mast .scope-freeze[aria-pressed="true"] {
+  background: #49291b;
+}
+.scope-plot {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.scope-plot > canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.scope-plot .scope-error {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #241318bb;
+  color: #ffb5a9;
+}
+div.scope .scope-legend,
+div.scope .scope-mapping {
+  padding-inline: 10px;
+  box-shadow: inset 0 1px #253746;
+}
+div.scope .scope-legend {
+  justify-content: space-evenly;
+  gap: 2px;
+  min-height: 37px;
+}
+div.scope .scope-legend button {
+  min-width: 0;
+  min-height: 36px;
+  line-height: 1;
+  gap: 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 4px 6px;
+}
+.scope-legend i {
+  height: 2px;
+  width: 12px;
+  flex: none;
+  border-radius: 1px;
+}
+div.scope .scope-legend button[aria-pressed="false"] {
+  opacity: 0.44;
+  text-decoration: line-through;
+}
+.scope-legend b,
+div.scope .scope-mapping b {
+  font: 550 13px/1.1 var(--mono);
+  color: #e1edf9;
+}
+.scope-legend em,
+div.scope .scope-mapping em {
+  font-size: 10px;
+}
+div.scope .scope-mapping {
+  justify-content: space-evenly;
+  min-height: 42px;
+  gap: 6px;
+}
+div.scope [data-mark] {
+  color: var(--v8-aqua);
+  white-space: nowrap;
+  font: 500 12px/1.2 var(--mono);
+  border-radius: 5px;
+  gap: 10px;
+  padding-inline: 7px;
+  min-height: 38px;
+}
+div.scope [data-mark] i {
+  font-style: normal;
+  font-weight: 700;
+}
+div.scope [data-mark="b"] {
+  color: var(--v8-hot-text);
+}
+div.scope [data-mark="delta"] {
+  color: #c1d0e4;
+}
+div.scope [data-mark] em {
+  margin-left: 3px;
+  opacity: 0.9;
+}
+div.scope [data-mark][aria-pressed="true"] {
+  background: #20323f;
+  box-shadow: inset 0 -2px currentColor;
+}
+.scope-config.console-fly {
+  width: min(414px, calc(100vw - 16px));
+}
+.scope-settings {
+  display: grid;
+  gap: 14px;
+  grid-template-areas: "time" "lines" "files" "help";
+  grid-template-columns: minmax(0, 1fr);
+}
+.scope-settings[data-timed="false"] {
+  grid-template-areas: "lines" "files" "help";
+}
+.scope-settings .console-caption {
+  margin: 0 0 7px;
+  gap: 7px;
+}
+.scope-settings .console-caption b {
+  margin-left: auto;
+  color: #adbfcd;
+  font: 500 11px/1.25 var(--mono);
+}
+.scope-settings :is(.scope-time, .scope-lines) {
+  min-width: 0;
+}
+.scope-time {
+  grid-area: time;
+}
+.scope-lines {
+  grid-area: lines;
+}
+.scope-explain {
+  grid-area: help;
+  color: #a7b8c8;
+  font: 500 12px/1.55 var(--sans);
+  text-wrap: pretty;
+}
+.scope-explain p {
+  margin: 0;
+}
+.scope-explain :is(p + p, .scope-note) {
+  margin-top: 4px;
+}
+.scope-explain .scope-quick {
+  display: none;
+  font: inherit;
+}
+.scope-settings .scope-files {
+  grid-area: files;
+  align-self: end;
+  margin: 0;
+}
+.scope-config .scope-settings .scope-files button {
+  min-height: 44px;
+  padding: 7px 5px;
+  justify-content: center;
+  gap: 7px;
+}
+.scope-config .scope-settings .scope-files button svg {
+  color: var(--v8-aqua);
+}
+.scope-config .scope-config-lines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.scope-settings[data-count="1"] .scope-config-lines {
+  grid-template-columns: 1fr;
+}
+.scope-config .scope-config-lines button {
+  position: relative;
+  display: grid;
+  grid-template-areas: "mark name check" "mark value value";
+  grid-template-columns: 9px minmax(0, 1fr) 16px;
+  gap: 2px 5px;
+  align-items: center;
+  min-height: 54px;
+  padding: 6px 10px;
+  text-align: left;
+  color: var(--v8-label);
+  font-size: 12px;
+  border-radius: 9px;
+  background: #0e151c;
+  border: 1px solid var(--v8-rule);
+}
+.scope-config .scope-config-lines button[aria-pressed="true"] {
+  background: #1e2a35;
+  border-color: #465d6d;
+  color: #e2ebef;
+}
+.scope-config-lines :is(span, small) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scope-config .scope-config-lines i {
+  grid-area: mark;
+  align-self: stretch;
+  width: 3px;
+  border-radius: 4px;
+  margin-block: 3px;
+  opacity: 0.4;
+}
+.scope-config-lines button[aria-pressed="true"] i {
+  opacity: 1;
+}
+.scope-config-lines span {
+  grid-area: name;
+  font-weight: 650;
+}
+.scope-config-lines small {
+  grid-area: value;
+  color: var(--v8-label);
+  font: 500 12px/1.35 var(--mono);
+}
+.scope-config-lines button[aria-pressed="true"] small {
+  color: #f0f7fe;
+}
+.scope-config-lines svg {
+  grid-area: check;
+  color: var(--v8-aqua);
+}
+.scope-config .scope-time .sensor-switch button {
+  font-size: 12px;
+}
+@media (hover: hover) {
+  .scope-config .scope-config-lines button:hover {
+    background: #2b3c4b;
+    border-color: #76909f;
+    color: #fff;
+  }
+}
+@media (max-height: 585px), (max-width: 367px) {
+  .scope-settings {
+    gap: 9px;
+  }
+  .scope-config .scope-config-lines {
+    gap: 4px;
+  }
+  .scope-config .scope-config-lines button {
+    min-height: 46px;
+    padding: 5px 7px;
+    gap: 1px 3px;
+    grid-template-columns: 6px minmax(0, 1fr) 14px;
+  }
+  .scope-settings .console-caption {
+    margin-bottom: 4px;
+  }
+  .scope-config .scope-settings .scope-files button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .scope-explain {
+    line-height: 1.45;
+  }
+}
+@media (any-pointer: coarse) and (max-height: 540px) {
+  .scope-explain .scope-keys {
+    display: none;
+  }
+}
+@media (max-width: 315px) {
+  .scope-config-lines small {
+    font-size: 11px;
+  }
+  .scope-config .scope-config-lines button {
+    padding-inline: 5px;
+  }
+  .scope-config .scope-settings .scope-files button {
+    gap: 3px;
+  }
+}
+@media (max-height: 535px) and (min-width: 464px) {
+  .console-fly.scope-config {
+    width: min(662px, calc(100vw - 16px));
+  }
+  .scope-config .fly-body {
+    padding: 10px;
+  }
+  .scope-config .scope-settings {
+    display: grid;
+    align-items: start;
+    grid-template: "time lines" "files lines" "help lines" minmax(0, 1fr) / minmax(0, 1fr) minmax(
+        0,
+        1.1fr
+      );
+    gap: 10px 14px;
+  }
+  .scope-config .scope-settings[data-timed="false"] {
+    grid-template-areas: "files lines" "help lines";
+    grid-template-rows: auto 1fr;
+  }
+  .scope-config .scope-config-lines button {
+    min-height: 51px;
+  }
+  .scope-explain {
+    font-size: 12px;
+  }
+  .scope-config .scope-config-lines small {
+    font-size: 11.5px;
+  }
+}
+@media (max-height: 335px) and (min-width: 464px) {
+  .scope-config .fly-body {
+    padding: 7px 9px;
+  }
+  .scope-config .scope-settings {
+    gap: 6px 12px;
+  }
+  .scope-config .scope-config-lines button {
+    min-height: 46px;
+  }
+  .scope-config .scope-settings .scope-files button {
+    min-height: 40px;
+  }
+  .scope-config .scope-time .sensor-switch button {
+    min-height: 35px;
+  }
+}
+@media (max-height: 535px) and (min-width: 464px) and (max-width: 541px) {
+  .scope-config .scope-settings {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr);
+    column-gap: 9px;
+  }
+  .scope-config .scope-config-lines small {
+    font-size: 11px;
+  }
+  .scope-config .scope-settings .scope-files button {
+    padding-inline: 2px;
+    font-size: 11.5px;
+    gap: 3px;
+  }
+  .scope-config .scope-settings .scope-files button svg {
+    width: 15px;
+  }
+}
+/* Fold the six trace keys into two rows on compact square screens.
+   Keep both exports in front of the help paragraph at all heights. */
+@media (max-width: 463px) and (max-height: 413px) {
+  .scope-config.console-fly {
+    width: calc(100vw - 16px);
+  }
+  .scope-config > header {
+    padding: 1px 5px 1px 11px;
+    font-size: 14px;
+  }
+  .scope-config .fly-body {
+    padding: 6px 9px;
+  }
+  .scope-config .scope-settings {
+    gap: 6px;
+  }
+  .scope-config .scope-settings .scope-files button {
+    min-height: 40px;
+  }
+  .scope-config .scope-settings:is([data-count="6"], [data-count="5"]) .scope-config-lines {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .scope-config .scope-config-lines button {
+    padding: 4px 5px;
+    min-height: 45px;
+    gap: 1px 3px;
+    grid-template-columns: 4px minmax(0, 1fr) 14px;
+  }
+  .scope-config .scope-settings .console-caption {
+    margin-bottom: 3px;
+  }
+  .scope-config .scope-settings[data-count="6"] .scope-config-lines small {
+    font-size: 11px;
+  }
+  .scope-config .scope-time .sensor-switch button {
+    min-height: 34px;
+  }
+}
+@media (max-width: 463px) and (max-height: 455px), (min-width: 464px) and (max-height: 337px) {
+  .scope-explain :is(.scope-keys, .scope-intro) {
+    display: none;
+  }
+  .scope-explain .scope-quick {
+    display: block;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .scope-explain .scope-note {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 463px) and (max-height: 332px) {
+  .scope-config .scope-settings .scope-time .console-caption {
+    display: none;
+  }
+}
+@media (max-width: 463px) and (max-height: 306px) {
+  .scope-config .scope-settings {
+    gap: 5px;
+  }
+  .scope-config
+    .scope-settings:is([data-count="6"], [data-count="5"])
+    .scope-lines
+    .console-caption {
+    display: none;
+  }
+  .scope-config .scope-config-lines button {
+    min-height: 43px;
+  }
+  .scope-config .scope-settings .scope-files button {
+    min-height: 38px;
+  }
+  .scope-config .fly-body {
+    padding-block: 5px;
+  }
+}
+@media (max-width: 345px) and (max-height: 413px) {
+  .scope-config .fly-body {
+    padding-inline: 6px;
+  }
+  .scope-config > header {
+    font-size: 13px;
+  }
+  .scope-config .scope-config-lines button {
+    padding-inline: 3px;
+    gap: 1px 2px;
+  }
+  .scope-config .scope-config-lines small {
+    font-size: 10.5px;
+  }
+}
+.scope-loupe {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  padding: 7px 12px;
+  pointer-events: none;
+  white-space: nowrap;
+  background: #0d151df0;
+  border: 1px solid #455d6a;
+  border-radius: 8px;
+  font: 500 16px/1.4 var(--mono);
+  color: #f5f8fa;
+}
+div.scope .scope-mapping [data-out] i {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+div.scope .scope-mapping [data-out="left"] i:before {
+  content: "‹";
+}
+div.scope .scope-mapping [data-out="right"] i:after {
+  content: "›";
+}
+.scope-source .sensor-switch button {
+  font-size: 12px;
+  min-height: 42px;
+}
+.scope-source .hx-fly-pair button {
+  justify-content: flex-start;
+}
+@media (hover: hover) {
+  div.scope :is(.scope-mast, .scope-mapping, .scope-legend) button:hover {
+    background: #263746;
+    color: #fff;
+  }
+}
+@container hx-scope (min-height:300px) {
+  div.scope .scope-mast {
+    height: 50px;
+    padding-inline: 10px;
+  }
+  div.scope .scope-legend,
+  div.scope .scope-mapping {
+    min-height: 54px;
+  }
+  div.scope .scope-legend button {
+    min-height: 44px;
+  }
+}
+@container hx-scope (max-height:180px) and (min-width:421px) {
+  div.scope .scope-mast {
+    height: 35px;
+  }
+  div.scope .scope-mast button {
+    min-height: 33px;
+  }
+  div.scope .scope-legend {
+    min-height: 31px;
+  }
+  div.scope .scope-legend button {
+    min-height: 30px;
+  }
+  div.scope .scope-mapping {
+    min-height: 36px;
+  }
+  div.scope [data-mark] {
+    min-height: 32px;
+  }
+}
+@container hx-scope (max-width:840px) {
+  div.scope[data-signals="6"] .scope-legend em {
+    display: none;
+  }
+  div.scope[data-signals="6"] .scope-legend button {
+    gap: 4px;
+    padding-inline: 3px;
+  }
+  div.scope[data-signals="6"] .scope-legend b {
+    font-size: 11px;
+  }
+  div.scope[data-signals="6"] .scope-legend i {
+    width: 6px;
+  }
+}
+@container hx-scope (max-width:655px) {
+  div.scope .scope-legend,
+  div.scope .scope-mapping {
+    padding-inline: 3px;
+  }
+  div.scope .scope-legend button {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  div.scope [data-mark] {
+    gap: 7px;
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  div.scope .scope-mapping b {
+    font-size: 11px;
+  }
+  div.scope .scope-mapping em {
+    margin-left: 1px;
+  }
+  div.scope[data-signals="6"] .scope-legend b {
+    display: none;
+  }
+  div.scope .scope-legend em {
+    display: none;
+  }
+}
+@container hx-scope (max-width:517px) {
+  div.scope .scope-mast .scope-freeze span,
+  div.scope .scope-live {
+    display: none;
+  }
+  div.scope .scope-mast .scope-freeze {
+    margin-left: auto;
+  }
+  div.scope .scope-mast {
+    padding-inline: 4px;
+  }
+  div.scope .scope-legend button {
+    font-size: 11px;
+  }
+  div.scope .scope-legend i {
+    width: 8px;
+  }
+  div.scope .scope-legend b {
+    font-size: 12px;
+  }
+  div.scope .scope-mapping {
+    gap: 3px;
+  }
+  div.scope [data-mark] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1px 5px;
+    grid-template-rows: 1fr 1fr;
+    align-items: end;
+    text-align: right;
+    justify-content: center;
+    height: 43px;
+    padding: 3px 7px;
+  }
+  div.scope [data-mark] i {
+    grid-row: span 2;
+    font-size: 13px;
+    align-self: center;
+  }
+  div.scope [data-mark] b {
+    align-self: start;
+  }
+}
+@container hx-scope (max-width:365px) {
+  div.scope .scope-mast .scope-channel {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  div.scope button.scope-channel svg:first-child {
+    display: none;
+  }
+  div.scope .scope-mast button {
+    min-width: 36px;
+    gap: 3px;
+    padding-inline: 6px;
+  }
+  div.scope .scope-legend button {
+    gap: 3px;
+    padding-inline: 1px;
+  }
+  .scope-legend b {
+    font-size: 10px;
+  }
+  div.scope [data-mark] {
+    padding-inline: 4px;
+    gap: 1px 3px;
+  }
+  div.scope [data-mark] em {
+    font-size: 9px;
+  }
+}
+@container hx-scope (max-width:374px) and (min-height:130px) {
+  div.scope[data-signals="3"] .scope-legend button {
+    display: grid;
+    grid-template: "key label" auto "value value" auto / auto 1fr;
+    align-content: center;
+    min-width: 28%;
+    justify-items: center;
+    padding-block: 1px;
+    gap: 1px 4px;
+    font-size: 11px;
+  }
+  div.scope[data-signals="3"] .scope-legend button i {
+    grid-area: key;
+  }
+  div.scope[data-signals="3"] .scope-legend button span {
+    grid-area: label;
+  }
+  div.scope[data-signals="3"] .scope-legend button b {
+    grid-area: value;
+    font-size: 11px;
+  }
+}
+@container hx-scope (max-width:307px) {
+  div.scope .scope-mapping [data-mark] em {
+    display: none;
+  }
+  div.scope .scope-mast .scope-channel em {
+    font-size: 10px;
+  }
+  div.scope .scope-legend b {
+    font-size: 10px;
+  }
+  div.scope .scope-legend button {
+    gap: 2px;
+  }
+  div.scope .scope-legend i {
+    width: 5px;
+  }
+  div.scope .scope-mast .scope-tag svg {
+    display: none;
+  }
+}
+@container hx-scope (max-height:150px) {
+  div.scope .scope-mast {
+    height: 36px;
+  }
+  div.scope .scope-mast button {
+    min-height: 34px;
+  }
+  div.scope .scope-legend,
+  div.scope .scope-legend button {
+    min-height: 31px;
+  }
+}
+@container hx-scope (max-height:129px) {
+  div.scope .scope-legend {
+    display: none;
+  }
+  div.scope .scope-mapping {
+    min-height: 31px;
+  }
+  div.scope .scope-mapping [data-mark] {
+    height: 31px;
+    min-height: 31px;
+    display: flex;
+  }
+  div.scope .scope-mapping [data-mark] span {
+    display: none;
+  }
+}

@@ -1,7 +1,15 @@
+import { StreetMotion } from "./worlds/street-motion";
 import { DEG, HOME, clamp, limits, type Pose } from "./kinematics";
 import { DT, type Simulation } from "./simulation";
 import { newWorldFrame } from "./worlds/types";
+import { feed } from "./worlds/measure-feed";
+import { couplingPower } from "./worlds/coupling";
+import { StanceModel } from "./worlds/stance-model";
+import { BracedTower, braceStress, LEVEL } from "./worlds/seismic-model";
+import { SuspendedLamp } from "./worlds/suspended-lamp";
+import { Handhold, trackCurve, trackPhase } from "./worlds/track-route";
 import { raceCourse } from "./worlds/race-course";
+import { RideMode, roadPlane, roadForces } from "./worlds/circuit-profile";
 import { sampleVesselWave } from "./worlds/wave-field";
 
 const motionCatalog = {
@@ -237,6 +245,9 @@ class VibrationResponse {
 export class ApplicationSession {
   current: (typeof APPLICATIONS)[number] = APPLICATIONS[0];
   planarReading: ApplicationPlane | null = null;
+  /** Camera and presentation options can change while paused.
+   * Motion state and controller samples remain uninterrupted. */
+  readonly shot = { camera: 0, variant: 0 };
   private inputX = 0;
   private inputY = 0;
   private x = 0;
@@ -251,6 +262,17 @@ export class ApplicationSession {
   private approach = 0;
   private response = new VibrationResponse();
   private worldState = newWorldFrame();
+  private stance = new StanceModel();
+  private pendant = new SuspendedLamp();
+  private tower = new BracedTower();
+  private street = new StreetMotion();
+  private ceilingLamp = new SuspendedLamp();
+  private baseVelocity = 0;
+  private ceilingDrive = new Float64Array(3);
+  private grab = new Handhold();
+  private ride = new RideMode();
+  private rollRate = 0;
+  private pitchRate = 0;
   private lane = 0;
   private laneVelocity = 0;
   private lastMeasurement: ApplicationMetric = measure("平台傾角", 0, "°", "合成俯仰與橫滾");
@@ -260,6 +282,7 @@ export class ApplicationSession {
     const selected = APPLICATIONS.find((item) => item.id === id);
     if (!selected || this.sim.estop || this.sim.replaying || !this.sim.setApplicationFixture(id))
       return false;
+    if (this.current.id !== id) this.shot.camera = this.shot.variant = 0;
     this.current = selected;
     this.planarReading = null;
     this.inputX = this.inputY = this.x = this.y = 0;
@@ -267,6 +290,15 @@ export class ApplicationSession {
     this.cameraX = this.cameraY = 0;
     this.response = new VibrationResponse();
     this.worldState = newWorldFrame();
+    this.stance = new StanceModel();
+    this.pendant.reset();
+    this.tower = new BracedTower();
+    this.street = new StreetMotion(this.sim.velocity[1]);
+    this.ceilingLamp.reset();
+    this.baseVelocity = this.sim.velocity[0];
+    this.grab = new Handhold();
+    this.ride.reset();
+    this.rollRate = this.pitchRate = 0;
     this.lane = this.laneVelocity = 0;
     if (id === "driving") this.worldState.speed = 21;
     this.started = this.sim.time;
@@ -323,6 +355,7 @@ export class ApplicationSession {
     f.deckZ = s.pose[2] - HOME[2];
     f.deckRoll = s.pose[3];
     f.deckPitch = s.pose[4];
+    f.deckYaw = s.pose[5];
     f.specimen = s.specimen?.displacement ?? 0;
     f.phase = this.phase;
     f.metric = this.metric.value;
@@ -370,9 +403,24 @@ export class ApplicationSession {
       case "flight": {
         const roll = (x * 7.5 + 2.1 * Math.sin(t * 0.47) + 0.5 * Math.sin(t * 1.85)) * DEG;
         const pitch = (y * 5 + 1.4 * Math.sin(t * 0.65)) * DEG;
+        // Illustrative flight-control linkage. Entering a turn produces a
+        // larger input than holding it. The two ailerons rotate oppositely.
+        const step = -Math.expm1(-dt / 0.084);
+        const aileron = DEG * (4 * x + 11 * Math.tanh((2.45 * (roll - s.target[3])) / dt));
+        const elevator = DEG * (4 * y + 8 * Math.tanh((2.1 * (pitch - s.target[4])) / dt));
+        this.worldState.aileron += step * (aileron - this.worldState.aileron);
+        this.worldState.elevator += step * (elevator - this.worldState.elevator);
         this.worldState.speed = 130;
         this.worldState.distance += this.worldState.speed * dt;
         this.worldState.heading += ((s.gravity * Math.tan(roll)) / this.worldState.speed) * dt;
+        // Store the ground track with every frame. Re-rendering a film
+        // out of order must not reintegrate from the last camera position.
+        const craft = this.worldState;
+        const bearing = 0.66 - craft.heading;
+        const travel = craft.speed * dt;
+        craft.groundX += travel * Math.cos(pitch) * Math.cos(bearing);
+        craft.groundZ -= travel * Math.cos(pitch) * Math.sin(bearing);
+        craft.altitude = clamp(craft.altitude + travel * Math.sin(pitch), 4350, 7200);
         this.lastMeasurement = measure(
           "實際坡度",
           degrees(actual[3]),
@@ -392,11 +440,31 @@ export class ApplicationSession {
         this.lane += this.laneVelocity * dt;
         const road = raceCourse(f.course, this.lane);
         f.x = this.lane / 2.35;
+        const previous = f.heading;
         f.heading = road.heading + Math.atan2(this.laneVelocity, f.speed);
+        if (f.distance > f.speed * dt + 1e-6) {
+          const turn = f.heading - previous;
+          f.axleTurn += Math.atan2(Math.sin(turn), Math.cos(turn));
+        }
         const lateral = f.speed * f.speed * road.curvature + laneAcceleration;
+        f.longitudinal = acceleration;
+        f.lateral = lateral;
+        const grade = roadPlane(road.x, road.z, f.heading);
+        const load = roadForces(grade, f.speed, acceleration, lateral, s.gravity);
+        f.suspensionHeave = this.ride.step(load.excitation, dt);
+        // Pitch and roll of the sprung mass respond independently of the
+        // sustained, low-pass tilt cues. Damped modes follow acceleration at 120 Hz.
+        this.rollRate +=
+          (Math.tanh(load.right / 10.2) * 0.029 - f.suspensionRoll) * 98 * dt -
+          this.rollRate * 12.78 * dt;
+        this.pitchRate +=
+          (Math.tanh(load.drive / 5.3) * 0.022 - f.suspensionPitch) * 128 * dt -
+          this.pitchRate * 13.33 * dt;
+        f.suspensionRoll += this.rollRate * dt;
+        f.suspensionPitch += this.pitchRate * dt;
         f.steering = clamp(Math.atan((2.65 * lateral) / (f.speed * f.speed)) / 0.52, -1, 1);
-        const sideCue = Math.tanh(lateral / 8),
-          surgeCue = Math.tanh(acceleration / 3);
+        const sideCue = Math.tanh(load.right / 8),
+          surgeCue = Math.tanh(load.drive / 3);
         const lag = -Math.expm1(-dt / 0.72);
         this.slowSteer += (sideCue - this.slowSteer) * lag;
         this.slowThrottle += (surgeCue - this.slowThrottle) * lag;
@@ -411,7 +479,7 @@ export class ApplicationSession {
         return pose(
           0.018 * (surgeCue - this.slowThrottle),
           0.021 * (sideCue - this.slowSteer),
-          0.002 * Math.sin(f.distance * 0.3),
+          -0.004 * Math.tanh(f.suspensionHeave / 0.009),
           roll,
           pitch,
           sideCue * 0.022,
@@ -434,6 +502,38 @@ export class ApplicationSession {
         return pose();
       }
       case "seismic": {
+        // Resolve the two swing angles once per controller tick. Changes
+        // in view, recording FPS and pause never advance the pendulum.
+        const f = this.worldState;
+        // Use the mean deck acceleration over the controller interval. The
+        // X-braced observer runs even in exterior view, so a lens change
+        // never restarts motion or introduces a discontinuity in a take.
+        const base = (s.velocity[0] - this.baseVelocity) / dt;
+        this.baseVelocity = s.velocity[0];
+        this.tower.step(base, dt);
+        this.tower.sample(f);
+        this.street.step(f, base, s.velocity[1], dt);
+        feed(
+          f,
+          actual[0],
+          actual[1],
+          s.specimen?.displacement ?? 0,
+          f.floor9,
+          f.floor5,
+          braceStress(f, 5),
+        );
+        const ceilings = this.tower.a;
+        this.ceilingDrive[0] = base + ceilings[3] + (ceilings[4] - ceilings[3]) * (3.04 / LEVEL);
+        this.ceilingDrive[1] = s.acceleration[1];
+        this.ceilingDrive[2] = s.acceleration[2];
+        this.ceilingLamp.step(this.ceilingDrive, s.gravity, dt);
+        const lamp = this.ceilingLamp.ray;
+        f.braceLamp = Math.atan2(lamp.x, -lamp.y);
+        f.braceDepth = Math.asin(clamp(lamp.z, -1, 1));
+        this.pendant.step(s.acceleration, s.gravity, dt);
+        const ray = this.pendant.ray;
+        f.pendant = Math.atan2(ray.x, -ray.y);
+        f.pendantDepth = Math.asin(clamp(ray.z, -1, 1));
         const cycle = t % 12;
         const envelope = Math.sin((Math.PI * cycle) / 12) ** 2;
         const heading = (x * Math.PI) / 2;
@@ -493,13 +593,19 @@ export class ApplicationSession {
       }
       case "rail": {
         const speed = 15 + 5 * y;
-        const curve = 0.0022 * Math.sin(t * 0.36);
+        const curve = trackCurve(this.worldState.distance + speed * dt);
         this.worldState.speed = speed;
         this.worldState.distance += speed * dt;
         this.worldState.course = curve;
         this.worldState.heading += speed * curve * dt;
-        const commandedCant = Math.atan((speed ** 2 * curve) / s.gravity) * 0.65 + 0.055 * x;
-        const lateral = speed ** 2 * curve * Math.cos(actual[3]) - s.gravity * Math.sin(actual[3]);
+        const centripetal = speed ** 2 * curve;
+        this.worldState.pendant = this.grab.step(centripetal, actual[3], s.gravity, dt);
+        const commandedCant = clamp(
+          Math.atan2(centripetal, s.gravity) * 0.65 + 0.055 * x,
+          -11 * DEG,
+          11 * DEG,
+        );
+        const lateral = centripetal * Math.cos(actual[3]) - s.gravity * Math.sin(actual[3]);
         this.lastMeasurement = measure(
           "剩餘橫向加速度",
           lateral,
@@ -508,11 +614,11 @@ export class ApplicationSession {
         );
         return pose(
           0,
-          0.005 * Math.sin(t * 0.36),
+          0.005 * Math.sin(trackPhase(this.worldState.distance)),
           0.0015 * Math.sin(t * 6.2),
           commandedCant,
           0.004 * Math.sin(t * 2.6),
-          0.03 * Math.sin(t * 0.36),
+          0.03 * Math.sin(trackPhase(this.worldState.distance)),
         );
       }
       case "cinema": {
@@ -545,6 +651,7 @@ export class ApplicationSession {
         const gain = (1 + x) / 2;
         const px = 780 * Math.tan(actual[4] - gain * this.cameraX);
         const py = -780 * Math.tan(actual[3] - gain * this.cameraY);
+        feed(this.worldState, Math.tan(actual[4]) * 780, -Math.tan(actual[3]) * 780, px, py);
         this.planarReading = { x: px, y: py, span: 24, unit: "px" };
         this.lastMeasurement = measure(
           "殘餘像移",
@@ -555,6 +662,22 @@ export class ApplicationSession {
         return pose(0, 0, 0, 0.023 * Math.sin(this.phase), 0.018 * Math.sin(1.7 * this.phase));
       }
       case "balance": {
+        this.stance.step(
+          this.worldState,
+          s.acceleration[0],
+          s.acceleration[1],
+          actual[4],
+          actual[3],
+          s.gravity,
+          dt,
+        );
+        feed(
+          this.worldState,
+          actual[0] * 1000,
+          actual[1] * 1000,
+          this.worldState.copX * 1000,
+          this.worldState.copZ * 1000,
+        );
         const cycle = t % 5;
         const step = smoothstep((cycle - 0.65) / 0.45) - smoothstep((cycle - 2.1) / 0.7);
         const amount = (0.024 + 0.014 * y) * step;
@@ -595,6 +718,7 @@ export class ApplicationSession {
           toolLength *
             (Math.sin(actual[5]) * Math.sin(actual[4]) * Math.cos(actual[3]) -
               Math.cos(actual[5]) * Math.sin(actual[3]));
+        feed(this.worldState, tipX, tipY, actual[2] - HOME[2]);
         this.planarReading = {
           x: 1000 * tipX,
           y: 1000 * tipY,
@@ -624,6 +748,7 @@ export class ApplicationSession {
         this.worldState.damping = damping;
         s.specimen?.setDamping(damping);
         const ratio = this.response.update(actual[0], s.specimen?.displacementWorldX ?? 0, dt);
+        feed(this.worldState, actual[0], s.specimen?.displacementWorldX ?? 0, frequency, ratio);
         this.lastMeasurement = measure(
           "位移放大倍率",
           ratio,
@@ -633,15 +758,15 @@ export class ApplicationSession {
         return pose(0.0055 * Math.sin(this.phase));
       }
       case "photonics": {
-        const dx = (actual[0] - 0.009) / 0.012,
-          dy = (actual[1] + 0.005) / 0.009;
         this.planarReading = {
           x: 1000 * (actual[0] - 0.009),
           y: 1000 * (actual[1] + 0.005),
           span: 33,
           unit: "mm",
         };
-        const coupling = 100 * Math.exp(-(dx ** 2 + dy ** 2));
+        const { x: sx, y: sy } = this.planarReading;
+        const coupling = couplingPower(sx, sy);
+        feed(this.worldState, sx, sy, coupling);
         this.lastMeasurement = measure("相對耦合功率", coupling, "%", "放大高斯光斑 · 峰值 100%");
         return pose(0.021 * x, 0.018 * y);
       }

@@ -1,13 +1,6 @@
-import {
-  useId,
-  useState,
-  useLayoutEffect,
-  useRef,
-  type CSSProperties,
-  type ComponentProps,
-} from "react";
+import { useId, useRef, useState, type CSSProperties, type ComponentProps } from "react";
 import { Activity, Pointer, RotateCcw, SlidersHorizontal, X } from "lucide-react";
-import { minimalMotion } from "./direct-motion";
+import { quickTips } from "./coach-example";
 import { SceneControls, sceneGestureInfo } from "./scene-controls";
 
 type Props = ComponentProps<typeof SceneControls> & {
@@ -18,46 +11,20 @@ type Props = ComponentProps<typeof SceneControls> & {
 export function SceneInputPanel({ axes, help, ...controls }: Props) {
   const [precision, setPrecision] = useState(false);
   const contentId = useId();
+  const resetControl = useRef<(() => void) | null>(null);
   const { id, value, onCenter, disabled } = controls;
-  const panel = useRef<HTMLElement>(null);
-  const returnScroll = useRef<{ from: number; to: number } | null>(null);
-  useLayoutEffect(() => {
-    const el = panel.current!;
-    const clear = () => {
-      returnScroll.current = null;
-    };
-    if (!el.closest('.studio[data-compact="false"]')) {
-      clear();
-      return;
-    }
-    const behavior = minimalMotion() ? "instant" : "smooth";
-    if (precision) {
-      const r = el.getBoundingClientRect();
-      const distance = Math.ceil(Math.min(r.top - 12, r.bottom + 18 - window.innerHeight));
-      if (distance > 0) {
-        returnScroll.current = { from: window.scrollY, to: window.scrollY + distance };
-        window.scrollBy({ top: distance, behavior });
-      }
-      window.addEventListener("resize", clear);
-      return () => window.removeEventListener("resize", clear);
-    }
-    const saved = returnScroll.current;
-    if (saved && Math.abs(window.scrollY - saved.to) < 3)
-      window.scrollTo({ top: saved.from, behavior });
-    clear();
-  }, [precision]);
+
   return (
     <section
-      ref={panel}
       className="scene-feedback"
       data-precision={precision}
       style={{ "--feedback-accent": sceneGestureInfo[id].color } as CSSProperties}
     >
       <header className="feedback-head">
-        <h3>
+        <h2>
           <Activity size={16} aria-hidden="true" />
           輸入回饋
-        </h3>
+        </h2>
         <button
           type="button"
           className="precision-toggle"
@@ -68,6 +35,18 @@ export function SceneInputPanel({ axes, help, ...controls }: Props) {
           {precision ? <X size={14} /> : <SlidersHorizontal size={14} />}
           <span>{precision ? "收起操控" : "精密操控"}</span>
         </button>
+        {precision && (
+          <button
+            type="button"
+            className="precision-zero"
+            disabled={disabled}
+            onClick={() => resetControl.current?.()}
+            title="重設兩軸指令（Home）"
+            aria-label="重設場景操作器"
+          >
+            <RotateCcw size={16} />
+          </button>
+        )}
         <button
           type="button"
           className="feedback-icon"
@@ -82,8 +61,9 @@ export function SceneInputPanel({ axes, help, ...controls }: Props) {
       <div id={contentId} className="control-content">
         {precision ? (
           <>
-            <SceneControls {...controls} />
+            <SceneControls {...controls} resetControl={resetControl} />
             <p className="precision-hint">{sceneGestureInfo[id].hint}</p>
+            <p className="precision-quick">{quickTips[id]}</p>
           </>
         ) : (
           <div className="feedback-readings">
@@ -106,6 +86,11 @@ export function SceneInputPanel({ axes, help, ...controls }: Props) {
                         width: Math.abs(percent) / 2 + "%",
                       }}
                     />
+                  </div>
+                  <div className="command-limits" aria-hidden="true">
+                    <small>−100</small>
+                    <small>0</small>
+                    <small>+100</small>
                   </div>
                 </div>
               );

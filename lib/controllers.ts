@@ -1,10 +1,5 @@
-import { clamp } from './kinematics';
-export type ControllerKind =
-  | 'PID'
-  | 'Cascaded PID'
-  | 'LQR'
-  | 'MPC'
-  | 'Adaptive';
+import { clamp } from "./kinematics";
+export type ControllerKind = "PID" | "Cascaded PID" | "LQR" | "MPC" | "Adaptive";
 export type ControllerSettings = {
   kind: ControllerKind;
   kp: number;
@@ -18,8 +13,9 @@ export type ControllerSettings = {
   delay: number;
   damping: number;
 };
+export const predictionLimits = { min: 10, max: 60 } as const;
 export const DEFAULT_CONTROL: ControllerSettings = {
-  kind: 'PID',
+  kind: "PID",
   kp: 0.4,
   ki: 0,
   kd: 0.4,
@@ -31,23 +27,22 @@ export const DEFAULT_CONTROL: ControllerSettings = {
   delay: 0,
   damping: 1.05,
 };
-// Solves the discrete algebraic Riccati equation for a rolling-shell double integrator.
-export function lqrGain(dt = 1 / 120, q = 1, r = 3) {
+const defaultResponse = (3 / 5) * 9.81;
+// The response is local acceleration per radian of deck angle at level.
+export function lqrGain(dt = 1 / 120, q = 1, r = 3, response = defaultResponse) {
+  if (response === 0) return [0, 0];
   const a = [
       [1, dt],
       [0, 1],
     ],
-    b = [(0.6 * 9.81 * dt * dt) / 2, 0.6 * 9.81 * dt];
+    b = [(response * dt * dt) / 2, response * dt];
   let p = [
     [q, 0],
     [0, 0.7],
   ];
   let k = [0, 0];
   for (let n = 0; n < 1500; n++) {
-    const pb = [
-        p[0][0] * b[0] + p[0][1] * b[1],
-        p[1][0] * b[0] + p[1][1] * b[1],
-      ],
+    const pb = [p[0][0] * b[0] + p[0][1] * b[1], p[1][0] * b[0] + p[1][1] * b[1]],
       den = r + b[0] * pb[0] + b[1] * pb[1];
     k = [
       (b[0] * p[0][0] + b[1] * p[1][0]) / den,
@@ -60,15 +55,12 @@ export function lqrGain(dt = 1 / 120, q = 1, r = 3) {
     for (let i = 0; i < 2; i++)
       for (let j = 0; j < 2; j++) {
         let sum = 0;
-        for (let u = 0; u < 2; u++)
-          for (let v = 0; v < 2; v++) sum += a[u][i] * p[u][v] * a[v][j];
+        for (let u = 0; u < 2; u++) for (let v = 0; v < 2; v++) sum += a[u][i] * p[u][v] * a[v][j];
         let apb = 0;
         for (let u = 0; u < 2; u++) apb += a[u][i] * pb[u];
         next[i][j] = sum - apb * k[j] + (i === j ? (i === 0 ? q : 0.7) : 0);
       }
-    const delta = Math.max(
-      ...next.flat().map((x, i) => Math.abs(x - p.flat()[i])),
-    );
+    const delta = Math.max(...next.flat().map((x, i) => Math.abs(x - p.flat()[i])));
     p = next;
     if (delta < 1e-9) break;
   }
@@ -78,14 +70,16 @@ export function lqrGain(dt = 1 / 120, q = 1, r = 3) {
 export class PredictiveController {
   u: number[] = [];
   residual = 0;
-  predict(x: number, v: number, horizon: number, limit: number) {
-    const n = clamp(Math.round(horizon), 10, 60),
+  predict(x: number, v: number, horizon: number, limit: number, response = defaultResponse) {
+    if (response === 0) {
+      this.u = [];
+      this.residual = 0;
+      return 0;
+    }
+    const n = clamp(Math.round(horizon), predictionLimits.min, predictionLimits.max),
       h = 0.035,
-      b = 0.6 * 9.81;
-    const u =
-      this.u.length === n
-        ? [...this.u.slice(1), this.u[n - 1]]
-        : Array(n).fill(0);
+      b = response;
+    const u = this.u.length === n ? [...this.u.slice(1), this.u[n - 1]] : Array(n).fill(0);
     let residual = 0;
     for (let it = 0; it < 45; it++) {
       const xs = [x],
@@ -114,10 +108,26 @@ export class PredictiveController {
 export class BallController {
   integral = [0, 0];
   gain = lqrGain();
+  private gainDt = 1 / 120;
+  private gainResponse = defaultResponse;
+  setTimeStep(dt: number, response = this.gainResponse) {
+    if (
+      (dt === this.gainDt && response === this.gainResponse) ||
+      !Number.isFinite(dt) ||
+      dt <= 0 ||
+      !Number.isFinite(response) ||
+      response < 0
+    )
+      return;
+    this.gain = lqrGain(dt, 1, 3, response);
+    this.gainDt = dt;
+    this.gainResponse = response;
+  }
   mpc = [new PredictiveController(), new PredictiveController()];
   last = [0, 0];
-  adaptive = 1;
+  private adaptive = [1, 1];
   reset() {
+    this.adaptive.fill(1);
     this.integral = [0, 0];
     this.last = [0, 0];
     this.mpc = [new PredictiveController(), new PredictiveController()];
@@ -130,28 +140,29 @@ export class BallController {
     c: ControllerSettings,
     dt: number,
     limit: number,
+    response = defaultResponse,
   ) {
+    if (c.kind === "LQR") this.setTimeStep(dt, response);
     const out = [0, 0];
     for (let i = 0; i < 2; i++) {
       const e = [x, y][i],
         velocity = [vx, vy][i];
       const candidate = clamp(this.integral[i] + e * dt, -0.3, 0.3);
       let u = 0;
-      if (c.kind === 'LQR') u = -this.gain[0] * e - this.gain[1] * velocity;
-      else if (c.kind === 'MPC')
-        u = this.mpc[i].predict(e, velocity, c.horizon, limit);
-      else if (c.kind === 'Cascaded PID') {
+      if (c.kind === "LQR") u = -this.gain[0] * e - this.gain[1] * velocity;
+      else if (c.kind === "MPC") u = this.mpc[i].predict(e, velocity, c.horizon, limit, response);
+      else if (c.kind === "Cascaded PID") {
         const velocityTarget = clamp(-c.kp * 2 * e, -0.25, 0.25);
         u = c.kd * (velocityTarget - velocity) - c.ki * candidate;
       } else {
-        if (c.kind === 'Adaptive')
-          this.adaptive = clamp(
-            this.adaptive + dt * (Math.abs(e) > 0.02 ? 0.015 : -0.005),
+        if (c.kind === "Adaptive")
+          this.adaptive[i] = clamp(
+            this.adaptive[i] + dt * (Math.abs(e) > 0.02 ? 0.015 : -0.005),
             0.75,
             1.3,
           );
         u = -(
-          c.kp * (c.kind === 'Adaptive' ? this.adaptive : 1) * e +
+          c.kp * (c.kind === "Adaptive" ? this.adaptive[i] : 1) * e +
           c.kd * velocity +
           c.ki * candidate
         );

@@ -1,0 +1,1445 @@
+/* The studio uses the same glass, scale markings, switches and chart as the lab.
+   The interior adapts to the actual space between the title and the system dock. */
+.studio .studio-dialog > .sheet-heading {
+  gap: 12px;
+}
+.studio .studio-dialog .sheet-heading .sheet-stop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  min-height: 42px;
+  font-size: 13px;
+  gap: 6px;
+  margin-left: auto;
+  padding: 0 12px;
+  line-height: 1.1;
+}
+.studio .studio-dialog .sheet-heading .sheet-stop svg {
+  flex: none;
+}
+.studio .console-sheet[open] {
+  --cs-edge: clamp(14px, 1.85vw, 24px);
+  --cs-available: min(100dvh, var(--visible-height, 100dvh));
+  --cs-width: 1020px;
+  --cs-height: 654px;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  box-sizing: border-box;
+  overflow: hidden;
+  max-width: none;
+  max-height: var(--cs-available);
+  width: min(calc(100vw - 38px), var(--cs-width));
+  height: min(calc(var(--cs-available) - 36px), var(--cs-height));
+  border-radius: 19px;
+  border: 1px solid #42515e;
+  box-shadow:
+    0 20px 90px #010405b0,
+    inset 0 1px #fff1;
+  padding: 0;
+  background: radial-gradient(120% 86% at 10% 0%, #2332445e, transparent 80%), #111920;
+  color: var(--v8-paper);
+  font: 500 14px/1.44 var(--sans);
+}
+.studio .console-sheet > .sheet-heading {
+  margin: 0;
+  padding: 16px var(--cs-edge);
+  border-bottom: 1px solid #324252;
+  color: var(--v8-paper);
+  background: linear-gradient(120deg, #1b2732c9, #111a22c2);
+}
+.studio .console-sheet > .sheet-heading > div {
+  min-width: 0;
+}
+.studio .console-sheet .sheet-heading .eyebrow {
+  font: 500 10px/1.3 var(--mono);
+  letter-spacing: 0.15em;
+  color: #b2c4d6;
+}
+.studio .console-sheet .sheet-heading h2 {
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+  line-height: 1.25;
+  margin: 3px 0 0;
+}
+.studio .console-sheet .sheet-heading .icon-btn {
+  background: linear-gradient(#2b3946, #202c37);
+  box-shadow: var(--v8-key);
+  border: 1px solid #374653;
+  height: 43px;
+  width: 43px;
+  border-radius: 10px;
+  color: #d5e3ef;
+  flex: none;
+}
+.studio .console-sheet > .sheet-body {
+  --cs-space: clamp(10px, 2.4vmin, 21px);
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  container: console-sheet / size;
+  padding: var(--cs-space) var(--cs-edge);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.console-sheet .sheet-body :where(p, h3, dl, dd, dt, figure) {
+  margin: 0;
+}
+:where(.console-sheet) .sheet-body :where(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  touch-action: manipulation;
+  min-width: 0;
+  padding: 0;
+  color: var(--v8-label);
+  font: inherit;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    box-shadow 0.18s,
+    border-color 0.16s,
+    transform 0.16s var(--v8-ease);
+}
+.console-sheet .sheet-body :where(button, a) svg {
+  flex: none;
+}
+.console-sheet .sheet-body :is(button, a, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--v8-hot);
+  outline-offset: -2px;
+}
+.console-sheet .sheet-body button:disabled {
+  cursor: default;
+}
+.console-sheet .sheet-body :is(button, a):not(:disabled):active {
+  transform: scale(0.967);
+  transition-duration: 0.075s;
+}
+.studio[data-compact="true"] .console-sheet[open] {
+  --cs-edge: clamp(10px, 3.7vw, 23px);
+  --cs-height: 974px;
+  --cs-width: 1050px;
+  width: min(var(--cs-width), 100%);
+  height: min(var(--cs-height), var(--cs-available));
+  max-height: var(--cs-available);
+  inset: auto 0 var(--keyboard-inset, 0px) 0;
+  border-radius: 18px 18px 0 0;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  border-bottom: 0;
+}
+.studio[data-compact="true"] .console-sheet > .sheet-heading {
+  padding: calc(17px + env(safe-area-inset-top)) var(--cs-edge) 10px;
+  gap: 8px;
+}
+.studio[data-compact="true"] .console-sheet .sheet-heading h2 {
+  font-size: 20px;
+}
+.studio[data-compact="true"] .console-sheet > .sheet-body {
+  --cs-space: clamp(8px, 1.55dvh, 19px);
+}
+.studio[data-compact="true"] .console-sheet > .mobile-dock {
+  background: #10171f;
+  border-top-color: #30404f;
+  padding-inline: 7px;
+}
+@media (orientation: landscape) {
+  .studio[data-compact="true"] .console-sheet[open] {
+    --cs-edge: clamp(10px, 2.3vw, 22px);
+    inset: 0 0 var(--keyboard-inset, 0px) auto;
+    border-radius: 14px 0 0 14px;
+    height: var(--cs-available);
+  }
+  .studio[data-compact="true"] .console-sheet > .sheet-heading {
+    padding-block: calc(6px + env(safe-area-inset-top)) 6px;
+  }
+  .studio[data-compact="true"] .console-sheet > .sheet-heading > div {
+    display: flex;
+    align-items: center;
+    flex-direction: row-reverse;
+    gap: 18px;
+  }
+  .studio[data-compact="true"] .console-sheet > .sheet-heading > div > h2 {
+    margin: 0;
+  }
+}
+@media (max-width: 420px), (max-height: 650px), (orientation: landscape) and (max-width: 760px) {
+  .studio[data-compact="true"] .console-sheet .sheet-heading .eyebrow {
+    display: none;
+  }
+  .studio[data-compact="true"] .console-sheet .sheet-heading h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+}
+@media (max-width: 360px), (max-height: 435px) {
+  .studio .studio-dialog > .sheet-heading {
+    gap: 5px;
+  }
+  .studio .studio-dialog .sheet-heading .sheet-stop {
+    min-width: 58px;
+    min-height: 37px;
+    height: 39px;
+    font-size: 12px;
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .studio[data-compact="true"] .console-sheet > .sheet-heading {
+    gap: 6px;
+  }
+  .studio[data-compact="true"] .console-sheet .sheet-heading h2 {
+    font-size: 16px;
+  }
+  .studio[data-compact="true"] .console-sheet .sheet-heading .icon-btn {
+    width: 39px;
+    height: 39px;
+    border-radius: 8px;
+  }
+  .studio[data-compact="true"] .console-sheet[open] {
+    --cs-edge: 8px;
+  }
+  .studio[data-compact="true"] .console-sheet > .sheet-body {
+    --cs-space: 7px;
+  }
+}
+@media (max-height: 385px) {
+  .studio[data-compact="true"] .console-sheet > .sheet-heading {
+    padding-block: calc(3px + env(safe-area-inset-top)) 4px;
+  }
+  .studio[data-compact="true"] .console-sheet > .mobile-dock {
+    padding-block: 2px max(2px, env(safe-area-inset-bottom));
+  }
+  .studio[data-compact="true"] .console-sheet > .mobile-dock button {
+    min-height: 37px;
+  }
+}
+@media (orientation: portrait) and (max-height: 570px) {
+  .studio[data-compact="true"] .console-sheet > .sheet-heading {
+    padding-block: calc(14px + env(safe-area-inset-top)) 6px;
+  }
+  .studio[data-compact="true"] .console-sheet > .mobile-dock button {
+    min-height: 42px;
+    flex-direction: row;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .studio[data-compact="true"] .console-sheet > .mobile-dock button svg {
+    width: 16px;
+  }
+}
+@media (hover: hover) {
+  .studio .console-sheet .sheet-heading .icon-btn:hover,
+  .studio .sheet-heading .sheet-stop:hover {
+    filter: brightness(1.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .console-sheet .sheet-body :is(button, a) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Live instruments */
+.cs-telemetry,
+.cs-rod {
+  --cs-unit: clamp(7px, min(2.4cqh, 2cqw), 16px);
+  display: grid;
+  height: 100%;
+  width: 100%;
+  gap: var(--cs-space);
+  min-height: 0;
+  min-width: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 0.91fr) minmax(0, 1.34fr);
+}
+.cs-telemetry > *,
+.cs-rod > * {
+  min-width: 0;
+  min-height: 0;
+}
+.cs-overview,
+.cs-scope,
+.cs-rod-stack,
+.cs-rod-info {
+  display: grid;
+  gap: var(--cs-unit);
+  grid-template-columns: minmax(0, 1fr);
+}
+.cs-telemetry[data-full="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cs-telemetry[data-full="true"] > .cs-overview {
+  display: none;
+}
+.cs-scope {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.cs-subhead,
+.cs-readout-bar,
+.cs-sampling,
+.cs-sampling span,
+.cs-rod-nav,
+.cs-tuning,
+.cs-scene-lock,
+.cs-band {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.cs-subhead {
+  height: 30px;
+  color: #e5edf4;
+  font: 600 15px/1.2 var(--sans);
+  white-space: nowrap;
+}
+.cs-subhead > svg,
+.cs-sampling svg {
+  color: var(--v8-hot);
+  width: 16px;
+  height: 16px;
+}
+.cs-subhead > span {
+  margin-left: auto;
+  color: var(--v8-dim);
+  font: 500 12px var(--mono);
+  letter-spacing: 0.04em;
+}
+.cs-overview {
+  grid-template-rows: auto minmax(0, 1.04fr) auto minmax(0, 1fr);
+}
+.cs-source.sensor-switch {
+  display: none;
+}
+.cs-readout-bar,
+.cs-sampling {
+  justify-content: space-between;
+  gap: 14px;
+  white-space: nowrap;
+}
+.cs-readout-bar > time,
+.cs-readout-bar > span,
+.cs-sampling span {
+  font: 500 12px/1.15 var(--mono);
+  color: var(--v8-dim);
+  margin-left: auto;
+}
+.cs-readout-bar > span {
+  margin-left: 0;
+}
+.cs-readout-bar > time {
+  color: var(--v8-aqua);
+}
+.cs-sampling span {
+  margin: 0;
+}
+.cs-sampling span small {
+  font: 500 12px/1.1 var(--sans);
+}
+.cs-sampling > a {
+  font-size: 13px;
+  margin-left: auto;
+  min-height: 36px;
+  padding-inline: 9px;
+  border-radius: 7px;
+}
+.cs-sampling svg {
+  color: var(--v8-aqua);
+}
+.cs-rod-nav button,
+.cs-tuning button,
+.cs-scene-lock button,
+.console-sheet button.cs-transport {
+  color: #d9e7f5;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 600;
+  padding: 0 14px;
+  min-height: 40px;
+  border-radius: 9px;
+  box-shadow: var(--v8-key);
+  border: 1px solid #3c4d5c;
+  background: linear-gradient(#263541, #1b2731);
+  white-space: nowrap;
+}
+.console-sheet button.cs-transport[data-hold="true"] {
+  color: var(--v8-hot-text);
+  background: #3b291e;
+  border-color: #855033;
+}
+.cs-face {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.64fr) minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  gap: 5px;
+  background: radial-gradient(ellipse at 50% 35%, #263845, transparent 70%), #0a1119;
+  border-radius: 13px;
+  padding: 6px;
+  border: 1px solid #344351;
+  box-shadow: var(--v8-well);
+}
+.cs-face .ee-horizon {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  min-width: 0;
+  align-self: center;
+}
+.cs-radials {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  min-height: 0;
+  gap: 2px;
+  min-width: 0;
+}
+.cs-radials button {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: right;
+  gap: 3px;
+  line-height: 1;
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 0 9px;
+  min-height: 0;
+  color: #c7d7e5;
+  white-space: nowrap;
+  font-family: var(--mono);
+}
+.cs-radials button[aria-pressed="true"] {
+  background: linear-gradient(145deg, #153538, #0d282c);
+  color: var(--v8-aqua);
+  border-color: #2e6362;
+  box-shadow: inset 0 1px #cbfffd0a;
+}
+.cs-radials button > span {
+  display: flex;
+  align-items: baseline;
+  font-size: 12px;
+  gap: 4px;
+  justify-content: space-between;
+  letter-spacing: 0.025em;
+}
+.cs-radials button em,
+.cs-rod-values em {
+  color: #96aabd;
+  font: 500 11px/1 var(--mono);
+}
+.cs-radials button b {
+  font: 600 clamp(14px, 1.73cqw, 19px)/1.12 var(--mono);
+  text-align: right;
+  letter-spacing: -0.04em;
+}
+.cs-leg-bank {
+  display: grid;
+  gap: 2px;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  min-height: 0;
+  min-width: 0;
+}
+.cs-leg-bank button {
+  gap: 14px;
+  padding-inline: 10px;
+  border-radius: 7px;
+  color: #aec2d4;
+  white-space: nowrap;
+  font: 500 13px/1 var(--mono);
+}
+.cs-leg-bank button:nth-child(2n + 1) {
+  background: #1b2732;
+}
+.cs-leg-bank button svg {
+  color: #91a6b6;
+}
+.cs-leg-bank b {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  color: #eff6fb;
+  font-weight: 500;
+}
+.cs-leg-bank button > i {
+  position: relative;
+  flex: 1;
+  height: 9px;
+  min-width: 0;
+  background: #2c3c48;
+  box-shadow: inset 0 1px #0005;
+  border-radius: 3px;
+}
+.cs-leg-bank button > i > i {
+  display: block;
+  width: var(--u);
+  height: 100%;
+  box-shadow: inset 0 1px #b2ffe9a0;
+  background: linear-gradient(90deg, #32898a, #6de8cc);
+  border-radius: 2px;
+}
+.cs-leg-bank button > i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(3.125% - 1.5px),
+    #111b23 calc(3.125% - 1.5px) 3.125%
+  );
+}
+.cs-leg-bank button > i::before {
+  content: "";
+  position: absolute;
+  left: var(--goal);
+  width: 1.5px;
+  top: -3px;
+  bottom: -3px;
+  background: #ffa263;
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  .cs-rod-nav button:hover,
+  .cs-sampling a:hover,
+  .cs-tuning button:hover,
+  .console-sheet button.cs-transport:hover {
+    filter: brightness(1.18);
+  }
+  .cs-leg-bank button:hover,
+  .cs-radials button:where([aria-pressed="false"]):hover {
+    background: #233542;
+    color: #fff;
+  }
+}
+
+/* The two short banks alternate above a persistent plot on a small screen. */
+@container console-sheet (max-width:885px) {
+  .cs-radials button {
+    padding-inline: 5px;
+  }
+  .cs-radials button b {
+    font-size: 15px;
+  }
+  .cs-readout-bar,
+  .cs-sampling {
+    gap: 8px;
+  }
+  .cs-face {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.29fr) minmax(0, 1fr);
+  }
+}
+@container console-sheet (max-width:777px) {
+  .cs-readout-bar > span {
+    display: none;
+  }
+  .cs-sampling span small {
+    display: none;
+  }
+  .cs-radials button b {
+    font-size: 14px;
+  }
+}
+@container console-sheet (max-width:671px) {
+  .cs-radials button {
+    padding-inline: 4px;
+  }
+  .cs-radials button b {
+    font-size: 13px;
+  }
+  .cs-face {
+    gap: 2px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr) minmax(0, 1fr);
+  }
+}
+@container console-sheet (max-height:430px) {
+  .cs-readout-bar,
+  .cs-sampling {
+    display: none;
+  }
+  .cs-scope {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .cs-subhead {
+    font-size: 13px;
+    min-height: 0;
+    height: 21px;
+  }
+  .cs-overview {
+    grid-template-rows: auto minmax(0, 1.03fr) auto minmax(0, 1fr);
+  }
+  .cs-radials button {
+    gap: 1px;
+  }
+  .cs-leg-bank {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .cs-leg-bank button {
+    gap: 6px;
+    box-shadow: inset 0 0 0 1px var(--v8-rule);
+    background: #192530;
+    padding-inline: 7px;
+  }
+  .cs-leg-bank b {
+    font-size: 14px;
+  }
+}
+@container console-sheet (max-height:366px) or ((max-width:688px) and (max-height:438px)) {
+  .cs-overview {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px;
+  }
+  .cs-source.sensor-switch {
+    display: flex;
+  }
+  .cs-overview .cs-subhead,
+  .cs-telemetry[data-motors="false"] .cs-leg-bank,
+  .cs-telemetry[data-motors="true"] .cs-face {
+    display: none;
+  }
+  .cs-source.sensor-switch button {
+    font-size: 13px;
+    min-height: 37px;
+  }
+  .cs-leg-bank button {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-content: center;
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .cs-leg-bank button i {
+    flex: auto;
+    width: 100%;
+    order: 1;
+    height: 5px;
+  }
+  .cs-leg-bank button svg {
+    display: none;
+  }
+  .cs-leg-bank button b {
+    font-size: 13px;
+  }
+  .cs-leg-bank button span {
+    font-size: 12px;
+  }
+  .cs-leg-bank {
+    gap: 5px;
+  }
+}
+@container console-sheet (max-height:245px) {
+  .cs-source.sensor-switch button {
+    min-height: 32px;
+    font-size: 12px;
+  }
+  .cs-overview .cs-face {
+    padding: 3px;
+  }
+  .cs-radials button {
+    gap: 0;
+  }
+  .cs-radials button b {
+    font-size: 13px;
+  }
+  .cs-radials button > span {
+    font-size: 11px;
+  }
+}
+@container console-sheet ((max-width:583px) and (min-height:333px)) or ((max-width:714px) and (min-height:548px)) {
+  .cs-telemetry {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  .cs-scope {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .cs-overview {
+    grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .cs-overview .cs-subhead,
+  .cs-sampling,
+  .cs-readout-bar {
+    display: none;
+  }
+  .cs-telemetry[data-full="true"] {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .cs-leg-bank {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .cs-leg-bank button {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-content: center;
+    box-shadow: inset 0 0 0 1px var(--v8-rule);
+    padding-inline: clamp(6px, 3cqw, 12px);
+    gap: 9px 4px;
+    background: linear-gradient(#1f2e3a, #17212a);
+  }
+  .cs-leg-bank button > i {
+    flex: none;
+    width: 100%;
+    order: 2;
+    height: 7px;
+  }
+  .cs-leg-bank button svg {
+    display: none;
+  }
+  .cs-radials button {
+    gap: 2px;
+    padding-inline: 9px;
+  }
+  .cs-radials button b {
+    font-size: 16px;
+  }
+  .cs-face {
+    gap: 5px;
+  }
+}
+@container console-sheet (max-width:714px) and (min-height:548px) {
+  .cs-readout-bar {
+    display: flex;
+    gap: 10px;
+  }
+  .cs-readout-bar > span {
+    display: block;
+    margin-left: 0;
+  }
+  .cs-scope {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .cs-overview {
+    grid-template-rows: auto minmax(0, 1.3fr) auto minmax(0, 1fr);
+  }
+  .cs-overview .cs-subhead {
+    display: flex;
+    height: 24px;
+  }
+  .cs-overview .cs-subhead > span {
+    font-size: 11px;
+  }
+  .cs-face {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.66fr) minmax(0, 1fr);
+    padding: 6px;
+  }
+  .cs-radials button b {
+    font-size: 16px;
+  }
+  .cs-leg-bank button {
+    font-size: 12px;
+  }
+  .cs-leg-bank button b {
+    font-size: 14px;
+  }
+}
+@container console-sheet (max-width:714px) and (min-height:710px) {
+  .cs-scope {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .cs-sampling {
+    display: flex;
+  }
+  .cs-sampling span small {
+    display: inline;
+  }
+}
+@container console-sheet (max-width:583px) and (max-height:480px) and (min-height:333px) {
+  .cs-overview {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px;
+  }
+  .cs-source.sensor-switch {
+    display: flex;
+  }
+  .cs-overview .cs-subhead,
+  .cs-telemetry[data-motors="false"] .cs-leg-bank,
+  .cs-telemetry[data-motors="true"] .cs-face {
+    display: none;
+  }
+  .cs-leg-bank {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .cs-leg-bank button {
+    flex-wrap: nowrap;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .cs-leg-bank button > i {
+    width: auto;
+    flex: auto;
+    order: 0;
+  }
+  .cs-leg-bank button b {
+    font-size: 13px;
+  }
+  .cs-radials button b {
+    font-size: 14px;
+  }
+}
+@container console-sheet (max-width:353px) or ((max-height:332px) and (max-width:620px)) {
+  .cs-face {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.26fr) minmax(0, 1fr);
+    padding: 3px;
+    gap: 1px;
+  }
+  .cs-radials button {
+    padding-inline: 4px;
+  }
+  .cs-radials button b {
+    font-size: 13px;
+  }
+  .cs-radials button > span,
+  .cs-radials button em {
+    font-size: 11px;
+  }
+  .cs-leg-bank button {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  .cs-leg-bank button b {
+    font-size: 13px;
+  }
+  .cs-readout-bar > span {
+    display: none;
+  }
+}
+@container console-sheet (max-width:293px) and (min-height:481px) {
+  .cs-leg-bank {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .cs-leg-bank button {
+    padding-inline: 7px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .cs-leg-bank button > i {
+    order: 0;
+    flex: 1;
+    width: auto;
+  }
+}
+@container console-sheet (max-width:524px) and (max-height:332px) {
+  .cs-telemetry {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 5px;
+  }
+  .cs-telemetry[data-full="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-overview .ee-horizon,
+  .cs-source svg {
+    display: none;
+  }
+  .cs-overview .cs-face {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A physical actuator is drawn to scale and remains separate from the FK input. */
+.cs-rod {
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+}
+.cs-rod-stack {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.cs-rod-stack .leg-drawing {
+  min-height: 0;
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 13px 15px;
+  gap: 8px;
+}
+.cs-rod-stack .leg-drawing > svg {
+  height: 100%;
+  place-self: center;
+}
+.cs-rod-stack .leg-drawing > div {
+  padding-inline: 2px;
+}
+.cs-rod-stack .leg-drawing > div span {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+@container console-sheet (min-height:371px) and (min-width:645px) {
+  .cs-rod-stack .leg-drawing {
+    grid-template-rows: auto minmax(0, 159px) auto;
+    align-content: space-evenly;
+  }
+}
+@container console-sheet (max-width:362px) {
+  .cs-telemetry .cs-sampling span small,
+  .cs-telemetry .cs-sampling > span svg {
+    display: none;
+  }
+  .cs-telemetry .cs-sampling {
+    gap: 4px;
+  }
+}
+.studio .studio-dialog .sheet-heading .icon-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+.cs-rod-stack .leg-drawing > div {
+  font-size: 12px;
+}
+.cs-rod-stack .leg-drawing header {
+  margin: 0;
+}
+.cs-rod-stack .leg-drawing header button {
+  font-size: 13px;
+}
+.cs-rod-nav,
+.cs-tuning,
+.cs-scene-lock,
+.cs-band {
+  justify-content: space-between;
+}
+.cs-rod-nav button:first-child {
+  background: none;
+  box-shadow: none;
+  color: var(--v8-aqua);
+  border-color: transparent;
+  padding-inline: 7px;
+}
+.cs-rod-targets.sensor-switch button {
+  font: 600 13px var(--mono);
+  min-height: 41px;
+  padding: 0;
+}
+.cs-rod-targets.sensor-switch button[aria-pressed="true"] {
+  color: var(--v8-hot-text);
+  background: #452d22;
+}
+.cs-rod-info {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.cs-rod-info .cs-subhead {
+  height: 40px;
+}
+.cs-rod-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  min-height: 0;
+  min-width: 0;
+  background: linear-gradient(120deg, #0c141c, #0f1821);
+  box-shadow: var(--v8-well);
+  border: 1px solid #31424f;
+  border-radius: 12px;
+}
+.cs-rod-values > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  border-bottom: 1px solid var(--v8-rule);
+  padding-inline: clamp(9px, 2cqw, 19px);
+}
+.cs-rod-values > div:nth-child(odd) {
+  border-right: 1px solid var(--v8-rule);
+}
+.cs-rod-values > div:nth-child(n + 3) {
+  border-bottom: 0;
+}
+.cs-rod-values dt {
+  color: var(--v8-label);
+  font: 500 13px/1.1 var(--sans);
+  white-space: nowrap;
+}
+.cs-rod-values dd {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 550 clamp(18px, 2.9cqw, 24px)/1.12 var(--mono);
+  letter-spacing: -0.04em;
+  color: var(--v8-paper);
+  white-space: nowrap;
+}
+.cs-rod-values > div:first-child dd {
+  color: var(--v8-aqua);
+}
+.cs-rod-values > div:nth-child(2) dd {
+  color: var(--v8-hot-text);
+}
+.cs-rod-values dd em {
+  letter-spacing: 0;
+}
+.cs-ruler {
+  min-width: 0;
+}
+.cs-ruler .ee-setting {
+  min-width: 0;
+  gap: 8px;
+}
+.cs-ruler .ee-setting label {
+  font-size: 14px;
+  white-space: nowrap;
+  font-family: var(--sans);
+}
+.cs-ruler .ee-actual {
+  font-size: 13px;
+}
+.cs-ruler .ee-entry input {
+  font-size: 16px;
+  width: 79px;
+  min-height: 39px;
+}
+.cs-ruler .ee-track {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  margin-top: 7px;
+  gap: 7px;
+}
+.cs-ruler .ee-scale,
+.cs-ruler .ee-nudge {
+  min-height: 42px;
+}
+.cs-ruler .ee-nudge svg {
+  width: 17px;
+  height: 17px;
+}
+.cs-band {
+  white-space: nowrap;
+  font: 500 11px/1.1 var(--mono);
+  padding-inline: 52px;
+  color: var(--v8-dim);
+}
+.cs-band small {
+  font-size: 11px;
+}
+.cs-tuning,
+.cs-scene-lock {
+  min-height: 50px;
+  gap: 12px;
+  margin-top: 13px;
+}
+.cs-tuning > div,
+.cs-scene-lock p {
+  color: #afbecd;
+  font: 500 13px/1.55 var(--sans);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.cs-scene-lock {
+  margin: 0;
+  min-height: 102px;
+}
+.cs-tuning button,
+.cs-scene-lock button {
+  flex: none;
+}
+.cs-tuning > div[data-limit="true"] {
+  color: #ffb08b;
+}
+@container console-sheet (max-height:330px) or (max-width:677px) {
+  .cs-rod-info .cs-subhead {
+    display: none;
+  }
+  .cs-rod-info {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .cs-rod-values > div {
+    padding-inline: 10px;
+  }
+  .cs-rod-values dd {
+    font-size: 17px;
+  }
+  .cs-rod-values dt {
+    font-size: 12px;
+  }
+  .cs-rod-stack .leg-drawing {
+    padding: 6px 9px;
+    gap: 5px;
+  }
+  .cs-rod-stack .leg-drawing header span {
+    font-size: 12px;
+  }
+  .cs-rod-stack .leg-drawing header button {
+    font-size: 12px;
+    min-height: 36px;
+    padding-inline: 8px;
+  }
+  .cs-ruler .ee-dial {
+    padding-top: 0;
+  }
+  .cs-ruler .ee-setting {
+    gap: 5px;
+  }
+  .cs-ruler .ee-setting label {
+    font-size: 13px;
+  }
+  .cs-ruler .ee-setting .ee-actual {
+    font-size: 12px;
+  }
+  .cs-tuning,
+  .cs-scene-lock {
+    gap: 6px;
+  }
+  .cs-tuning button,
+  .cs-scene-lock button {
+    padding-inline: 10px;
+  }
+}
+@container console-sheet (max-width:585px) and (min-height:328px) {
+  .cs-rod {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+  .cs-rod-stack .leg-drawing {
+    padding: 9px 11px;
+    gap: 0;
+  }
+  .cs-rod-nav button {
+    min-height: 39px;
+  }
+  .cs-rod-values dd {
+    font-size: clamp(17px, 5.4cqw, 23px);
+  }
+  .cs-rod-values > div {
+    padding-inline: 4cqw;
+  }
+  .cs-rod[data-readonly="true"] {
+    grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .cs-rod-nav button:first-child {
+    padding-left: 0;
+  }
+}
+@container console-sheet (max-height:302px) or ((max-height:539px) and (max-width:585px)) {
+  .cs-rod {
+    --cs-unit: 6px;
+  }
+  .cs-rod-nav button,
+  .cs-rod-targets.sensor-switch button {
+    font-size: 12px;
+    min-height: 34px;
+  }
+  .cs-rod-nav button {
+    padding-inline: 6px;
+  }
+  .cs-rod-stack .leg-drawing {
+    padding: 5px 8px;
+    gap: 0;
+  }
+  .cs-rod-stack .leg-drawing header button {
+    min-height: 32px;
+    padding: 4px 7px;
+  }
+  .cs-rod-stack .leg-drawing > div {
+    font-size: 11px;
+  }
+  .cs-rod-values > div {
+    gap: 1px;
+    padding-inline: 8px;
+  }
+  .cs-rod-values dd {
+    font-size: 15px;
+  }
+  .cs-rod-values dt {
+    font-size: 11px;
+  }
+  .cs-ruler .ee-track {
+    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    margin-top: 1px;
+    gap: 3px;
+  }
+  .cs-ruler .ee-scale,
+  .cs-ruler .ee-nudge {
+    min-height: 35px;
+  }
+  .cs-ruler .ee-entry input {
+    min-height: 32px;
+    padding: 3px 5px;
+    width: 77px;
+  }
+  .cs-ruler .ee-setting label {
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+  .cs-band {
+    padding-inline: 43px;
+  }
+  .cs-tuning,
+  .cs-scene-lock {
+    margin-top: 4px;
+    min-height: 37px;
+  }
+  .cs-tuning > div,
+  .cs-scene-lock p {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .cs-tuning button,
+  .cs-scene-lock button {
+    min-height: 36px;
+    font-size: 12px;
+  }
+}
+@container console-sheet (max-width:320px) or ((max-width:625px) and (max-height:354px)) {
+  .cs-rod-nav,
+  .cs-rod-nav button {
+    gap: 4px;
+  }
+  .cs-rod-nav button {
+    font-size: 12px;
+  }
+  .cs-ruler .ee-setting .ee-actual {
+    display: none;
+  }
+  .cs-rod-stack .leg-drawing header span svg {
+    display: none;
+  }
+  .cs-rod-stack .leg-drawing header span,
+  .cs-rod-stack .leg-drawing header button {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .cs-rod-stack .leg-drawing > div {
+    font-size: 10px;
+  }
+  .cs-rod-values dd {
+    gap: 3px;
+    font-size: 14px;
+  }
+  .cs-rod-values dd em {
+    font-size: 10px;
+  }
+  .cs-rod-values > div {
+    padding-inline: 7px;
+  }
+  .cs-rod-targets.sensor-switch button {
+    font-size: 11px;
+  }
+  .cs-ruler .ee-setting label {
+    font-size: 12px;
+  }
+  .cs-ruler .ee-setting {
+    justify-content: space-between;
+  }
+}
+@container console-sheet (max-height:217px) or ((max-width:585px) and (max-height:435px)) {
+  .cs-rod-info,
+  .cs-rod-stack {
+    gap: 4px;
+  }
+  .cs-rod-stack .leg-drawing header button {
+    min-height: 30px;
+  }
+  .cs-rod-stack .leg-drawing {
+    padding-block: 4px;
+  }
+  .cs-tuning > div,
+  .cs-scene-lock p {
+    font-size: 11px;
+  }
+  .cs-tuning button {
+    min-height: 32px;
+  }
+  .cs-band {
+    display: none;
+  }
+  .cs-rod-targets.sensor-switch button {
+    min-height: 31px;
+  }
+}
+@container console-sheet (max-height:185px) or ((max-width:585px) and (max-height:388px) and (min-height:328px)) {
+  .cs-rod-info,
+  .cs-rod-stack {
+    gap: 5px;
+  }
+  .cs-rod-nav {
+    display: none;
+  }
+  .cs-rod-stack {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .cs-rod-values dd {
+    font-size: 13px;
+  }
+  .cs-rod-values dt {
+    font-size: 10px;
+  }
+  .cs-rod-values > div {
+    gap: 1px;
+  }
+  .cs-rod-targets.sensor-switch button {
+    min-height: 32px;
+  }
+  .cs-rod-stack .leg-drawing > div {
+    font-size: 10px;
+  }
+}
+
+/* The overview and the single leg occupy one frame. On a taller two-column
+   display the remaining area carries real travel history for this leg. */
+.console-sheet .sheet-body .cs-rod-signal {
+  display: none;
+}
+@container console-sheet (min-height:445px) and (min-width:586px) {
+  .console-sheet .cs-rod-stack {
+    grid-template-rows: auto minmax(0, 1.92fr) minmax(100px, 1fr) auto;
+  }
+  .console-sheet .sheet-body button.cs-rod-signal {
+    display: grid;
+    width: 100%;
+    min-height: 0;
+    min-width: 0;
+    grid-template-rows: 26px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    padding: 7px 13px 11px;
+    color: #c6dae9;
+    border-radius: 12px;
+    background: linear-gradient(142deg, #0d1822, #08121b);
+    border: 1px solid #304655;
+    text-align: left;
+    box-shadow: var(--v8-well);
+  }
+  .cs-rod-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 4px;
+    font: 500 12px/1.25 var(--sans);
+  }
+  .cs-rod-legend span {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .cs-rod-legend span:before {
+    content: "";
+    width: 14px;
+    height: 0;
+    border-top: 2px solid #70eed5;
+  }
+  .cs-rod-legend span + span:before {
+    border-top: 2px dashed #ffa66b;
+  }
+  .cs-rod-legend span + span + span:before {
+    border-top: 2px dotted #b6c8ff;
+  }
+  .cs-rod-signal {
+    container: rod-chart / inline-size;
+  }
+  .cs-rod-legend small {
+    margin-left: auto;
+    font: 500 11px/1 var(--mono);
+    color: #a3b6c6;
+  }
+  .cs-rod-trace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    font: 500 11px/1 var(--mono);
+    color: #a4b9c8;
+    text-align: right;
+  }
+  .cs-rod-trace svg {
+    width: 100%;
+    height: 100%;
+    grid-row: 1/3;
+    grid-column: 1;
+  }
+  .cs-rod-trace span {
+    grid-column: 2;
+  }
+  .cs-rod-trace span:last-child {
+    align-self: end;
+  }
+  .console-sheet .sheet-body button.cs-rod-signal:hover {
+    border-color: #4d8f89;
+  }
+  .cs-rod-info .cs-rod-values dd {
+    font-size: clamp(20px, 3.55cqw, 31px);
+  }
+  .cs-rod-info .cs-rod-values > div {
+    gap: 10px;
+  }
+}
+@container console-sheet (min-height:445px) and (min-width:586px) and (max-width:701px) {
+  .cs-rod-legend {
+    gap: 8px;
+  }
+  .cs-rod-info .cs-rod-values dd {
+    font-size: 19px;
+  }
+}
+
+@container rod-chart (max-width:298px) {
+  .cs-rod-legend {
+    gap: 7px;
+    font-size: 11px;
+  }
+  .cs-rod-legend span {
+    gap: 4px;
+  }
+  .cs-rod-legend span:before {
+    width: 10px;
+  }
+  .cs-rod-legend small {
+    font-size: 10px;
+  }
+}
+@container rod-chart (max-width:252px) {
+  .cs-rod-legend small {
+    display: none;
+  }
+  .cs-rod-legend svg {
+    margin-left: auto;
+  }
+}
+/* Simulation time and the plot's independent A/B hold are deliberately
+   separate. Transport stays beside the stop, including on a short display. */
+.studio .console-sheet .sheet-heading .cs-transport {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  margin-left: auto;
+  min-height: 42px;
+}
+.studio .studio-dialog .sheet-heading .cs-transport + .sheet-stop {
+  margin-left: 0;
+}
+.cs-rod-nav time {
+  color: #8de7da;
+  font: 500 13px var(--mono);
+  white-space: nowrap;
+}
+.cs-readout-bar > .cs-subhead {
+  margin-right: auto;
+}
+@media (max-width: 707px), (max-height: 449px) {
+  .studio .console-sheet .sheet-heading .cs-transport {
+    min-width: 43px;
+    padding: 0 6px;
+  }
+  .studio .console-sheet .sheet-heading .cs-transport span {
+    display: none;
+  }
+}
+@media (max-width: 360px), (max-height: 385px) {
+  .studio .console-sheet .sheet-heading .cs-transport {
+    min-width: 39px;
+    min-height: 39px;
+  }
+  .cs-rod-nav time {
+    font-size: 11px;
+  }
+}
+@media (max-width: 305px) {
+  .studio[data-compact="true"] .console-sheet .sheet-heading:has(.cs-transport) h2 {
+    font-size: 14px;
+  }
+}

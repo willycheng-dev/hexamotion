@@ -1,29 +1,82 @@
-<!doctype html><html lang="zh-Hant"><head><script type="module" src="/reference-entry.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#181b1c"><title>HEXAMOTION · 驗證紀錄</title><link rel="icon" href="/favicon.svg"><style>*{box-sizing:border-box}body{margin:0;background:#151819;color:#e8ebe6;font:16px/1.8 system-ui,"Microsoft JhengHei",sans-serif}main{max-width:940px;margin:auto;padding:36px clamp(18px,5vw,48px) 70px}nav{display:flex;gap:24px;border-bottom:1px solid #424747;padding-bottom:16px}a{color:#ffab80}h1,h2{line-height:1.3}h1{font-size:34px;margin:32px 0 8px}h2{font-size:21px;margin:30px 0 10px}p{margin:8px 0}small{color:#a7b2ad}dl{background:#202426;border:1px solid #3f4746;border-radius:8px;padding:3px 17px}dl>div{display:grid;grid-template-columns:9rem 1fr;gap:15px;padding:12px 0;border-bottom:1px solid #3a4140}dl>div:last-child{border:0}dt{font-weight:700;color:#ffa579}dd{margin:0}code{color:#f3d5bb}li+li{margin-top:7px}@media(max-width:560px){dl>div{grid-template-columns:1fr;gap:2px}}.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}.cases article{padding-bottom:12px;border:1px solid #3d4544;border-radius:6px;overflow:hidden;background:#202526}.cases img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}.scene-link{text-decoration:none}.scene-link strong{display:flex;justify-content:space-between;padding:10px 14px 2px;color:#f2f0eb}.scene-link span{font-size:12px;color:#e3a07e}.cases p{margin:4px 14px;font-size:14px;line-height:1.55}.cases .audio{color:#adc1b7}.cases .audio:before{content:'聲音　';color:#dfab86}</style></head><body><main><nav><a href="/">返回控制艙</a><a href="/docs/index.html">完整系統手冊</a></nav><h1>模擬與操作驗證紀錄</h1><small>HEXAMOTION 3.4 · 工作區整合、直向構圖與控制驗收</small><p>測試使用網站同一套 Rapier 剛體、Stewart 幾何與控制器。在預設幾何下，物理步長為 1/240 秒。測試得到的誤差描述數值求解器，實體平台精度仍需尺寸、負載與感測器量測資料校準。</p>
-<section aria-labelledby="release-audit"><h2 id="release-audit">發布前驗證 · <time datetime="2026-12-09">2026 年 12 月 9 日</time></h2><p>受測原始碼版本：<a href="https://github.com/willycheng-dev/hexamotion/commit/4a477db5783909d345337fe68f00925b29262190"><code>4a477db</code></a>。以 <code>node --import tsx --test tests/*.ts</code> 執行程式測試，50 項通過、0 項失敗。型別檢查、程式碼規則檢查及系統手冊一致性檢查也已通過。</p><p>瀏覽器測試涵蓋桌面 Chromium（1440 × 900）及觸控模擬的手機直向（390 × 844）與橫向（844 × 390）。這些測試不代表實體手機的效能或相容性，也不涵蓋所有瀏覽器。下方工作區與各情境的量測是先前驗證紀錄，不是這次發布前重新量測的數據。</p></section>
-<h2>同一頁切換工作區</h2><p>測試從賽車調整油門，依序進入遊樂場、工程臺並返回。瀏覽器文件與賽車兩個畫布維持同一個實例；原油門指令保留。另在遊樂場投入球體、開啟音效，切回場景時工作臺暫停更新與音效，回到工作臺後繼續。錄影中切區可取回結束錄製的 1280 × 720 WebM。從工具開啟手冊、驗證紀錄和素材來源後可關閉接續操作。</p><p>以 980 × 1840 的直向瀏覽器視窗重現舊遊樂場的 518 × 1713 平台畫布，新版在相同視窗使用 980 × 617 的橫幅畫布，模型置中，實驗控制與量測顯示在下方。390 × 844 的手機視窗量得 390 × 261。瀏覽器回報接近桌面寬度時，直向視窗仍使用橫幅構圖。</p><h2>手機控制艙與工作臺</h2><p>在 Chromium 觸控模擬中，844 × 390 橫向舊控制艙的方向盤從縱座標 580 px 才開始。改版後方向盤與踏板位於 257–382 px；實景、平台與操作盤同時可見。320 × 568 至 1280 × 578 共七種手機視窗均核對文件邊界、兩個 3D 畫布和操作盤範圍，頁面高度均等於視窗高度。1440 × 900 另外核對桌面場景庫。</p><p>手機實際操作包含油門保持與同步轉向、單指和雙指控制、場景分類與搜尋、六腿檢視、放大與返回。進階工作臺另外檢查五種遊樂入口、工程示波、急停／解除及 JSON 下載。觸控選單相容測試涵蓋事件落在按鈕、SVG 或根頁面的位置，同時保留搜尋欄選取及滑鼠右鍵。上述手機紀錄來自瀏覽器裝置模擬。</p><h2>機構與物理</h2><dl>
-<div><dt>逆運動學</dt><dd>在移動底座上測試 120 組姿態，先計算腿長，再反解姿態。最大腿長殘差為 0.033 µm。</dd></div>
-<div><dt>關節閉合</dt><dd>空載機構世界含 15 個剛體與 18 個關節。六軸運動測試中，兩端關節錨點的最大分離量為 3.69 µm。</dd></div>
-<div><dt>負載傳遞</dt><dd>加入 50 kg 偏心配重，六腿穩態推力落在 98 至 175 N。對缸套施加衝量，載台產生 0.134 mm 位移。</dd></div>
-<div><dt>工作臺海浪模式</dt><dd>指定波形下，底座峰值傾角 5.44°，補償載台峰值傾角 0.43°。</dd></div>
-<div><dt>接觸與反彈</dt><dd>球自由落體與解析解的高度差為 0.154 mm，首次反彈時向上速度為 0.827 m/s。鋼球可落在座艙治具表面，切換治具會保留場上的球。</dd></div>
-<div><dt>試體與共振</dt><dd>對 1.4 kg 試體施加 0.20 N·s 衝量，試體相對台面移動 18.64 mm，並帶動載台反應。掃頻在 0.512 Hz 得到 1.33 倍位移響應，接近 1.02 Hz 時為 5.49 倍，增加阻尼後降至 2.83 倍。</dd></div>
-<div><dt>模型細節</dt><dd>中立位的場景單幀約繪製 12 萬個三角形，包含陰影通道。缸套、活塞、台面及活動試體有獨立剛體。固定加工件按總成建模，電纜隨兩端彎曲，螺紋接觸與線纜應力為模型簡化範圍。</dd></div>
-</dl><h2>交通與地震的數值對照</h2><a href="/verification-scenes.webp"><img src="/verification-scenes.webp" alt="四個情境的實際瀏覽器截圖，情境與對應機構並列" width="2016" height="770" style="width:100%;height:auto;border-radius:6px"></a><p>以下結果使用預設台架。在飛行與賽車中，台面以六腿伺服追蹤動感指令。海浪台面追蹤水平，地震試體則能相對台面自由振動。每個情境的三維模型與台架使用同一個模擬時鐘。</p><dl>
-<div><dt>飛機轉彎</dt><dd>右傾時機身與台面分別為 +8.18°、+8.09°，反向後為 −6.12°、−6.11°。另檢查實際 3D 機翼傾斜與地景航向的符號。<a href="/?scene=flight">進入飛行</a></dd></div>
-<div><dt>賽車過彎</dt><dd>在 702.83 m 閉合賽道上，車速從 31.38 降到 10.18 m/s，台面峰值橫滾達 4.13°。前輪依轉向偏轉，輪胎旋轉量跟隨行駛距離。<a href="/?scene=driving">進入賽道</a></dd></div>
-<div><dt>船舶補償</dt><dd>以三組合成湧浪設定底座運動，未使用船舶實測資料，也未計算船體的水動力響應。在這一次模擬中，船身模型的傾角均方根為 3.373°，補償後台面為 0.348°。縮尺底座最大升沉 16.18 mm，單腿行程相對原點最大變化為 45.63 mm。這些是模擬結果，並非實船或實體平台量測。<a href="/?scene=marine">進入海上作業船</a></dd></div>
-<div><dt>樓層側移</dt><dd>同一筆剛體試體相對位移驅動九個樓層。測試中試體峰值為 13.540 mm，90 倍視覺放大後的屋頂峰值為 1.219 m。建築採一階振型，畫面中的曲線為台面 X 向與試體的近四秒量測。<a href="/?scene=seismic">進入地震試驗</a></dd></div></dl>
-<h2>十三種情境的雙視窗與操作</h2><p>從左側現場辨認正在發生的事，再看右側機構如何追蹤指令。下列圖像擷取自各情境的即時 3D 畫面。點選即可進入該情境。</p><div class="cases"><article><a class="scene-link" href="/?scene=flight"><img src="/worlds/previews/flight.webp" alt="" loading="lazy"><strong>飛行座艙<span>開啟 ↗</span></strong></a><p>駕駛盤左右壓桿，拉近抬頭、推遠低頭</p><p class="audio">左右渦扇與風噪隨姿態和負荷變化</p></article><article><a class="scene-link" href="/?scene=driving"><img src="/worlds/previews/driving.webp" alt="" loading="lazy"><strong>車輛動感<span>開啟 ↗</span></strong></a><p>轉動方向盤，以兩支分開的踏板加速或煞車</p><p class="audio">引擎諧波隨車速與檔位改變，輪胎隨側傾與煞車產生摩擦聲</p></article><article><a class="scene-link" href="/?scene=marine"><img src="/worlds/previews/marine.webp" alt="" loading="lazy"><strong>海浪補償<span>開啟 ↗</span></strong></a><p>轉羅盤選浪向，拖動浪峰改變海況</p><p class="audio">浪峰泡沫、柴油機與浮標鐘依波相位變化</p></article><article><a class="scene-link" href="/?scene=seismic"><img src="/worlds/previews/seismic.webp" alt="" loading="lazy"><strong>地震振動台<span>開啟 ↗</span></strong></a><p>拉高震波幅度，向兩側撥震向指針</p><p class="audio">台面與試體運動驅動低頻地鳴和窗框震響</p></article><article><a class="scene-link" href="/?scene=optics"><img src="/worlds/previews/optics.webp" alt="" loading="lazy"><strong>望遠鏡副鏡<span>開啟 ↗</span></strong></a><p>橫擦兩支正交鼓輪，讓焦面光點靠近十字中心</p><p class="audio">天文台山風與副鏡微調馬達</p></article><article><a class="scene-link" href="/?scene=docking"><img src="/worlds/previews/docking.webp" alt="" loading="lazy"><strong>太空對接<span>開啟 ↗</span></strong></a><p>拖動光學捕獲環或點選瞄準位置，偏心小於 3 mm 時自動進給</p><p class="audio">艙內通風、接近提示及對準雙音</p></article><article><a class="scene-link" href="/?scene=rail"><img src="/worlds/previews/rail.webp" alt="" loading="lazy"><strong>鐵路過彎<span>開啟 ↗</span></strong></a><p>以傾角調整器修正車體，再推拉主控桿改車速</p><p class="audio">走行馬達、輪緣音與按里程觸發的接縫聲</p></article><article><a class="scene-link" href="/?scene=cinema"><img src="/worlds/previews/cinema.webp" alt="" loading="lazy"><strong>動感影院<span>開啟 ↗</span></strong></a><p>撥動膠片調片速，用推桿調座椅動感</p><p class="audio">按影片段落合成和聲、風聲與低頻節拍</p></article><article><a class="scene-link" href="/?scene=camera"><img src="/worlds/previews/camera.webp" alt="" loading="lazy"><strong>影像防震<span>開啟 ↗</span></strong></a><p>橫擦兩個鏡筒環，分別調防震增益與手震頻率</p><p class="audio">攝影棚通風及補償馬達</p></article><article><a class="scene-link" href="/?scene=balance"><img src="/worlds/previews/balance.webp" alt="" loading="lazy"><strong>平衡擾動<span>開啟 ↗</span></strong></a><p>從雙足圖向外劃出向量，以方向和長度設定擾動</p><p class="audio">測試開始、復位節拍，以及移動踏台聲</p></article><article><a class="scene-link" href="/?scene=machining"><img src="/worlds/previews/machining.webp" alt="" loading="lazy"><strong>曲面加工<span>開啟 ↗</span></strong></a><p>轉手輪調進給，向外拖或雙指開合調刀路半徑</p><p class="audio">空轉主軸、進給伺服及風扇</p></article><article><a class="scene-link" href="/?scene=vibration"><img src="/worlds/previews/vibration.webp" alt="" loading="lazy"><strong>掃頻試驗<span>開啟 ↗</span></strong></a><p>沿頻譜掃過共振點，用阻尼調整器比較試體響應</p><p class="audio">每次激振峰值驅動機殼和試體共鳴</p></article><article><a class="scene-link" href="/?scene=photonics"><img src="/worlds/previews/photonics.webp" alt="" loading="lazy"><strong>光纖耦合<span>開啟 ↗</span></strong></a><p>在晶片掃描面描路，依量到的功率顏色尋峰</p><p class="audio">功率轉為可聽音高與脈衝密度，協助對位</p></article></div>
-<h2>手勢與聲音驗收</h2><ul>
-<li>在桌面與 390 × 844 觸控模擬視窗逐一進入場景，操作十三套對應儀器，檢查雙視窗可見、操作時平台讀值更新。方向盤與油門可同時輸入。加工手輪可雙指調半徑、抬起其中一指後繼續操作。</li>
-<li>用光纖掃描面調到 100% 模擬耦合功率。太空對接將偏心降至 2.33 mm 時穿過 3 mm 允許進給門檻。暫停時操作面鎖定。</li>
-<li>用實際 Web Audio 逐場渲染立體聲。十三場在運行和恢復時都有輸出，暫停及離場後的場景聲道歸零。另在瀏覽器量測混音後的飛行聲音，暫停前 RMS 0.0698，暫停後為 0，恢復後為 0.0748。讀值為數位振幅。</li>
-<li>逐場檢視實景構圖、機構和遙測，並檢查手機模擬畫面的左右排列、觸控及水平溢位。場內圖像、光路與回饋聲各有簡化，例如加工工具示範圓弧乾跑，人體畫面顯示平台擾動，量測為台架位移。</li>
-</ul><h2>自由操控與進階工作臺</h2><ul>
-<li>拖曳傾斜盤後，實際橫滾達 7.4°，六腿讀值由約 477 mm 分化至 440–503 mm。雙擊與回中命令均可透過同一伺服鏈歸零。</li>
-<li>從台面拖出向量後施加 2.02 N·s 的偏心衝量。另測試定點投球、拖曳投球、單腿檢視、透視、分解與返回組裝。</li>
-<li>先啟動自動置中，球數維持零。從不同位置連投兩球，再清空球體，球數回零且置中控制仍啟用。</li>
-<li>在海浪補償中急停並解除，場景恢復輸入與量測。移動畫布與直接輕點致動器分別觸發環視及檢視器。</li>
-<li>實際在工作臺畫閉合路線、啟用循跡並投球。錄製、停止並下載 1280 × 720 的 3.8 秒 WebM 影片。</li>
-<li>以桌面與 390 × 844 的觸控模擬視窗檢查版面。雙指合成手勢可改變偏航與高度。行動裝置覆蓋來自瀏覽器模擬。</li>
-</ul><h2>重跑驗證</h2><p>在專案目錄執行 <code>pnpm test</code>，可重跑運動學、動力學、多球、投擲、圓周、手繪循跡、挑戰及應用測試。先前這組測試為 19 項通過、0 項失敗；完整測試結果請見上方有日期的發布前驗證。以 <code>pnpm docs:check</code> 檢查手冊與原始碼同步。</p></main></body></html>
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HEXAMOTION · 操作驗證與量測</title><script type="module" src="/reference-entry.js"></script>
+<link rel="stylesheet" href="/docs/print-reader.css"></head>
+<body><header><b>HEXA<i>MOTION</i></b><a href="/?lang=zh-Hant">返回模擬器</a>
+<a href="/docs/index.html?static=1">系統手冊</a>
+<a href="verification.en.html?static=1">English</a></header>
+<div class="frame"><aside aria-label="操作驗證與量測"><details open><summary>目錄</summary>
+<a href="#release-audit">先看船，再看平台</a>
+<a href="#numbers">五個可以重做的實驗</a>
+<a href="#scenes">十三個現場，各做一個動作</a>
+<a href="#play">讓球留下證據</a>
+<a href="#workbench">從現象回到六支致動器</a>
+<a href="#scope">驗收範圍與限制</a>
+<a href="#rerun">重跑測試</a>
+</details></aside><main><h1>操作驗證與量測</h1>
+<section aria-labelledby="release-audit"><h2 id="release-audit">先看船，再看平台</h2>
+<p>先把浪拉高。船頭跟著海面起伏，右邊的台面卻應該盡量保持水平。再換到飛行座艙試一次。這回平台需要跟著飛機傾斜。相同的六支致動器，兩種相反的任務。</p>
+<figure><a href="/docs/figures/marine-zh.jpg"><img src="/docs/figures/marine-zh.jpg" alt="海上作業船與同步平台" width="1440" height="900"></a><figcaption>瀏覽器實景。橘色是船身，青綠色是台面。點一下放大讀值。</figcaption></figure>
+<p><a href="/?scene=marine&amp;lang=zh-Hant">試試海浪補償</a>　·　<a href="/?scene=flight&amp;lang=zh-Hant">換到飛行座艙</a></p>
+</section>
+<section aria-labelledby="numbers"><h2 id="numbers">五個可以重做的實驗</h2>
+<p>以下數字來自預設機構的固定輸入，每秒計算 240 次物理狀態。手指拖曳的起點、速度和時間不同，讀值也會變。RMS 是一段時間內讀值平方平均後開根號，適合比較來回振動的大小。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="操作驗證與量測"><table><thead><tr><th scope="col">案例</th><th scope="col">輸入</th><th scope="col">模擬量測</th></tr></thead><tbody><tr><td>飛行</td><td>橫滾與俯仰分別給 80%、65%，再反向，各 3.5 s</td><td>右傾機身／台面 +8.18°／+8.09°。左傾 −6.12°／−6.11°</td></tr>
+<tr><td>賽車</td><td>右轉 80%、油門 85% 持續 3.5 s，再左轉 80%、煞車 85% 持續 6 s</td><td>車速 31.38 降至 10.18 m/s，後段台面橫滾峰值 4.13°</td></tr>
+<tr><td>海浪補償</td><td>浪向 45%、浪高 75%，觀察到第 11 秒</td><td>船體／台面傾角 RMS 3.373°／0.348°。底座升沉峰值 16.18 mm，腿長最大偏移 45.63 mm</td></tr>
+<tr><td>地震</td><td>沿滑軌激振，震幅 80%，持續 9 s</td><td>試體相對位移峰值 13.536 mm。屋頂視覺放大 90 倍，對應 1.218 場景公尺</td></tr>
+<tr><td>試體掃頻</td><td>比較 0.512 和 1.02 Hz，再加大阻尼</td><td>位移倍率從 1.33 增至 5.49，加大阻尼後降到 2.83</td></tr></tbody></table></div>
+<blockquote>海浪補償的 3.373° 和 0.348° 是同一段時間的均方根傾角。不要拿單張截圖的瞬間值直接比較。地震的屋頂位移經過放大，建築畫面用來解釋試體反應，無法預測實際建物受損情況。</blockquote>
+</section>
+<section aria-labelledby="scenes"><h2 id="scenes">十三個現場，各做一個動作</h2>
+<p>點選照片進入現場，直接在 3D 畫面拖曳。需要示範時，打開手勢教學。聲音由瀏覽器合成，可在現場打開或靜音。</p>
+<div class="cases">
+<article><a class="scene-link" href="/?scene=flight&amp;lang=zh-Hant"><img src="/worlds/views/flight-0.webp" alt="" width="480" height="270" loading="lazy"><strong>飛行座艙<span>試玩 →</span></strong></a>
+<p>壓低左翼，再慢慢回正。從座艙看地平線，對照實際台面橫滾角。</p><p class="audio"><b>聽聽看</b>　雙渦扇的轟鳴和機身兩側的風聲。</p></article>
+<article><a class="scene-link" href="/?scene=driving&amp;lang=zh-Hant"><img src="/worlds/views/driving-0.webp" alt="" width="480" height="270" loading="lazy"><strong>車輛動感<span>試玩 →</span></strong></a>
+<p>進彎前加速，轉向後煞車。觀察平台先平移、再逐漸傾斜。</p><p class="audio"><b>聽聽看</b>　換檔時的引擎轉速變化和輪胎摩擦聲。</p></article>
+<article><a class="scene-link" href="/?scene=marine&amp;lang=zh-Hant"><img src="/worlds/views/marine-0.webp" alt="" width="480" height="270" loading="lazy"><strong>海浪補償<span>試玩 →</span></strong></a>
+<p>拉高浪峰，切到船橋看水平線。比較底座和台面的傾角。</p><p class="audio"><b>聽聽看</b>　柴油機、船舷的碎浪與夜雨。</p></article>
+<article><a class="scene-link" href="/?scene=seismic&amp;lang=zh-Hant"><img src="/worlds/views/seismic-0.webp" alt="" width="480" height="270" loading="lazy"><strong>地震振動台<span>試玩 →</span></strong></a>
+<p>增加震幅，切到樓頂。比較建築位移和試體相對行程。</p><p class="audio"><b>聽聽看</b>　地面低鳴和受震窗框的細碎響聲。</p></article>
+<article><a class="scene-link" href="/?scene=optics&amp;lang=zh-Hant"><img src="/worlds/views/optics-1.webp" alt="" width="480" height="270" loading="lazy"><strong>望遠鏡副鏡<span>試玩 →</span></strong></a>
+<p>轉動副鏡，沿光路找到焦面。試著把星點移到中心。</p><p class="audio"><b>聽聽看</b>　山風和精調馬達。</p></article>
+<article><a class="scene-link" href="/?scene=docking&amp;lang=zh-Hant"><img src="/worlds/views/docking-0.webp" alt="" width="480" height="270" loading="lazy"><strong>太空對接<span>試玩 →</span></strong></a>
+<p>讓兩個接合環同心。偏心小於 3 mm 時，留意軸向間隙是否縮小。</p><p class="audio"><b>聽聽看</b>　艙內風扇與首次對準的雙音。</p></article>
+<article><a class="scene-link" href="/?scene=rail&amp;lang=zh-Hant"><img src="/worlds/views/rail-0.webp" alt="" width="480" height="270" loading="lazy"><strong>鐵路過彎<span>試玩 →</span></strong></a>
+<p>在彎道調整超高補償，從車窗看車廂傾斜，留意橫向加速度。</p><p class="audio"><b>聽聽看</b>　車輪過接縫的節奏與進隧道後的回音。</p></article>
+<article><a class="scene-link" href="/?scene=cinema&amp;lang=zh-Hant"><img src="/worlds/views/cinema-0.webp" alt="" width="480" height="270" loading="lazy"><strong>動感影院<span>試玩 →</span></strong></a>
+<p>加快播放，再切到座椅。找出俯衝瞬間，和平台的升降速度對照。</p><p class="audio"><b>聽聽看</b>　節拍、風聲與段落轉換的和聲。</p></article>
+<article><a class="scene-link" href="/?scene=camera&amp;lang=zh-Hant"><img src="/worlds/views/camera-0.webp" alt="" width="480" height="270" loading="lazy"><strong>影像防震<span>試玩 →</span></strong></a>
+<p>開啟雙路比較，逐步增加防震增益。看殘餘像移還剩幾個像素。</p><p class="audio"><b>聽聽看</b>　攝影棚的通風聲和補償馬達。</p></article>
+<article><a class="scene-link" href="/?scene=balance&amp;lang=zh-Hant"><img src="/worlds/views/balance-0.webp" alt="" width="480" height="270" loading="lazy"><strong>平衡擾動<span>試玩 →</span></strong></a>
+<p>改變擾動方向，從側面看站姿，再看足底壓力中心的估算值。</p><p class="audio"><b>聽聽看</b>　測試節拍與移動踏台。</p></article>
+<article><a class="scene-link" href="/?scene=machining&amp;lang=zh-Hant"><img src="/worlds/views/machining-0.webp" alt="" width="480" height="270" loading="lazy"><strong>曲面加工<span>試玩 →</span></strong></a>
+<p>改變刀路半徑，切到刀尖。對照切削預演和實際輪廓誤差。</p><p class="audio"><b>聽聽看</b>　空載主軸與進給伺服。模擬未施加切削力。</p></article>
+<article><a class="scene-link" href="/?scene=vibration&amp;lang=zh-Hant"><img src="/worlds/views/vibration-0.webp" alt="" width="480" height="270" loading="lazy"><strong>掃頻試驗<span>試玩 →</span></strong></a>
+<p>慢慢掃過 1.02 Hz，再增加阻尼。看試體振幅與平台振幅的比值。</p><p class="audio"><b>聽聽看</b>　激振峰值時的機殼和試體共鳴。</p></article>
+<article><a class="scene-link" href="/?scene=photonics&amp;lang=zh-Hant"><img src="/worlds/views/photonics-0.webp" alt="" width="480" height="270" loading="lazy"><strong>光纖耦合<span>試玩 →</span></strong></a>
+<p>把兩個光斑對齊，再用雙指微調。從功率圖找出峰值。</p><p class="audio"><b>聽聽看</b>　功率越高，音高和脈衝間隔也跟著改變。</p></article>
+</div>
+</section>
+<section aria-labelledby="play"><h2 id="play">讓球留下證據</h2>
+<ol><li><a href="/?panel=free&amp;lang=zh-Hant">進入自由玩</a>，從球盤把木球拖到台面，再試鋼球。看第一次回彈和最後停下來的位置，聽聽碰撞的差異。</li>
+<li><a href="/?panel=path&amp;lang=zh-Hant">畫一條路</a>，啟動循跡。台面上的光帶是目標路線。放慢到四分之一速回看急彎，找出球心偏離目標最多的地方。</li>
+<li><a href="/?maze=tide&amp;lang=zh-Hant">挑戰潮汐閘門</a>。看兩座閘門反向滑動，提前反向輕推台面減速，經過最後一個光圈後在終點停穩 0.6 秒。</li></ol>
+</section>
+<section aria-labelledby="workbench"><h2 id="workbench">從現象回到六支致動器</h2>
+<p><a href="/?panel=engineering&amp;lang=zh-Hant">進入工程臺</a>，先做一次水平平移，再調整橫滾。選一支致動器，在示波器對照目標、伺服命令與實際長度。用 A、B 游標讀出同段時間內的變化。</p><dl><div><dt>固定端</dt><dd>從接頭近景觀察。伸縮桿沿行程滑動，接頭跟著姿態擺動，馬達外殼不該繞自身軸線無故翻轉。</dd></div><div><dt>故障注入</dt><dd>選取 A02 並啟用失效。驅動力與估計電流應歸零。全動力學模式下可觀察失去支撐的反應。運動學模式保留命令位置，顯示估計負載。</dd></div><div><dt>回放</dt><dd>拖回剛才的片段。觀察同一時間的曲線、球速、角度和位移，再回到現場。回看不會改寫正在做的實驗。</dd></div></dl>
+</section>
+<section aria-labelledby="scope"><h2 id="scope">驗收範圍與限制</h2>
+<p class="release-meta"><span>量測版本</span> <b>HEXAMOTION V8</b> <time datetime="2026-12-18">2026-12-18</time></p><ul><li>本機 Chromium 實際操作中英文工作區，包含直向與橫向手機尺寸、平板、桌面、斷點前後和觸控事件。另以 WebKit 和 Firefox 檢查代表性路徑。這些是桌機瀏覽器模擬，沒有量過實機觸感與長時間發熱。</li><li>聲音檢查包含訊號輸出、暫停、靜音和制動。影片容器與音軌取決於瀏覽器編碼能力。系統不支援錄影時，仍可保存靜態畫面。</li><li>這是瀏覽器中的教學模型。切勿將其負載、電流、溫度或急停反應用作實機安全設計依據。</li></ul>
+</section>
+<section aria-labelledby="rerun"><h2 id="rerun">重跑測試</h2>
+<p>取得原始碼後，依手冊第 12 章安裝專案依賴，用第 26 章核對數字。瀏覽器執行環境與個別步驟詳見 <code>visual-qa/README.md</code>。</p>
+<pre><code>pnpm test
+pnpm build
+node visual-qa/run.cjs --full
+node visual-qa/run.cjs --performance
+node visual-qa/run.cjs --engines</code></pre>
+</section>
+</main></div></body></html>

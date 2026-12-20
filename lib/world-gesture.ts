@@ -92,6 +92,61 @@ function pair(
   }
 }
 
+/**
+ * Turn one mouse drag into two contact paths for the same solver used by touch.
+ * Translate for paired slides, turn around the midpoint for yokes and spread
+ * about it for pinches. Keep a real gap so a pinch never swaps the fingers.
+ * The second id belongs only to the solver, never to DOM pointer capture.
+ */
+export class MouseSpan {
+  static readonly partner = -8;
+  private readonly angle: number;
+  private readonly spread: boolean;
+  private readonly horizontal: number;
+  private readonly initial: number;
+  private readonly x: number;
+  private readonly y: number;
+  private previous: GesturePoint;
+  private rotation = 0;
+  private gap: number;
+  constructor(
+    readonly pointer: number,
+    readonly origin: GesturePoint,
+    id: WorldId,
+    extent: Extent,
+  ) {
+    this.previous = origin;
+    this.horizontal = clamp(extent.width * 0.31, 86, 244);
+    const vertical = clamp(extent.height * 0.4, 63, 175);
+    this.spread = isVector(id) || ["camera", "cinema", "machining", "vibration"].includes(id);
+    this.angle = isVector(id)
+      ? vectors[id].angle
+      : ["flight", "driving", "rail", "camera"].includes(id)
+        ? Math.PI / 2
+        : 0;
+    this.initial = this.gap = this.spread
+      ? Math.min(this.horizontal, vertical) + 24
+      : clamp(Math.min(extent.width * 0.27, extent.height * 0.48), 46, 156);
+    const xPad = Math.min(this.initial * 0.5 + 18, extent.width / 2);
+    const yPad = Math.min((this.angle ? this.initial * 0.35 : 0) + 18, extent.height / 2);
+    this.x = clamp(origin.x, xPad, extent.width - xPad);
+    this.y = clamp(origin.y, yPad, extent.height - yPad);
+  }
+  project(p: GesturePoint): [GesturePoint, GesturePoint] {
+    this.rotation += this.angle * clamp((p.x - this.previous.x) / this.horizontal);
+    if (this.spread) this.gap = clamp(this.gap + this.previous.y - p.y, 24, 3 * this.initial);
+    this.previous = p;
+    const x = this.x + (this.angle ? 0 : p.x - this.origin.x);
+    const y = this.y + (this.spread ? 0 : p.y - this.origin.y);
+    const a = (Math.cos(this.rotation) * this.gap) / 2,
+      b = (Math.sin(this.rotation) * this.gap) / 2;
+    return [
+      { x: x - a, y: y - b },
+      { x: x + a, y: y + b },
+    ];
+  }
+}
+
 export function worldKeyCommand(id: WorldId, current: SceneCommand, key: string, fine: boolean) {
   const step = fine ? 0.01 : 0.04;
   const pitch = id === "flight" ? -step : step;

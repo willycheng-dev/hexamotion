@@ -1,6 +1,7 @@
 Original electric regional train, bogies, roof equipment, pantograph, catenary, track, station architecture and artwork for HEXAMOTION.
-Poly Haven CC0: Spruit Sunrise by Greg Zaal; Grass Ground, Gravel Floor, Small Tree 02 and Jacaranda Tree. Their environment, ground materials and reduced vegetation billboards are bundled locally.
-https://polyhaven.com/a/spruit_sunrise
+Poly Haven CC0: Kloppenheim 05 (Pure Sky), Grass Ground, Gravel Floor, Small Tree 02, Shrub 02 and Jacaranda Tree. Their environment, ground materials and reduced vegetation billboards are bundled locally.
+https://polyhaven.com/a/kloppenheim_05_puresky
+https://polyhaven.com/a/shrub_02
 https://polyhaven.com/a/grass_ground
 https://polyhaven.com/a/gravel_floor
 https://polyhaven.com/a/jacaranda_tree

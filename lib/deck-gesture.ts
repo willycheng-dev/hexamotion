@@ -8,12 +8,13 @@ export function bindDeckPush(
   sim: Simulation,
   preview: (line: Line | null) => void,
   feedback: (impulse: number) => void,
+  canvas: HTMLElement = scene.renderer.domElement,
+  disabled: () => boolean = () => false,
 ) {
-  const canvas = scene.renderer.domElement;
   let active: { id: number; start: Vector3; x: number; y: number } | null = null;
   function down(e: PointerEvent) {
-    if (e.button !== 0 || active || sim.paused || sim.estop) return;
-    const hit = scene.localPointer(e);
+    if (disabled() || e.button !== 0 || active || sim.paused || sim.estop) return;
+    const hit = scene.localPointer(e, canvas);
     if (!hit) return;
     const r = sim.geometry.topRadius + 0.043;
     for (let i = 0; i < 6; i++) {
@@ -40,8 +41,8 @@ export function bindDeckPush(
     active = null;
     preview(null);
     if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
-    if (e.type === "pointercancel" || sim.paused || sim.estop) return;
-    const hit = scene.localPointer(e);
+    if (e.type !== "pointerup" || disabled() || sim.paused || sim.estop) return;
+    const hit = scene.localPointer(e, canvas);
     if (!hit) return;
     const force = new Vector3((hit.x - start.x) * 12, (hit.y - start.y) * 12, -0.65);
     force.clampLength(0, 3.5);
@@ -56,11 +57,13 @@ export function bindDeckPush(
   canvas.addEventListener("pointermove", move, true);
   canvas.addEventListener("pointerup", end, true);
   canvas.addEventListener("pointercancel", end, true);
+  canvas.addEventListener("lostpointercapture", end, true);
   return () => {
     canvas.removeEventListener("pointerdown", down, true);
     canvas.removeEventListener("pointermove", move, true);
     canvas.removeEventListener("pointerup", end, true);
     canvas.removeEventListener("pointercancel", end, true);
+    canvas.removeEventListener("lostpointercapture", end, true);
     if (active && canvas.hasPointerCapture(active.id)) canvas.releasePointerCapture(active.id);
     preview(null);
   };

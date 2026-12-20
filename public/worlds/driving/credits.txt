@@ -15,3 +15,5 @@ License: https://polyhaven.com/license
 
 Track layout, circuit structures, track artwork, and race livery created for this simulation.
 
+
+V8: suspension driven by acceleration, separated wheel hubs, track lights and signs, camera feed, wet surface and weather. Trackside plantings re-use CC0 Poly Haven cutouts credited in ../seismic/credits.txt.

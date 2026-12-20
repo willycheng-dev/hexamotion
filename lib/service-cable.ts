@@ -1,77 +1,137 @@
 import * as T from "three";
+import { CableRod } from "./cable-rod";
 
-/** Visually deforms the electrical lead between two strain reliefs, without adding a load to the actuator. */
+const sections = CableRod.count;
+export const jacketRadius = 0.00475;
+export const seatLeadLength = 0.242;
+const nan = () => new T.Vector3(NaN, NaN, NaN);
+
+// Printed once in the jacket's material coordinates. Nothing is projected
+// from the screen, so even the tiny tracer rings stay on the moving cable.
+function printJacket(length: number, index: number) {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#ed611d";
+  ctx.fillRect(0, 0, c.width, c.height);
+  const mm = c.width / (length * 1000);
+  ctx.fillStyle = "#5a3220";
+  for (const offset of [12, 15])
+    ctx.fillRect(offset * mm, 0, mm * (offset === 12 ? 1.45 : 0.65), 128);
+  ctx.fillStyle = "#f5b275";
+  ctx.fillRect((length * 1000 - 13) * mm, 0, mm * 0.9, 128);
+  ctx.fillRect((length * 1000 - 15) * mm, 0, mm * 0.55, 128);
+  ctx.fillStyle = "#532f20";
+  ctx.font = "bold 13px monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const y of [32, 96]) {
+    ctx.fillText("HX-06  /  A0" + (index + 1), c.width * 0.51, y);
+    for (const sign of [-1, 1]) {
+      for (let i = 0; i < 3; i++) ctx.fillRect(c.width * 0.51 + sign * (68 + i * 8), y - 2, 3, 4);
+    }
+  }
+  const texture = new T.CanvasTexture(c);
+  texture.colorSpace = T.SRGBColorSpace;
+  texture.wrapT = T.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/** Sweep the physical lead with a rotation-minimising frame, anchored at the
+ * strain relief. No Frenet frame flips when a bend becomes almost straight. */
 export class ServiceCable extends T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> {
-  private sections = 18;
-  private sides = 7;
-  private p = new T.Vector3();
+  readonly rod: CableRod;
+  private readonly sides: number;
+  private readonly x: Float64Array;
+  private readonly y: Float64Array;
   private tangent = new T.Vector3();
+  private lastT = new T.Vector3();
   private n = new T.Vector3();
   private b = new T.Vector3();
-  private basisUp = new T.Vector3(0, 0, 1);
-  private bend = new T.CubicBezierCurve3();
-  private first = new T.Vector3(NaN, NaN, NaN);
-  private last = new T.Vector3(NaN, NaN, NaN);
-  constructor() {
+  private first = nan();
+  private last = nan();
+  private initial = nan();
+  private vertical = nan();
+  constructor(length: number, index: number, kind: "rig" | "sensor" | "cinema" = "rig") {
     const geometry = new T.BufferGeometry();
+    const marked = kind === "rig" && typeof document !== "undefined";
     const material = new T.MeshStandardMaterial({
-      color: "#ee5b18",
-      metalness: 0.2,
-      roughness: 0.49,
+      color: marked ? "#ffffff" : "#ed611d",
+      metalness: 0.085,
+      roughness: 0.46,
+      map: marked ? printJacket(length, index) : null,
     });
     super(geometry, material);
-    const vertices = (this.sections + 1) * this.sides;
-    geometry.setAttribute(
-      "position",
-      new T.BufferAttribute(new Float32Array(vertices * 3), 3).setUsage(T.DynamicDrawUsage),
+    this.name = "Service lead " + (index + 1);
+    this.rod = new CableRod(length, index % 2 ? 1 : -1, kind === "cinema");
+    this.sides = kind === "rig" ? 16 : 10;
+    const stride = this.sides + 1;
+    this.x = Float64Array.from({ length: stride }, (_, i) =>
+      Math.cos((i * 2 * Math.PI) / this.sides),
     );
-    geometry.setAttribute(
-      "normal",
-      new T.BufferAttribute(new Float32Array(vertices * 3), 3).setUsage(T.DynamicDrawUsage),
+    this.y = Float64Array.from({ length: stride }, (_, i) =>
+      Math.sin((i * 2 * Math.PI) / this.sides),
     );
-    const indices = [];
-    for (let i = 0; i < this.sections; i++)
-      for (let j = 0; j < this.sides; j++) {
-        const a = i * this.sides + j,
-          b = i * this.sides + ((j + 1) % this.sides);
-        indices.push(a, b, a + this.sides, b, b + this.sides, a + this.sides);
+    const vertices = (sections + 1) * stride;
+    for (const attr of ["position", "normal"])
+      geometry.setAttribute(
+        attr,
+        new T.BufferAttribute(new Float32Array(vertices * 3), 3).setUsage(T.DynamicDrawUsage),
+      );
+    const indices = [],
+      uv = [];
+    for (let i = 0; i <= sections; i++)
+      for (let j = 0; j < stride; j++) {
+        uv.push(i / sections, 1 - j / this.sides);
+        if (i === sections || j === this.sides) continue;
+        const a = i * stride + j;
+        indices.push(a, a + 1, a + stride, a + 1, a + stride + 1, a + stride);
       }
     geometry.setIndex(indices);
+    geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     this.frustumCulled = false;
     this.castShadow = true;
+    this.receiveShadow = true;
   }
-  updateAnchors(start: T.Vector3, end: T.Vector3) {
-    if (this.first.distanceToSquared(start) < 1e-10 && this.last.distanceToSquared(end) < 1e-10)
+  updateAnchors(start: T.Vector3, end: T.Vector3, departure: T.Vector3, up: T.Vector3) {
+    if (
+      this.first.distanceToSquared(start) < 1e-14 &&
+      this.last.distanceToSquared(end) < 1e-14 &&
+      this.initial.distanceToSquared(departure) < 1e-14 &&
+      this.vertical.distanceToSquared(up) < 1e-14
+    )
       return;
     this.first.copy(start);
     this.last.copy(end);
-    const curve = this.bend;
-    curve.v0.copy(start);
-    curve.v3.copy(end);
-    curve.v1.copy(start).multiplyScalar(1.16);
-    curve.v1.z = start.z - 0.049;
-    curve.v2.copy(end).multiplyScalar(1.17);
-    curve.v2.z = end.z + 0.042;
+    this.initial.copy(departure);
+    this.vertical.copy(up);
+    const path = this.rod.fit(start, end, departure, up);
     const pos = this.geometry.getAttribute("position"),
       norm = this.geometry.getAttribute("normal");
-    for (let i = 0; i <= this.sections; i++) {
-      const t = i / this.sections;
-      curve.getPoint(t, this.p);
-      curve.getTangent(t, this.tangent);
-      this.n.crossVectors(this.tangent, this.basisUp);
-      if (this.n.lengthSq() < 0.00001) this.n.set(1, 0, 0);
-      this.n.normalize();
-      this.b.crossVectors(this.tangent, this.n).normalize();
-      for (let j = 0; j < this.sides; j++) {
-        const a = (j * 2 * Math.PI) / this.sides,
-          c = Math.cos(a),
-          s = Math.sin(a);
-        const x = this.n.x * c + this.b.x * s,
-          y = this.n.y * c + this.b.y * s,
-          z = this.n.z * c + this.b.z * s;
-        const k = i * this.sides + j,
-          r = 0.0054;
-        pos.setXYZ(k, this.p.x + r * x, this.p.y + r * y, this.p.z + r * z);
+    const { n, b, tangent: t, lastT: q } = this;
+    for (let i = 0; i <= sections; i++) {
+      const p = path[i];
+      t.subVectors(path[Math.min(i + 1, sections)], path[Math.max(i - 1, 0)]).normalize();
+      if (!i) {
+        n.copy(up).addScaledVector(t, -t.dot(up));
+        if (n.lengthSq() < 1e-10) n.set(1, 0, 0).addScaledVector(t, -t.x);
+      } else {
+        const h = -n.dot(t) / Math.max(1e-10, 1 + q.dot(t));
+        n.addScaledVector(t, h).addScaledVector(q, h);
+      }
+      n.normalize();
+      b.crossVectors(t, n).normalize();
+      q.copy(t);
+      for (let j = 0; j <= this.sides; j++) {
+        const c = this.x[j],
+          s = this.y[j];
+        const x = n.x * c + b.x * s,
+          y = n.y * c + b.y * s,
+          z = n.z * c + b.z * s;
+        const k = i * (this.sides + 1) + j;
+        pos.setXYZ(k, p.x + jacketRadius * x, p.y + jacketRadius * y, p.z + jacketRadius * z);
         norm.setXYZ(k, x, y, z);
       }
     }

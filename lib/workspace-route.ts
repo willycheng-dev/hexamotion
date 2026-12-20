@@ -4,7 +4,7 @@ import { locale } from "./locale";
 export const labPanels = ["free", "path", "maze", "challenge", "film", "engineering"] as const;
 export type LabPanel = (typeof labPanels)[number];
 export type SceneId = "manual" | WorldId;
-export type ReferenceKind = "manual" | "verification" | `credits:${WorldId}`;
+export type ReferenceKind = "manual" | "verification" | `credits:${WorldId | "stage"}`;
 export type StudioSheet = "catalog" | "telemetry" | "help" | "tools" | "leg";
 export type WorkspaceRoute = {
   scene: SceneId;
@@ -47,6 +47,7 @@ export function readWorkspaceRoute(url: URL): WorkspaceRoute {
     reference:
       ref === "manual" ||
       ref === "verification" ||
+      ref === "credits:stage" ||
       (ref.startsWith("credits:") && isWorld(ref.slice(8)))
         ? (ref as ReferenceKind)
         : null,

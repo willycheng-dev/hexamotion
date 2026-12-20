@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { Quaternion, Vector3 } from "three";
+import { Mesh, Quaternion, Vector3, type TypedArray } from "three";
 import { actuatorMount } from "../lib/actuator-mount";
 import {
   actuatorDimensions,
@@ -11,7 +11,7 @@ import {
   quaternion,
   type Pose,
 } from "../lib/kinematics";
-import { makeLeg, positionActuator } from "../lib/machined-model";
+import { actuatorPattern, makeLeg, positionActuator } from "../lib/machined-model";
 import { Simulation } from "../lib/simulation";
 
 const sim = await Simulation.create();
@@ -22,7 +22,45 @@ const vector = (p: { x: number; y: number; z: number }) => new Vector3(p.x, p.y,
 const rotation = (q: { x: number; y: number; z: number; w: number }) =>
   new Quaternion(q.x, q.y, q.z, q.w).normalize();
 const mounts = anchors(g).base.map(actuatorMount);
-const models = mounts.map((_, i) => makeLeg(i, g));
+const pattern = actuatorPattern(g);
+const models = mounts.map((_, i) => pattern(i));
+// One set of immutable vertex buffers, six independent finishes and poses.
+// A later rebuild owns new data even for the same nominal dimensions.
+const independent = makeLeg(0, g);
+let bytesReused = 0;
+for (const [i, model] of models.entries()) assert.equal(model.userData.actuator, i);
+for (const part of ["sleeve", "piston", "upper"] as const) {
+  const partOf = (m: typeof independent) =>
+    part === "piston" ? m.piston : m[part].getObjectByName("alloys");
+  const reference = partOf(independent);
+  assert(reference instanceof Mesh);
+  const sample = partOf(models[0]);
+  assert(sample instanceof Mesh);
+  assert.notEqual(reference.geometry, sample.geometry);
+  for (const key of Object.keys(reference.geometry.attributes)) {
+    const data: TypedArray = sample.geometry.getAttribute(key).array;
+    assert.deepEqual(data, reference.geometry.getAttribute(key).array);
+    bytesReused += (models.length - 1) * data.byteLength;
+  }
+  assert.deepEqual(reference.geometry.index?.array, sample.geometry.index?.array);
+  bytesReused += (models.length - 1) * (sample.geometry.index?.array.byteLength ?? 0);
+  const materials = new Set();
+  for (const m of models) {
+    const mesh = partOf(m);
+    assert(mesh instanceof Mesh);
+    assert.equal(mesh.geometry, sample.geometry);
+    assert(!materials.has(mesh.material));
+    materials.add(mesh.material);
+    assert.equal(mesh.material.customProgramCacheKey(), reference.material.customProgramCacheKey());
+    assert.match(mesh.material.customProgramCacheKey(), /polish-/);
+  }
+  sample.material.emissive.set(0xff0000);
+  const neighbor = partOf(models[1]);
+  assert(neighbor instanceof Mesh);
+  assert.equal(neighbor.material.emissive.getHex(), 0);
+  sample.material.emissive.set(0);
+}
+assert(bytesReused > 1_000_000);
 const rodLength = actuatorDimensions(g.maxLength).rod;
 const measures = mounts.map(() => ({
   twistDeg: 0,
@@ -160,4 +198,6 @@ for (const [i, model] of models.entries()) {
   assert(Math.abs(model.quaternion.dot(expected)) > 1 - 1e-12);
 }
 sim.dispose();
-console.log(JSON.stringify({ kinematicPoses: 361, dynamicTicks: 2100, legs: measures }, null, 2));
+console.log(
+  JSON.stringify({ bytesReused, kinematicPoses: 361, dynamicTicks: 2100, legs: measures }, null, 2),
+);

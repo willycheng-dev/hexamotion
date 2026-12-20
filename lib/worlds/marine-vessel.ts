@@ -1,4 +1,5 @@
 import * as T from "three";
+import { stations, sections, widthAt, sheer, edge, hullBelt } from "./hull-profile";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { anchors, DEFAULT_GEOMETRY, HOME } from "../kinematics";
 import type { WorldFrame } from "./types";
@@ -162,75 +163,11 @@ class Metalwork {
   }
 }
 
-// Hull offsets by station, stern to stem. Cross sections flare progressively towards the deck.
-const stations = [
-  [-22, 3.5],
-  [-21, 4.25],
-  [-18, 4.65],
-  [-11, 4.9],
-  [0, 4.92],
-  [7, 4.81],
-  [12, 4.35],
-  [17, 3.1],
-  [20, 1.82],
-  [22, 0.84],
-  [23, 0.17],
-];
-const sections = [
-  [-3.35, 0.055],
-  [-3.05, 0.55],
-  [-2.5, 0.78],
-  [-1.65, 0.9],
-  [-0.36, 0.96],
-  [-0.13, 0.97],
-  [0.1, 0.977],
-  [1.22, 0.985],
-  [2.4, 1],
-  [2.55, 1.006],
-  [2.67, 1.009],
-  [3.05, 1.013],
-];
-function widthAt(x: number) {
-  for (let i = 1; i < stations.length; i++) {
-    if (x <= stations[i][0]) {
-      const [x0, z0] = stations[i - 1],
-        [x1, z1] = stations[i],
-        t = T.MathUtils.clamp((x - x0) / (x1 - x0), 0, 1);
-      return T.MathUtils.lerp(z0, z1, t);
-    }
-  }
-  return 0.17;
-}
-const sheer = (x: number) => Math.max(0, x - 7) ** 1.62 * 0.019 + Math.max(-x - 14, 0) * 0.035;
-function edge(x: number, y: number, widthRatio: number, side: number) {
-  const fore = T.MathUtils.smoothstep(x, 12, 23),
-    aft = 1 - T.MathUtils.smoothstep(x, -22, -15);
-  const yc = (y + 3.35) / 6.4;
-  return v(
-    x + 0.98 * (yc - 0.5) * fore * 3.0 + aft * (1 - yc) * 1.1,
-    y + sheer(x) * yc,
-    widthAt(x) * widthRatio * side,
-  );
-}
 function hull(b: Metalwork) {
   for (const sign of [-1, 1]) {
     // Smooth loft normals across station breaks while retaining each paint band's sharp edge.
     for (let j = 1; j < sections.length; j++) {
-      const coords: number[] = [],
-        idx: number[] = [];
-      for (let i = 0; i < stations.length; i++) {
-        const x = stations[i][0];
-        for (const k of [j - 1, j])
-          coords.push(...edge(x, sections[k][0], sections[k][1], sign).toArray());
-        if (i) {
-          const l = 2 * i;
-          idx.push(l - 2, l, l - 1, l, l + 1, l - 1);
-        }
-      }
-      const g = new T.BufferGeometry();
-      g.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
-      g.setIndex(idx);
-      g.computeVertexNormals();
+      const g = hullBelt(j, sign);
       b.add(g, j <= 4 ? "#963c32" : j <= 6 ? "#303d40" : j === 10 ? "#d58237" : navy);
     }
   }
@@ -323,7 +260,7 @@ function tier(b: Metalwork, x0: number, x1: number, w: number, y0: number, y1: n
     }
   }
 }
-function wheelhouse(b: Metalwork) {
+function wheelhouse(b: Metalwork, glazing: Metalwork) {
   tier(b, -3.8, 10.6, 7.4, 3.02, 5.82);
   tier(b, -2.8, 9.3, 6.7, 5.82, 7.6);
   // Raked bridge windows wrap around the faceted navigation deck.
@@ -343,8 +280,8 @@ function wheelhouse(b: Metalwork) {
   for (let i = 0; i < outline.length; i++) {
     const a = outline[i],
       c = outline[(i + 1) % outline.length];
-    b.panel(at(a, 7.64, 0.98), at(c, 7.64, 0.98), at(c, 8.21, 1), at(a, 8.21, 1), snow);
-    b.panel(
+    glazing.panel(at(a, 7.64, 0.98), at(c, 7.64, 0.98), at(c, 8.21, 1), at(a, 8.21, 1), snow);
+    glazing.panel(
       at(a, 8.21, 1),
       at(c, 8.21, 1),
       at(c, 9.45, 1.055),
@@ -356,10 +293,16 @@ function wheelhouse(b: Metalwork) {
     for (let n = 0; n < div; n++) {
       const k = n / div,
         pt = [T.MathUtils.lerp(a[0], c[0], k), T.MathUtils.lerp(a[1], c[1], k)];
-      b.rod(at(pt, 8.19, 1.006), at(pt, 9.47, 1.061), 0.066, snow);
+      glazing.rod(at(pt, 8.19, 1.006), at(pt, 9.47, 1.061), 0.066, snow);
     }
-    b.panel(at(a, 9.45, 1.105), at(c, 9.45, 1.105), at(c, 9.68, 1.105), at(a, 9.68, 1.105), snow);
-    b.panel(at(a, 9.68, 1.105), at(c, 9.68, 1.105), v(3, 9.69, 0), v(3, 9.69, 0), "#d1d3be");
+    glazing.panel(
+      at(a, 9.45, 1.105),
+      at(c, 9.45, 1.105),
+      at(c, 9.68, 1.105),
+      at(a, 9.68, 1.105),
+      snow,
+    );
+    glazing.panel(at(a, 9.68, 1.105), at(c, 9.68, 1.105), v(3, 9.69, 0), v(3, 9.69, 0), "#d1d3be");
   }
   // Starboard and port companionways, ladders, liferaft canisters and rings.
   for (const s of [-1, 1]) {
@@ -456,10 +399,38 @@ function workingDeck(b: Metalwork) {
   b.rod(v(-6.85, 4.36, -1.94), v(-8.02, 6.23, -1.94), 0.14, steel);
   for (const s of [-1, 1]) {
     // Two forward capstans and hatches.
-    b.rod(v(14.8, 3.5, s * 1.9), v(14.8, 4.26, s * 1.9), 0.35, "#526362");
-    b.rod(v(14.8, 4.23, s * 1.9), v(14.8, 4.35, s * 1.9), 0.47, steel);
+    b.rod(v(14.8, 3.412, s * 2.43), v(14.8, 4.26, s * 2.43), 0.304, "#526362", "metal", 32);
+    b.rod(v(14.8, 4.23, s * 2.43), v(14.8, 4.325, s * 2.43), 0.395, steel, "metal", 28, 0.378);
+    for (let j = 0; j < 5; j++) {
+      b.add(
+        new T.TorusGeometry(0.315, 0.032, 7, 32)
+          .rotateX(-Math.PI / 2)
+          .translate(14.8, 3.883 + j * 0.065, s * 2.43),
+        "#bca474",
+        "dark",
+      );
+    }
+    for (let j = 0; j < 6; j++) {
+      const a = (j / 3) * Math.PI;
+      const x = 14.8 + 0.244 * Math.cos(a),
+        z = s * 2.43 + 0.244 * Math.sin(a);
+      b.rod(v(x, 4.317, z), v(x, 4.355, z), 0.026, "#515656", "metal", 6);
+    }
   }
-  b.box(17.8, 3.95, 0, 2.1, 0.3, 1.45, "#a2aaa0");
+  b.box(17.8, 3.957, 0, 2.16, 0.376, 1.413, "#535c59", "metal", 0.132);
+  b.box(17.8, 4.144, 0, 2.063, 0.061, 1.31, "#9aaba8", "metal", 0.132);
+  b.rod(v(14.55, 3.072, 0.2), v(14.55, 3.602, 0.2), 1.812, "#313f41", "metal", 54);
+  b.rod(v(14.55, 3.589, 0.2), v(14.55, 3.652, 0.2), 1.86, "#d0993f", "paint", 54);
+  for (let j = 0; j < 40; j++) {
+    const a = (Math.PI * j) / 20,
+      z = 0.2 + 1.779 * Math.sin(a),
+      x = 14.55 + 1.779 * Math.cos(a);
+    b.rod(v(x, 3.645, z), v(x, 3.695, z), 0.033, "#474c4d", "metal", 6);
+  }
+  for (let j = 0; j < 3; j++) {
+    const a = 17.19 + 0.61 * j;
+    b.box(a, 4.149 + 0.132 * (a - 17.8), 0, 0.091, 0.081, 1.28, steel, "metal", 0.132);
+  }
 }
 function safetyTender(b: Metalwork) {
   // A rigid-inflatable rescue boat in its davit cradle, with sectional sponsons and outboard.
@@ -603,10 +574,14 @@ function stabilizedObservatory() {
 export function createResearchVessel() {
   const b = new Metalwork();
   hull(b);
-  wheelhouse(b);
+  const cabinSkin = new Metalwork();
+  wheelhouse(b, cabinSkin);
   workingDeck(b);
   safetyTender(b);
   const ship = b.finish();
+  const outerBridge = cabinSkin.finish();
+  outerBridge.name = "Wheelhouse · exterior glass";
+  ship.add(outerBridge);
   nameplate(ship);
   const r = new Metalwork();
   r.box(0, 0, 0, 2.06, 0.16, 0.23, "#e1e4d9");
@@ -616,7 +591,13 @@ export function createResearchVessel() {
   ship.add(radar);
   const observatory = stabilizedObservatory();
   ship.add(observatory.mechanism);
-  return { ship, radar, updateSensor: observatory.update };
+  return {
+    ship,
+    radar,
+    outerBridge,
+    deckRig: observatory.mechanism,
+    updateSensor: observatory.update,
+  };
 }
 export function createWaveBuoy() {
   const b = new Metalwork();

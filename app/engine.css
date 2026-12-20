@@ -1,0 +1,1072 @@
+/* HX-06 · workstation. Side trays own their scroll and resize boundaries. */
+.engineering-mode-v8 {
+  --hx-gutter: clamp(16px, 1.58vw, 38px);
+  --hx-head: 67px;
+  --hx-base: 33px;
+}
+.ee-engine {
+  --ee-corner: 12px;
+}
+.ee-grid {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  min-width: 0;
+}
+.ee-grid[data-ready="false"] {
+  visibility: hidden;
+}
+.ee-slot,
+.ee-grip {
+  position: absolute;
+  box-sizing: border-box;
+}
+.ee-slot {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.ee-slot > .hx-screen {
+  height: 100%;
+  border-radius: var(--ee-corner);
+}
+.ee-grip {
+  display: grid;
+  z-index: 10;
+  place-items: center;
+  touch-action: none;
+  outline-offset: -1px;
+}
+.ee-grip[aria-orientation="vertical"] {
+  cursor: ew-resize;
+}
+.ee-grip[aria-orientation="horizontal"] {
+  cursor: ns-resize;
+}
+.ee-grip::before {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+}
+.ee-grip[aria-orientation="horizontal"]::before {
+  inset: -2px 0;
+}
+.ee-grip > span {
+  position: relative;
+  background: #637a89;
+  border-radius: 7px;
+  box-shadow:
+    0 0 0 1px #02070a,
+    inset 0 1px #aacde22b;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s;
+}
+/* Extend only the grab bar, keeping both neighbours' edge controls usable. */
+.ee-grip > span::after {
+  content: "";
+  position: absolute;
+  inset: -14px -9px;
+}
+.ee-grip[aria-orientation="vertical"] > span::after {
+  inset: -9px -14px;
+}
+.ee-grip[aria-orientation="vertical"] > span {
+  width: 4px;
+  height: clamp(28px, 7%, 48px);
+}
+.ee-grip[aria-orientation="horizontal"] > span {
+  width: clamp(44px, 10%, 66px);
+  height: 4px;
+}
+.ee-grip:is(:focus-visible, :hover, :active) > span {
+  background: var(--v8-hot);
+  box-shadow: 0 0 9px #ff884451;
+}
+/* Leave the centre of the bottom edge to the 32px splitter grip.
+   The tightest layout has only 8px between the two instruments. */
+.ee-grid:has(> .ee-grip[aria-orientation="horizontal"]) .ee-stage .hx-review {
+  padding-block: 2px 12px;
+  min-height: 55px;
+}
+.ee-engine[data-sizing="true"] .ee-slot {
+  pointer-events: none;
+}
+.ee-nav,
+.ee-nav button,
+.ee-panel-tabs,
+.ee-pref-buttons,
+.ee-docks,
+.ee-space-current,
+.ee-watch,
+.ee-gestures,
+.ee-quick,
+.ee-tally,
+.ee-record-box,
+.ee-transcript p,
+.ee-terminal header,
+.ee-terminal form,
+.ee-echo,
+.ee-history,
+.ee-region-tip,
+.ee-suspended {
+  display: flex;
+  align-items: center;
+}
+.ee-nav {
+  min-width: 0;
+  gap: 12px;
+  white-space: nowrap;
+}
+.ee-nav button {
+  padding-inline: 11px;
+  font-size: 14px;
+}
+.ee-nav .ee-switcher,
+.ee-panel-tabs {
+  background: linear-gradient(#202e39, #18232c);
+  border: 1px solid #374958;
+  box-shadow: var(--v8-key);
+  border-radius: 10px;
+}
+.ee-nav .ee-switcher {
+  color: #e1eaf4;
+  padding-inline: 13px;
+}
+.ee-nav .ee-switcher svg:first-child {
+  color: var(--v8-hot-text);
+}
+.ee-nav .ee-switcher svg:last-child {
+  color: #a7b7c3;
+}
+.ee-nav .ee-space-current {
+  display: none;
+  gap: 5px;
+  min-width: 0;
+}
+.ee-nav .ee-pref-buttons {
+  gap: 3px;
+  flex: none;
+}
+.ee-nav .ee-pref-buttons button svg {
+  color: #98aabb;
+}
+.ee-nav .ee-pref-buttons button[aria-pressed="true"] {
+  background: #233444;
+  color: #9beee1;
+}
+.ee-panel-tabs {
+  padding: 2px;
+  gap: 2px;
+  box-shadow: var(--v8-well);
+  background: #0b131b;
+}
+.ee-panel-tabs button {
+  padding: 0 13px;
+  min-height: calc(var(--hx-step) - 6px);
+  border-radius: 7px;
+}
+.ee-panel-tabs button[aria-pressed="true"],
+.ee-docks button[aria-pressed="true"],
+.ee-gestures button[aria-pressed="true"],
+.ee-gestures button.active {
+  color: #ffb489;
+  background: linear-gradient(130deg, #573725, #38251e);
+  box-shadow: inset 0 0 0 1px #915733;
+}
+.ee-layout-settings .ee-docks,
+.ee-layout-settings .ee-pref-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.ee-layout-settings .ee-pref-buttons {
+  grid-template-columns: repeat(2, 1fr);
+}
+.ee-layout-settings :is(.ee-docks, .ee-pref-buttons) button {
+  padding: 9px 5px;
+  min-height: 46px;
+  font-size: 13px;
+  background-color: #1a2835;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  border-radius: 8px;
+  border: 1px solid var(--v8-rule);
+}
+.ee-layout-settings .ee-docks button {
+  flex-direction: column;
+  min-height: 68px;
+}
+.ee-layout-visibility .hx-fly-link svg:last-child {
+  margin-left: auto;
+}
+
+.ee-view .hx-visor {
+  gap: 9px;
+  padding-inline: 11px 6px;
+}
+.ee-watch {
+  font: 550 12px var(--mono);
+  color: #bdcdd9;
+  white-space: nowrap;
+  border-left: 1px solid var(--v8-rule);
+  padding-left: 12px;
+}
+.ee-gestures {
+  gap: 2px;
+  flex: none;
+  padding-left: 4px;
+}
+.ee-gestures button,
+.ee-quick button {
+  min-height: 40px;
+  padding: 0 10px;
+  gap: 5px;
+  border-radius: 7px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.ee-gestures button {
+  color: #c8d6df;
+}
+.ee-quick {
+  min-height: 54px;
+  background: linear-gradient(#17212a, #131c24);
+  padding: 5px 8px;
+  border-top: 1px solid #313f49;
+  gap: 4px;
+}
+.ee-quick button {
+  min-width: 40px;
+  flex: none;
+  font-weight: 550;
+  padding-inline: 10px;
+}
+.ee-quick [data-op="drop"] {
+  color: #ffb78b;
+  background: #38271e;
+  border: 1px solid #805037;
+}
+.ee-quick [data-op="auto"] {
+  color: #9af0df;
+  background: #153434;
+  border: 1px solid #275b54;
+}
+.ee-quick [data-op="auto"][aria-pressed="true"] {
+  color: #0d2a28;
+  background: var(--v8-aqua);
+  border-color: #a7fff1;
+}
+.ee-quick .ee-record-menu {
+  margin-left: auto;
+  color: #efd6d6;
+  border: 1px solid #5c4147;
+  background: #291e26;
+  font: 600 12px/1 var(--mono);
+  gap: 8px;
+}
+.ee-record-menu i,
+.ee-tally i,
+.ee-record-box i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff7e80;
+  box-shadow: 0 0 9px #f34c5f3a;
+}
+.ee-record-menu.is-recording,
+.hx-bench .ee-tally {
+  color: #ffadac;
+  background: #3b1824f5;
+  border: 1px solid #ab4858;
+}
+.ee-record-menu.is-recording i,
+.ee-tally i {
+  animation: ee-record 1.4s infinite alternate;
+}
+.ee-tally {
+  position: absolute;
+  top: 12px;
+  left: 13px;
+  padding: 7px 10px;
+  gap: 8px;
+  border-radius: 7px;
+  pointer-events: none;
+  font: 500 12px var(--mono);
+}
+.ee-tally i {
+  width: 7px;
+  height: 7px;
+}
+.ee-view:has(.ee-tally) .ee-serial {
+  display: none;
+}
+.ee-record-box {
+  gap: 6px;
+  padding: 10px 12px;
+  margin-bottom: 9px;
+  border: 1px solid var(--v8-rule);
+  box-shadow: var(--v8-well);
+  background: #0e171f;
+  border-radius: 9px;
+  justify-content: space-between;
+  font: 500 13px var(--mono);
+}
+.ee-record-box span:first-child {
+  font-family: var(--sans);
+}
+.ee-record-box i {
+  margin-right: 9px;
+}
+.ee-record-box b {
+  font: 600 19px/1.2 var(--mono);
+}
+.ee-serial {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  pointer-events: none;
+  display: grid;
+  gap: 2px;
+  color: #f4f8ff;
+  filter: drop-shadow(0 1px 3px #0006);
+}
+.hx-bench .ee-serial strong {
+  font:
+    italic 700 29px/1.05 StudioCond,
+    Impact,
+    sans-serif;
+  letter-spacing: 0.015em;
+}
+.ee-serial span {
+  font: 500 11px/1.3 var(--mono);
+  opacity: 0.73;
+  letter-spacing: 0.065em;
+}
+.ee-region-tip {
+  position: absolute;
+  bottom: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 11px;
+  background: #0e181fdd;
+  border: 1px solid #5970806e;
+  border-radius: 7px;
+  gap: 7px;
+  color: #cad7e0;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ee-region-tip[data-priority="true"] {
+  color: #ffbb90;
+  background: #2a1d15ed;
+  border-color: #8a5132;
+}
+.ee-suspended {
+  position: absolute;
+  inset: auto 9px 10px;
+  margin: auto;
+  width: max-content;
+  max-width: calc(100% - 18px);
+  gap: 9px;
+  background: #0e1922ed;
+  border: 1px solid #3f525e;
+  box-shadow: var(--v8-key);
+  padding: 10px;
+  border-radius: 10px;
+}
+.ee-suspended span {
+  font-size: 13px;
+  padding-inline: 6px;
+}
+@keyframes ee-record {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+    box-shadow: 0 0 11px #ff6675a6;
+  }
+}
+
+.ee-shade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  z-index: 21;
+  background: #02050947;
+}
+.ee-terminal {
+  position: relative;
+  bottom: 0;
+  width: min(740px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #536575;
+  background: linear-gradient(160deg, #15212bef, #101922fc);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 13px 48px #000b;
+  border-radius: 12px;
+  overflow: hidden;
+  animation: hx-page 0.2s var(--v8-ease);
+}
+.ee-terminal header {
+  font-size: 14px;
+  gap: 8px;
+  padding: 5px 8px 5px 16px;
+  border-bottom: 1px solid var(--v8-rule);
+}
+.ee-terminal header > svg {
+  color: var(--v8-aqua);
+}
+.ee-terminal small {
+  font: 500 12px var(--mono);
+  color: #8cabc0;
+}
+.ee-terminal header button {
+  margin-left: auto;
+  width: 39px;
+  height: 39px;
+  border: 1px solid var(--v8-rule);
+  border-radius: 7px;
+}
+.ee-transcript {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 15px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #071016a8;
+  touch-action: pan-y;
+}
+.ee-transcript p {
+  align-items: baseline;
+  gap: 10px;
+  padding-block: 4px;
+  color: #c5d2de;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ee-transcript time {
+  font: 500 12px var(--mono);
+  color: #91a6b7;
+}
+.ee-transcript .warning {
+  color: #ffc28f;
+}
+.ee-transcript .critical {
+  color: #ff9198;
+}
+.ee-history {
+  padding: 8px 11px;
+  gap: 7px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-x;
+  flex-shrink: 0;
+}
+.ee-history button {
+  font: 500 12px var(--mono);
+  min-height: 36px;
+  padding: 0 9px;
+  color: #bdcede;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #1d2c38;
+  border-radius: 7px;
+  border: 1px solid #33495a;
+}
+.ee-terminal form {
+  padding: 5px 10px 12px;
+  gap: 8px;
+}
+.ee-terminal form b {
+  position: absolute;
+  left: 22px;
+  font: 700 18px var(--mono);
+  color: var(--v8-aqua);
+}
+.ee-terminal form input {
+  background: #0a131b;
+  padding: 8px 11px 8px 30px;
+  border: 1px solid #415769;
+  flex: 1;
+  min-width: 0;
+  border-radius: 9px;
+  color: var(--v8-paper);
+  font: 500 16px/1.4 var(--mono);
+  height: 44px;
+  outline: 0;
+}
+.ee-terminal form input:focus {
+  border-color: var(--v8-aqua);
+}
+.ee-terminal .ee-echo {
+  font: 500 13px var(--mono);
+  color: #ffae85;
+  gap: 8px;
+  padding: 2px 14px;
+  overflow-wrap: anywhere;
+}
+.ee-terminal .ee-echo[data-ok="true"] {
+  color: var(--v8-aqua);
+}
+
+@media (hover: hover) {
+  .ee-nav button:hover,
+  .ee-pref-buttons button:hover,
+  .ee-gestures button:not(:disabled):hover,
+  .ee-quick button:hover:not(:disabled),
+  .ee-history button:hover {
+    color: white;
+    background-color: #283b48;
+    box-shadow: inset 0 0 0 1px #557287;
+  }
+}
+@media (max-width: 1095px), (max-height: 680px) {
+  .engineering-mode-v8 {
+    --hx-head: 54px;
+    --hx-gutter: 9px;
+    --hx-base: 25px;
+  }
+}
+@media (orientation: portrait), (max-height: 620px), (max-width: 728px) {
+  .engineering-mode-v8 {
+    --hx-head: 54px;
+    --hx-gutter: 8px;
+    --hx-base: 8px;
+  }
+}
+@media (max-width: 370px), (max-height: 480px) {
+  .engineering-mode-v8 {
+    --hx-head: 47px;
+    --hx-gutter: 5px;
+    --hx-base: 5px;
+  }
+  .ee-engine {
+    --ee-corner: 9px;
+  }
+}
+@container hx-top (max-width:1110px) {
+  .ee-nav {
+    gap: 8px;
+  }
+  .ee-nav .ee-pref-buttons.direct {
+    display: none;
+  }
+  .ee-nav .ee-panel-tabs button {
+    font-size: 13px;
+  }
+}
+@container hx-top (max-width:883px) {
+  .ee-nav .ee-panel-tabs button {
+    padding-inline: 9px;
+  }
+  .ee-nav .ee-switcher {
+    padding-inline: 7px;
+    gap: 2px;
+  }
+}
+@container hx-top (max-width:752px) {
+  .ee-nav {
+    gap: 5px;
+  }
+  .ee-nav .ee-panel-tabs button {
+    padding-inline: 6px;
+  }
+  .ee-nav .ee-panel-tabs button span {
+    display: none;
+  }
+}
+@container hx-top (max-width:555px) {
+  .ee-engine .instant-sound {
+    display: none;
+  }
+}
+@container hx-top (min-width:465px) and (max-width:544px) {
+  .hx-bench .ee-engine .hx-brake .brake-full {
+    display: none;
+  }
+  .hx-bench .ee-engine .hx-brake .brake-short {
+    display: inline;
+  }
+  .ee-nav .ee-switcher > svg:last-child {
+    display: none;
+  }
+}
+@container hx-top (max-width:464px) {
+  .ee-engine .hx-brake span {
+    display: none;
+  }
+  .ee-nav .ee-switcher {
+    padding: 0 5px;
+  }
+  .ee-nav .ee-switcher > svg:last-child {
+    display: none;
+  }
+  .ee-nav .ee-panel-tabs button {
+    min-width: 36px;
+  }
+}
+@container hx-top (max-width:368px) {
+  .ee-nav .ee-panel-tabs,
+  .ee-switcher > .ee-space-icon {
+    display: none;
+  }
+  .ee-nav .ee-space-current {
+    display: flex;
+  }
+  .ee-nav .ee-switcher {
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .ee-nav .ee-switcher > svg:last-child {
+    display: block;
+  }
+}
+@container hx-top (max-width:292px) {
+  .ee-nav .ee-switcher {
+    padding-inline: 5px;
+    gap: 0;
+  }
+  .ee-nav .ee-switcher .ee-space-current svg {
+    display: none;
+  }
+}
+@container hx-monitor (max-width:933px) {
+  .ee-view .ee-watch {
+    display: none;
+  }
+  .ee-gestures button {
+    padding: 0 7px;
+  }
+}
+@container hx-monitor (max-width:800px) {
+  .ee-view .hx-led {
+    display: none;
+  }
+}
+@container hx-monitor (max-width:586px) {
+  .ee-view .hx-visor {
+    gap: 4px;
+    min-height: 46px;
+    padding: 2px 5px;
+  }
+  .ee-gestures button {
+    min-width: 38px;
+    padding: 0 5px;
+    min-height: 38px;
+  }
+  .ee-quick button {
+    font-size: 12px;
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .ee-quick {
+    gap: 3px;
+    min-height: 48px;
+    padding: 3px 7px;
+  }
+  .ee-suspended span {
+    display: none;
+  }
+}
+@container hx-monitor (max-width:470px) {
+  .ee-gestures button span {
+    display: none;
+  }
+  .ee-gestures {
+    padding-left: 0;
+    gap: 1px;
+  }
+  .ee-quick [data-op="drop"] span,
+  .ee-quick .ee-record-menu span {
+    display: none;
+  }
+  .ee-quick button {
+    min-width: 39px;
+  }
+  .ee-region-tip {
+    font-size: 11px;
+  }
+}
+@container hx-monitor (max-width:335px) {
+  .ee-quick button span {
+    display: none;
+  }
+  .ee-quick,
+  .ee-view .hx-visor {
+    padding-inline: 3px;
+  }
+  .ee-quick button {
+    min-width: 36px;
+  }
+  .ee-quick {
+    gap: 2px;
+    min-height: 43px;
+    padding-block: 1px;
+  }
+  .ee-quick .ee-record-menu {
+    margin-left: 0;
+  }
+}
+@container hx-monitor (max-height:272px) {
+  .ee-view .hx-visor {
+    min-height: 37px;
+    padding-block: 0;
+  }
+  .ee-view .hx-visor button,
+  .ee-view .hx-screen .rig-tools .open-meter,
+  .hx-bench .ee-view .open-meter {
+    min-height: 36px;
+  }
+  .ee-quick {
+    min-height: 40px;
+    padding-block: 0;
+  }
+  .ee-quick button {
+    min-height: 37px;
+  }
+}
+@container hx-monitor (max-height:205px) {
+  .ee-view .ee-quick {
+    display: none;
+  }
+  .ee-suspended {
+    bottom: 6px;
+    padding: 5px;
+  }
+  .ee-suspended .hx-key,
+  .ee-suspended .hx-primary {
+    font-size: 12px;
+    padding-inline: 7px;
+    min-height: 38px;
+  }
+}
+@container render-space (max-width:450px) or (max-height:305px) {
+  .ee-serial,
+  .ee-region-tip:not([data-priority="true"]) {
+    display: none;
+  }
+  .ee-region-tip {
+    bottom: 7px;
+    padding: 4px 8px;
+  }
+}
+@container render-space (max-width:276px) {
+  .ee-region-tip {
+    font-size: 10px;
+  }
+  .ee-region-tip svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ee-engine * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@container hx-monitor (max-width:267px) {
+  .ee-view .hx-visor button,
+  .hx-bench .ee-view .hx-visor .open-meter {
+    min-width: 34px;
+    padding: 0;
+  }
+  .ee-view .hx-visor {
+    padding-inline: 2px;
+  }
+  .ee-quick button {
+    min-width: 33px;
+    padding-inline: 3px;
+  }
+  .ee-quick {
+    gap: 1px;
+  }
+  .ee-quick .ee-record-menu {
+    min-width: 32px;
+  }
+}
+@container hx-monitor (max-width:246px) {
+  .ee-view .hx-viewset .ee-focus-stage {
+    display: none;
+  }
+  .ee-quick .ee-record-menu {
+    margin-left: auto;
+  }
+}
+
+.hx-bench .ee-resume {
+  position: absolute;
+  z-index: 4;
+  bottom: 10px;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 9px;
+  min-height: 39px;
+  padding-inline: 16px;
+  white-space: nowrap;
+  border: 1px solid #66c7b990;
+  background: #142928f2;
+  color: var(--v8-aqua);
+  box-shadow: var(--v8-key);
+  font-size: 13px;
+}
+.hx-bench .ee-resume:where(:hover, :focus-visible) {
+  color: #fff;
+  background: #20443f;
+}
+@container render-space (max-height:185px) {
+  .hx-bench .ee-resume {
+    bottom: 4px;
+    left: 6px;
+    translate: none;
+    padding-inline: 9px;
+    min-height: 33px;
+    font-size: 12px;
+  }
+}
+
+/* Fold the camera controls down the two sides when two horizontal
+   strips would consume most of the stage on a small square display. */
+@container hx-monitor (max-height:143px) and (max-width:450px) {
+  .ee-view .hx-render {
+    grid-row: 1/3;
+    margin-inline: min(40px, calc((100cqw - 217px) /2));
+  }
+  .ee-view .hx-review {
+    grid-row: 3;
+  }
+  .ee-view .hx-visor {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    pointer-events: none;
+    align-items: flex-start;
+    background: none;
+    box-shadow: none;
+  }
+  .ee-view .hx-visor .ee-gestures,
+  .ee-view .hx-visor .hx-viewset {
+    flex-direction: column;
+    gap: 0;
+    pointer-events: auto;
+    justify-content: flex-start;
+    background: #121d26fa;
+    border-radius: 6px;
+    width: 40px;
+  }
+  .ee-view .hx-visor button,
+  .ee-view .hx-visor .rig-tools .open-meter {
+    height: clamp(33px, 33.3cqh, 40px);
+    min-height: 0;
+    width: 40px;
+    min-width: 0;
+  }
+  .ee-view .hx-visor .ee-focus-stage {
+    position: absolute;
+    left: 0;
+    top: min(66.66cqh, 80px);
+  }
+  .ee-view .ee-serial,
+  .ee-view .ee-watch,
+  .ee-view .hx-shot {
+    display: none;
+  }
+}
+@container hx-monitor (max-height:108px) and (max-width:450px) {
+  .ee-view .hx-visor .ee-focus-stage {
+    display: none;
+  }
+}
+@container hx-monitor (max-height:99px) and (max-width:450px) {
+  .ee-view .hx-visor .hx-viewset {
+    display: grid;
+    grid-template-columns: 40px 40px;
+    width: 80px;
+  }
+  .ee-view .hx-render {
+    margin-left: clamp(0px, 100cqw - 217px, 40px);
+    margin-right: clamp(0px, 100cqw - 257px, 80px);
+  }
+}
+
+/* Short square webviews. Free the header's height for the stage and
+   readouts. Dock choice and transport still have their full touch area. */
+@media (max-width: 441px) and (max-height: 387px) {
+  .hx-bench .hx-bay.ee-engine:not([data-expanded="true"]) {
+    grid-template-rows: minmax(0, 1fr) var(--hx-base);
+    grid-template-columns: minmax(0, 1fr) 43px;
+    padding-top: 4px;
+    column-gap: 4px;
+  }
+  .hx-bay.ee-engine:not([data-expanded="true"]) > .hx-mast {
+    grid-area: 1/2;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2px;
+    min-height: 0;
+  }
+  .hx-bay.ee-engine .ee-grid {
+    grid-area: 1/1;
+  }
+  .hx-bay.ee-engine > .hx-status {
+    grid-column: 1/3;
+  }
+  .hx-bay.ee-engine .bench-actions {
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+  }
+  .hx-bay.ee-engine .ee-nav .ee-switcher {
+    gap: 0;
+  }
+  .hx-bay.ee-engine .hx-mast .ee-switcher > .ee-space-icon {
+    display: block;
+  }
+  .hx-bay.ee-engine .hx-mast .ee-switcher :is(.ee-space-current, svg:last-child) {
+    display: none;
+  }
+  .hx-bay.ee-engine .hx-mast :is(.ee-nav, .bench-actions) button {
+    width: 42px;
+    min-width: 0;
+    min-height: 39px;
+    margin: 0;
+    padding-inline: 0;
+  }
+}
+
+/* Returning to the paired readout must remain possible even with the
+   input tray collapsed. Avoid showing a redundant absolute session clock. */
+.ee-view .ab-offset {
+  color: #c9dae7;
+  white-space: nowrap;
+  font: 500 12px/1.25 var(--mono);
+}
+.ee-view .ab-access {
+  color: #86eed9;
+  min-height: 39px;
+  min-width: 38px;
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 0 7px;
+  background: #19302f;
+  pointer-events: auto;
+}
+@container hx-top (max-width:292px) {
+  .ee-nav .ee-switcher {
+    gap: 4px;
+  }
+}
+@container hx-monitor (max-width:340px) {
+  .ee-view .ab-offset {
+    font-size: 11px;
+    letter-spacing: -0.03em;
+  }
+  .ee-view .ab-access span {
+    display: none;
+  }
+}
+@container hx-monitor (max-width:274px) {
+  .ee-view .ab-offset {
+    display: none;
+  }
+}
+/* Both layers share the actual image rows. The transport owns row 3,
+   including variable divider padding, so it cannot sit under a camera key. */
+@container hx-monitor (max-height:224px) and (max-width:540px) {
+  .ee-view[data-stage="replay"] .hx-render {
+    grid-area: 1/1/3/2;
+    margin-inline: min(41px, max(0px, (100cqw - 150px) / 2));
+  }
+  .ee-view[data-stage="replay"] .hx-review {
+    grid-area: 3/1/4/2;
+  }
+  .ee-view[data-stage="replay"] > .hx-visor {
+    container: replay-edges / size;
+    grid-area: 1/1/3/2;
+    position: relative;
+    inset: auto;
+    z-index: 4;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    display: grid;
+    gap: 0;
+    grid-template: repeat(2, minmax(0, 1fr)) / 40px 40px minmax(0, 1fr) 40px 40px;
+    place-items: center;
+    pointer-events: none;
+  }
+  .ee-view[data-stage="replay"] .hx-visor .hx-viewset {
+    display: contents;
+    pointer-events: none;
+  }
+  .ee-view[data-stage="replay"] .hx-visor .rig-tools {
+    grid-area: 1/1;
+  }
+  .ee-view[data-stage="replay"] .hx-visor .hx-camera {
+    grid-area: 1/5;
+  }
+  .ee-view[data-stage="replay"] .hx-visor .hx-overlays {
+    grid-area: 2/5;
+  }
+  .ee-view[data-stage="replay"] .hx-visor :is(.ee-focus-stage, .ab-access) {
+    grid-area: 2/1;
+  }
+  .ee-view[data-stage="replay"] .hx-visor .hx-viewset > button,
+  .ee-view[data-stage="replay"] .hx-visor .rig-tools .open-meter,
+  .ee-view[data-stage="replay"] .hx-visor .ab-access {
+    position: static;
+    display: inline-flex;
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+    width: 39px;
+    height: min(44px, 49cqh);
+    padding: 0;
+    background: #192633;
+    border-radius: 7px;
+    pointer-events: auto;
+  }
+  .ee-view[data-stage="replay"] .hx-visor :is(.ab-access, .open-meter[aria-expanded="true"]) {
+    background: #18342f;
+    color: var(--v8-aqua);
+  }
+  .ee-view[data-stage="replay"] > .hx-visor :is(.ab-offset, .hx-shot, .hx-led, .ab-access span),
+  .ee-view[data-stage="replay"] .hx-visor .hx-viewset > .hx-shot,
+  .ee-view[data-stage="replay"] .hx-visor .open-meter :is(span, svg:last-child),
+  .ee-view[data-stage="replay"] .hx-visor:has(.ab-access) .hx-viewset > .ee-focus-stage {
+    display: none;
+  }
+}
+@container replay-edges (height < 76px) {
+  .ee-view[data-stage="replay"] .hx-visor .hx-viewset > button,
+  .ee-view[data-stage="replay"] .hx-visor .rig-tools .open-meter,
+  .ee-view[data-stage="replay"] .hx-visor .ab-access {
+    height: min(43px, 100cqh);
+    grid-row: 1/3;
+  }
+  .ee-view[data-stage="replay"] .hx-visor .rig-tools {
+    grid-row: 1/3;
+  }
+  .ee-view[data-stage="replay"] .hx-visor .hx-overlays {
+    grid-column: 4;
+  }
+  .ee-view[data-stage="replay"] .hx-visor :is(.ee-focus-stage, .ab-access) {
+    grid-column: 2;
+  }
+}

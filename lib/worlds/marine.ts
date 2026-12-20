@@ -1,6 +1,13 @@
+import { stormLight } from "./squall";
+import { source as soundAt } from "./acoustics";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import type { WorldView } from "./types";
+import { defaultView, type Optics, type WorldView } from "./types";
+import { frame as exterior, cabin, portrait } from "./shot";
+import { sensorRig } from "./stabilized-sensor";
+import { offshore } from "./offshore";
+import { waterlineProfile } from "./hull-profile";
+import { underwater } from "./marine-optics";
 import { createResearchVessel, createWaveBuoy } from "./marine-vessel";
 import { sampleVesselWave, SEA_SWELLS, VESSEL_HEAVE_SCALE } from "./wave-field";
 
@@ -8,11 +15,27 @@ const media = "/worlds/marine/";
 const sunDirection = new T.Vector3(-0.654, 0.752, -0.081).normalize();
 const skySampling = `
 uniform sampler2D uSky;
-uniform float uSkyReady;
+uniform float uSkyReady,uStorm,uFlash,uCloud;
+vec3 stormColor(vec3 c,vec3 ray){
+ float gray=dot(c,vec3(.277,.63,.093));
+ vec3 shade=vec3(.016,.037,.072)+pow(max(gray,.01),2.6)*vec3(.158,.237,.327);
+ // A colder break in the cloud bank puts the distant hulls in relief.
+ float altitude=smoothstep(.0,.6,ray.y);
+ vec3 rim=vec3(.048,.081,.128)*pow(max(.0,dot(ray,normalize(vec3(.97,.09,-.31)))),5.8);
+ shade+=rim*(.69+.92*gray)*(1.-smoothstep(.0,.37,abs(ray.y)));
+ shade*=1.-.53*altitude;
+ float light=pow(max(0.,dot(ray,normalize(vec3(-.35,.26,-.69)))),6.);
+ shade+=uFlash*(.08+light*1.64)*vec3(.45,.656,.85);
+ return mix(c,shade,uStorm);
+}
 vec3 readSky(vec3 ray) {
   ray=normalize(ray);
   vec2 uv=vec2(0.08+atan(ray.z,ray.x)/6.2831853,0.5+asin(clamp(ray.y,-1.0,1.0))/3.14159265);
+  uv.x+=.00041*uCloud;
   vec3 photograph=texture2D(uSky,uv).rgb;
+  vec3 daylight=photograph*vec3(.939,.996,1.094);
+  daylight*=mix(vec3(1.),vec3(.53,.707,.858),smoothstep(.0,.447,ray.y));
+  photograph=stormColor(daylight,ray);
   vec3 gradient=mix(vec3(.61,.71,.76),vec3(.14,.35,.59),smoothstep(-.03,.72,ray.y));
   return mix(gradient,photograph,uSkyReady);
 }`;
@@ -24,6 +47,14 @@ const coefficients = SEA_SWELLS.map(
 ).join("\n");
 const waveGLSL = `
 uniform float uTime,uGain,uDir;
+float seaHash(vec2 p){
+ vec3 q=fract(vec3(p.xyx)*vec3(.1193,.1385,.1263));q+=dot(q,q.yzx+16.137);
+ return fract((q.x+q.y)*q.z);
+}
+float detail(vec2 p){
+ vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(seaHash(a),seaHash(a+vec2(1,0)),f.x),mix(seaHash(a+vec2(0,1)),seaHash(a+1.),f.x),f.y);
+}
 void swell(vec2 p,out float h,out vec2 g){h=0.;g=vec2(0.);${coefficients}}
 void shortWave(vec2 p,vec2 k,float freq,float amplitude,float phase,inout float h,inout vec2 g) {
   float a=dot(p,k)-freq*uTime+phase;
@@ -40,13 +71,23 @@ void crossingSeas(vec2 p, inout float h,inout vec2 g) {
   shortWave(p,d*.54-q*.28,2.37,.16,2.4,ch,dg);
   shortWave(p,d*.15+q*.72,2.69,.11,.72,ch,dg);
   shortWave(p,d*.90+q*.48,3.17,.078,4.44,ch,dg);
+  shortWave(p,d*1.4-q*.17,3.762,.048,.15,ch,dg);
+  shortWave(p,d*.48-q*2.2,4.74,.037,2.61,ch,dg);
+  float run=clamp((19.-p.x)/38.,0.,1.);
+  float beam=4.83*(1.-.883*smoothstep(7.5,23.4,p.x));
+  float reach=abs(p.y)-beam-run*run*1.6;
+  float bow=smoothstep(-24.,-7.,p.x)*(1.-smoothstep(21.,24.,p.x));
+  float shoulder=exp(-reach*reach*.69)*bow;
+  float crest=.582+.186*sin(p.x*1.5+uTime*2.406)+.091*cos(p.x*2.38-uTime);
+  ch+=shoulder*crest;
+  dg.y-=shoulder*crest*reach*sign(p.y)*1.382;
   h+=ch*local;g+=dg*local;
 }
 `;
 // Concentrate vertices near the vessel and the camera. The rings span the photographed horizon.
 function radialSurface() {
-  const rings = 128,
-    steps = 224,
+  const rings = 152,
+    steps = 279,
     position: number[] = [0, 0, 0],
     indices: number[] = [];
   for (let r = 1; r <= rings; r++) {
@@ -84,6 +125,7 @@ varying vec3 vPos;
 varying vec4 vMirror;
 ${waveGLSL}
 ${skySampling}
+${underwater}
 uniform sampler2D uWind;
 uniform sampler2D tDiffuse;
 uniform float uWindReady;
@@ -97,25 +139,37 @@ void main(){
   vec2 p=vPos.xz;
   vec2 flow=vec2(sin(uDir),cos(uDir));
   mat2 crossWind=mat2(.84,-.542,.542,.84);
-  vec2 refraction=.65*vec2(sin(p.y*.12+p.x*.058+uTime*.19),cos(p.x*.12-p.y*.067-uTime*.23));
-  vec3 n1=texture2D(uWind,(p+refraction)*.026-flow*uTime*.016).rgb;
-  vec3 n2=texture2D(uWind,crossWind*(p+1.5*refraction)*.072+flow*uTime*.025).rgb;
+  vec2 windWarp=.65*vec2(sin(p.y*.12+p.x*.058+uTime*.19),cos(p.x*.12-p.y*.067-uTime*.23));
+  vec3 n1=texture2D(uWind,(p+windWarp)*.026-flow*uTime*.016).rgb;
+  vec3 n2=texture2D(uWind,crossWind*(p+1.5*windWarp)*.072+flow*uTime*.025).rgb;
   vec3 n3=texture2D(uWind,p*.21+vec2(uTime*.038,-uTime*.025)).rgb;
-  vec2 ripple=(n1.rg-.5)*.64+crossWind*(n2.rg-.5)*.37+(n3.rg-.5)*.16;
+  vec2 q=(p+crossWind*windWarp*2.25)*vec2(.281,.453);
+  vec2 d=vec2(detail(q+.76*flow*uTime),detail(crossWind*q*2.41-uTime*.58));
+  vec2 ripple=(n1.rg-.5)*.47+crossWind*(n2.rg-.5)*.36+(n3.rg-.5)*.24;
+  ripple+=(d-.5)*(.132+uStorm*.163);
   ripple*=uWindReady*(.55+.63*uGain)*(1.-smoothstep(95.,1450.,depth));
   vec3 normal=normalize(vec3(-g.x-ripple.x,1.,-g.y-ripple.y));
   vec3 viewDir=normalize(cameraPosition-vPos);
   vec3 reflectDir=reflect(-viewDir,normal);reflectDir.y=abs(reflectDir.y);
   vec3 reflection=readSky(reflectDir);
-  float nv=max(0.,dot(viewDir,normal));
-  float fresnel=.028+.872*pow(1.-nv,4.3);
+  float nv=clamp(dot(viewDir,normal),0.,1.);
+  vec3 ray=refract(-viewDir,normal,eta);
+  float fresnel=surfaceFresnel(nv,clamp(-dot(ray,normal),.001,1.));
   float diffuse=clamp(dot(normal,uSun)*.7+.2,0.,1.);
   float crest=smoothstep(-.85,1.3,h);
-  vec3 volume=mix(vec3(.006,.039,.063),vec3(.016,.141,.169),crest*.55+diffuse*.35);
+  vec3 volume=mix(vec3(.0027,.018,.035),vec3(.011,.113,.152),crest*.55+diffuse*.35);
+  float scatter=pow(max(0.,dot(-viewDir,uSun))+.093,3.4);
+  volume+=vec3(.014,.126,.119)*scatter*crest;
+  volume*=1.-uStorm*(.663-.323*uFlash);
+  vec3 vessel=(uHullSpace*vec4(vPos,1.)).xyz;
+  vec3 crossSection=hullLookup(vessel.xy);
+  float lit=(.293+.667*diffuse+.18*n1.b)*mix(1.,.186+.39*uFlash,uStorm);
+  volume=throughSea(volume,vessel,ray,crossSection,lit,footprint);
   vec3 water=mix(volume,reflection*.81,fresnel);
-  // Hull extinction and approximate hull reflection directly underneath the waterline.
-  float side=abs(p.y);
-  float beam=4.7*(1.-.65*smoothstep(8.,21.,p.x));
+  // The wash follows the moving waterline, including the roll and pitch
+  // of the entire vessel and the asymmetric flare towards the bow.
+  float side=abs(vessel.z);
+  float beam=crossSection.x;
   float hullRange=smoothstep(-26.,-17.,p.x)*(1.-smoothstep(19.,26.,p.x));
   float hullShade=exp(-pow(max(side-beam,0.)*.33,1.2))*hullRange;
   water*=1.-hullShade*.42;
@@ -125,23 +179,35 @@ void main(){
   vec2 distortion=vec2(normal.x*.037+normal.z*.019,normal.z*.080);
   vec3 shipReflection=texture2D(tDiffuse,clamp(projected+distortion,.001,.999)).rgb;
   float nearVessel=exp(-max(side-beam,0.)*.085)*smoothstep(-36.,-20.,p.x)*(1.-smoothstep(17.,32.,p.x));
-  water=mix(water,shipReflection*.69,nearVessel*(.34+.38*fresnel));
+  water=mix(water,shipReflection*.69,nearVessel*(.142+.623*fresnel));
   vec3 halfDir=normalize(viewDir+uSun);
   float glint=pow(max(dot(halfDir,normal),0.),330.);
-  water+=vec3(1.,.90,.67)*glint*1.9;
+  vec3 lobe=mix(vec3(1.7,1.51,1.166),vec3(.262,.411,.664),uStorm);
+  water+=lobe*(glint*2.33+.27*pow(max(dot(halfDir,normal),0.),56.));
+  // Near the bridge, the moving crest breaks up the warm spill from the work lights.
+  vec2 offset=vec2(p.x-1.6,p.y);
+  float pool=exp(-dot(offset,offset*vec2(.0062,.0354)));
+  water+=uStorm*vec3(.21,.113,.044)*pool*(.29+1.36*d.x)*(.51+abs(normal.x)+abs(normal.z));
   // Windswept breakers and the fragmented seam of white water beside the ship.
-  float windCrest=smoothstep(.14,.29,dot(g+ripple,flow))*smoothstep(.28,1.15,h);
-  float network=smoothstep(.26,.79,max(n1.b*.95,n2.b*.76));
-  float whitecaps=windCrest*network*(.3+.6*uGain);
-  float shoulder=abs(side-beam-.53-.28*sin(p.x*.84-uTime*1.5));
-  float contact=exp(-shoulder*.93);
-  float bowWash=hullRange*contact*(.14+.94*network)*(.78+.22*sin(p.x*1.45+p.y*2.-uTime));
-  float astern=clamp((-p.x-17.)/27.,0.,1.);
-  float wakeLine=abs(side-(4.2+astern*4.8+.45*sin(p.x*.8+uTime)));
-  float wake=exp(-wakeLine*1.40)*smoothstep(0.,.14,astern)*(1.-smoothstep(.35,1.,astern))*network*.8;
-  float foam=clamp(whitecaps+bowWash+wake,0.,.86);
-  water=mix(water,vec3(.66,.79,.79),foam);
-  float haze=1.-exp(-depth*.00087);
+  vec2 wind=(p+windWarp*1.37)+flow*(uTime*.47);
+  float froth=detail(wind*.883)*.29+detail(wind*2.53)*.274+detail(wind*6.77)*.216+detail(wind*12.11)*.108+d.y*.112;
+  float windCrest=smoothstep(.145,.357,dot(g+ripple,flow))*smoothstep(.153,1.12,h);
+  float network=smoothstep(.384,.684,froth+.053*n1.r);
+  float whitecaps=windCrest*network*(.116+.771*uGain+.478*uStorm);
+  float run=clamp((19.-p.x)/38.,0.,1.);
+  float shoulder=abs(side-beam-.15-run*run*1.6-.24*sin(p.x*.84-uTime*1.5));
+  float contact=exp(-shoulder*.614);
+  float bowWash=hullRange*crossSection.z*contact*(.11+1.52*network)*(.8+.21*sin(p.x*1.45+p.y*2.-uTime));
+  float astern=clamp((-p.x-16.)/48.,0.,1.);
+  float edge=abs(side-(4.82+astern*11.88+.548*sin(p.x*.743+uTime)+1.8*(d.x-.5)));
+  float fade=smoothstep(.0,.09,astern)*(1.-smoothstep(.29,1.,astern));
+  float wake=fade*(exp(-edge*.84)+.67*exp(-abs(side-2.26)*.38))*network;
+  float buoyDist=abs(length(p-vec2(-26.5,6.5))-1.62);
+  float foam=clamp(whitecaps+bowWash+wake+exp(-buoyDist*1.18)*network,0.,.953);
+  vec3 aerated=mix(vec3(.019,.19,.182),vec3(.74,.859,.836),smoothstep(.006,.798,foam+.3*froth));
+  aerated*=mix(1.,.224+.334*uFlash,uStorm)*(.54+.645*diffuse);
+  water=mix(water,aerated,foam*(1.-smoothstep(.65,4.4,footprint)));
+  float haze=1.-exp(-depth*(.00073+uStorm*.00111));
   vec3 horizon=readSky(normalize(vec3(-viewDir.x,.018,-viewDir.z)));
   vec3 distantWater=mix(vec3(.025,.11,.15),horizon*.80,.64);
   water=mix(water,distantWater,smoothstep(4.,30.,footprint)*.80);
@@ -172,7 +238,13 @@ export function createMarineWorld(manager?: T.LoadingManager): WorldView {
   });
   wind.wrapS = wind.wrapT = T.RepeatWrapping;
   wind.anisotropy = 4;
-  const shared = { uSky: { value: sky }, uSkyReady: skyReady };
+  const shared = {
+    uSky: { value: sky },
+    uSkyReady: skyReady,
+    uStorm: { value: 0 },
+    uFlash: { value: 0 },
+    uCloud: { value: 0 },
+  };
   const skyMat = new T.ShaderMaterial({
     uniforms: shared,
     side: T.BackSide,
@@ -191,6 +263,8 @@ export function createMarineWorld(manager?: T.LoadingManager): WorldView {
   const u = {
     ...shared,
     uWind: { value: wind },
+    uBreadth: { value: waterlineProfile() },
+    uHullSpace: { value: new T.Matrix4() },
     uWindReady: windReady,
     uTime: { value: 0 },
     uDir: { value: 0.6 },
@@ -221,7 +295,13 @@ export function createMarineWorld(manager?: T.LoadingManager): WorldView {
     buoy = createWaveBuoy();
   scene.add(vessel.ship, buoy);
   vessel.ship.name = "R/V Aurelia";
-  scene.add(new T.HemisphereLight(0xc8e1f3, 0x477077, 1.35));
+  const kit = offshore(scene, vessel.ship, buoy, camera);
+  let detailed: ReturnType<typeof sensorRig> | undefined;
+  const diffuse = new T.HemisphereLight(0xc7e7ff, 0x427886, 1.35);
+  scene.add(diffuse);
+  const haze = new T.FogExp2(0xdde1e7, 0.00168);
+  scene.fog = haze;
+  const optics: Optics = { light: sunDirection, flare: 0.31, bloom: 0.144 };
   const sun = new T.DirectionalLight(0xffe8ca, 2.8);
   sun.position.copy(sunDirection).multiplyScalar(65);
   sun.castShadow = true;
@@ -241,15 +321,41 @@ export function createMarineWorld(manager?: T.LoadingManager): WorldView {
   const fill = new T.DirectionalLight(0x94c6e5, 0.55);
   fill.position.set(-31, 12, -28);
   scene.add(fill);
-  const gaze = new T.Vector3(),
-    orientation = new T.Euler(0, 0, 0, "ZXY");
+  const orientation = new T.Euler(0, 0, 0, "ZXY");
   const buoyX = -26.5,
     buoyZ = 6.5;
   return {
     scene,
     camera,
-    update(frame, aspect) {
-      const { t } = frame;
+    optics,
+    sources: [
+      soundAt(vessel.ship, 33, -11, 1.06, 0),
+      soundAt(vessel.ship, 26, 19, 0.33, 1.849),
+      soundAt(buoy, 36, 0, 1.16, 0),
+    ],
+    update(frame, aspect, prefs = defaultView) {
+      const { t } = frame,
+        night = prefs.variant === 1;
+      const narrow = portrait(aspect);
+      // A diffuse sheet of lightning fades in over 0.4 s. No rapid flashes.
+      const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const flash = night && !quiet ? stormLight(t) : 0;
+      u.uCloud.value = t;
+      u.uFlash.value = flash;
+      u.uStorm.value = +night;
+      diffuse.intensity = night ? 0.43 + flash * 0.39 : 1.04;
+      sun.intensity = night ? 0.617 + flash * 1.97 : 2.361;
+      sun.color.set(night ? 0x94cfff : 0xffebca);
+      fill.intensity = night ? 0.19 : 0.47;
+      scene.environmentIntensity = night ? 0.18 : 0.665;
+      haze.color.set(night ? 0x1f3049 : 0x9cadbe);
+      haze.density = night ? 0.00199 : 0.00146;
+      optics.bloom = night ? 0.249 : 0.171;
+      optics.exposure = night ? (prefs.camera === 1 ? 1.23 : 1.09) : 1.01;
+      optics.warmth = night ? -0.061 : 0;
+      optics.precipitation = night ? (prefs.camera === 1 ? (quiet ? 0 : 0.91) : 0.449) : 0;
+      optics.flare = night ? 0.085 : 0.31;
+      optics.aperture = 0.078;
       u.uTime.value = t;
       u.uGain.value = frame.waveHeight;
       u.uDir.value = frame.waveDirection;
@@ -258,27 +364,74 @@ export function createMarineWorld(manager?: T.LoadingManager): WorldView {
       vessel.ship.position.y = shipY;
       orientation.set(frame.baseRoll, 0, -frame.basePitch, "ZXY");
       vessel.ship.quaternion.setFromEuler(orientation);
-      vessel.updateSensor(frame, vessel.ship.quaternion);
+      vessel.ship.updateWorldMatrix(true, false);
+      u.uHullSpace.value.copy(vessel.ship.matrixWorld).invert();
+      const close = prefs.camera === 2;
+      if (close && !detailed) detailed = sensorRig(vessel.ship);
+      vessel.deckRig.visible = !close;
+      vessel.outerBridge.visible = prefs.camera !== 1;
+      if (detailed) {
+        detailed.mount.visible = close;
+        if (close) detailed.update(frame);
+      }
+      if (!close) vessel.updateSensor(frame, vessel.ship.quaternion);
       vessel.radar.rotation.y = t * 1.85;
       const b = sampleVesselWave(t, frame.waveHeight, frame.waveDirection, buoyX, buoyZ);
       buoy.position.set(buoyX, b.height, buoyZ);
       buoy.rotation.set(b.roll, 0, -b.pitch, "ZXY");
-      const distance = Math.max(1, 1.68 / aspect);
-      camera.position.set(
-        35 * distance + 0.74 * Math.sin(t * 0.105),
-        14.3 * distance + 0.48 * Math.sin(t * 0.69),
-        47 * distance + 0.65 * Math.cos(t * 0.12),
-      );
-      gaze.set(2.3, 5 + 0.14 * Math.sin(t * 0.63), 0);
-      camera.lookAt(gaze);
-      if (camera.aspect !== aspect) {
-        camera.aspect = aspect;
-        camera.updateProjectionMatrix();
+      optics.wiper = kit.update(frame, prefs, aspect, quiet);
+      switch (prefs.camera) {
+        case 1:
+          optics.focus = 18;
+          optics.aperture = 0;
+          break;
+        case 2:
+          cabin(
+            camera,
+            aspect,
+            vessel.ship,
+            [11.13, 6.168 + 0.259 * narrow, 3.631 + 1.46 * narrow],
+            [3.42, -1.005 - 0.235 * narrow, -3.431 - 1.46 * narrow],
+            46 + 23 * narrow,
+          );
+          optics.focus = 4.91 + 1.21 * narrow;
+          optics.aperture = 0.34;
+          break;
+        case 3:
+          optics.focus = exterior(
+            camera,
+            aspect,
+            [38.4 + Math.sin(t * 0.14), 4.84 + shipY * 0.72, 17.5 + 6.5 * narrow],
+            [5.34, 5.235 + shipY * 0.56, 0],
+            37,
+            1.363,
+          );
+          optics.aperture = 0.163;
+          break;
+        default:
+          optics.focus = exterior(
+            camera,
+            aspect,
+            [
+              29.1 + 2.3 * Math.sin(t * 0.158) + 16 * narrow,
+              13.7 + 0.5 * Math.sin(t * 0.69) + 6.87 * narrow,
+              45 + 0.69 * Math.cos(t * 0.176),
+            ],
+            [2.341, 5.01 + 0.165 * Math.sin(t * 0.704), 0],
+            32.75,
+            1.576,
+            -0.076 * narrow,
+          );
       }
+      const target = water.getRenderTarget();
+      const w = prefs.tier === 2 ? 688 : prefs.tier === 1 ? 416 : 192;
+      if (target.width !== w) target.setSize(w, Math.round(w / 1.56));
     },
     dispose() {
+      kit.dispose();
       sky.dispose();
       wind.dispose();
+      u.uBreadth.value.dispose();
       sun.shadow.dispose();
       water.getRenderTarget().dispose();
     },

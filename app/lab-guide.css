@@ -1,0 +1,275 @@
+.guide-demo .guide-steps {
+  padding: clamp(18px, 3.5cqw, 44px);
+  gap: 23px;
+  justify-content: center;
+}
+.guide-steps > * {
+  flex-shrink: 0;
+}
+.guide-number {
+  font: 600 55px/1 var(--mono);
+  letter-spacing: -0.08em;
+  color: var(--v8-hot-text);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.guide-number small {
+  font: 500 17px var(--mono);
+  letter-spacing: 0;
+  color: #8daabb;
+}
+.guide-text {
+  min-height: 198px;
+  animation: hx-page 0.24s var(--v8-ease);
+}
+.guide-text h3,
+.guide-pages,
+.guide-shortcuts > div,
+.guide-sources {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide-text h3 {
+  font-size: 23px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.guide-text h3 svg {
+  color: var(--v8-aqua);
+}
+.guide-text p {
+  font-size: 16px;
+  margin-top: 11px;
+  color: #bdcdd8;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.ee-dialog .guide-demo .guide-arrows {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  gap: 5px;
+  justify-content: center;
+}
+.ee-dialog .guide-demo .guide-arrows .hx-key {
+  padding-inline: 0;
+  min-width: 0;
+}
+.guide-arrows .guide-pages {
+  justify-content: center;
+}
+.guide-arrows .guide-pages button {
+  min-width: 0;
+  flex-shrink: 1;
+}
+.guide-pages {
+  gap: 2px;
+}
+.guide-pages button {
+  width: 35px;
+  height: 38px;
+  border-radius: 6px;
+}
+.guide-pages i {
+  display: block;
+  width: 25px;
+  height: 4px;
+  border-radius: 3px;
+  background: #3c5262;
+}
+.guide-pages button[aria-pressed="true"] i {
+  background: var(--v8-hot);
+}
+.ee-dialog .guide-info {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 34%);
+  padding: clamp(18px, 3.5cqw, 44px);
+  gap: clamp(21px, 4cqw, 65px);
+}
+.guide-info > section,
+.guide-info > aside,
+.guide-shortcuts {
+  display: grid;
+  align-content: start;
+  gap: 19px;
+}
+.guide-info .lab-title {
+  border-bottom: 1px solid var(--lab-rule);
+  padding-bottom: 14px;
+  min-height: 39px;
+}
+.guide-info .lab-title h3 {
+  font-size: 19px;
+}
+.guide-info p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #b8cbd9;
+}
+.guide-info p + .lab-title {
+  margin-top: 13px;
+}
+.guide-shortcuts {
+  gap: 8px;
+}
+.guide-shortcuts > div {
+  font-size: 14px;
+  gap: 16px;
+  color: #bfced9;
+}
+.guide-shortcuts kbd {
+  min-width: 95px;
+  text-align: center;
+  background: #24333f;
+  border: 1px solid #3d5161;
+  box-shadow: var(--v8-key);
+  color: #e8f5fc;
+  border-radius: 7px;
+  padding: 7px 9px;
+  white-space: nowrap;
+}
+.guide-sources {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.guide-sources a {
+  font-size: 13px;
+  color: #74d6d2;
+}
+@container lab-surface (max-width:945px) or (max-height:580px) {
+  .guide-demo .guide-steps {
+    padding: var(--lab-pad);
+    gap: 15px;
+  }
+  .guide-demo .guide-text {
+    min-height: 147px;
+  }
+  .guide-demo .guide-text h3 {
+    font-size: 19px;
+  }
+  .guide-demo .guide-text p {
+    font-size: 14px;
+  }
+  .guide-demo .guide-number {
+    font-size: 34px;
+  }
+  .guide-info :is(aside, section) {
+    gap: 12px;
+  }
+  .guide-info .lab-title h3 {
+    font-size: 16px;
+  }
+  .guide-info .lab-title {
+    padding-bottom: 8px;
+  }
+  .guide-info .guide-shortcuts {
+    gap: 5px;
+  }
+  .guide-info .guide-shortcuts > div {
+    font-size: 13px;
+    gap: 12px;
+  }
+  .guide-info .guide-shortcuts kbd {
+    min-width: 74px;
+    padding: 4px 7px;
+  }
+  .guide-info section > p {
+    font-size: 14px;
+  }
+}
+@container lab-surface (max-width:699px) {
+  .ee-dialog .guide-info {
+    padding: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 21px;
+  }
+  .guide-info .guide-shortcuts > div {
+    font-size: 13px;
+  }
+  .guide-info > section {
+    gap: 14px;
+  }
+  .guide-info > aside {
+    padding-bottom: 15px;
+  }
+  .guide-demo .guide-number {
+    display: none;
+  }
+  .guide-demo .guide-text {
+    min-height: 100px;
+  }
+  .guide-demo .guide-text p {
+    font-size: 14px;
+    line-height: 1.57;
+  }
+}
+@container lab-surface (max-height:426px) or (max-width:385px) {
+  .guide-demo .guide-steps {
+    gap: 8px;
+    padding: 12px;
+  }
+  .guide-demo .guide-number {
+    display: none;
+  }
+  .guide-demo .guide-text h3 {
+    font-size: 17px;
+    gap: 7px;
+  }
+  .guide-demo .guide-text h3 svg {
+    width: 18px;
+    height: 18px;
+  }
+  .guide-demo .guide-text {
+    min-height: 0;
+  }
+  .guide-demo .guide-text p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 6px;
+  }
+  .guide-demo .guide-pages button {
+    width: 29px;
+  }
+  .guide-demo .guide-pages button i {
+    width: 21px;
+  }
+  .ee-dialog .guide-demo .guide-steps :is(.hx-primary, .hx-key) {
+    min-height: 38px;
+    font-size: 13px;
+  }
+}
+@container lab-surface (max-width:459px) and (max-height:575px) {
+  .ee-dialog .guide-demo {
+    grid-template-rows: minmax(0, 1fr) min(54%, 247px);
+  }
+}
+@container lab-surface (max-height:260px) or ((max-width:459px) and (max-height:480px)) {
+  .guide-demo .guide-steps {
+    gap: 6px;
+    padding: 8px;
+  }
+  .guide-demo .guide-steps .guide-text p {
+    margin-top: 5px;
+    font-size: 12.5px;
+    line-height: 1.43;
+  }
+  .guide-demo .guide-steps .guide-text h3 {
+    font-size: 16px;
+  }
+  .guide-demo .guide-steps .guide-arrows {
+    gap: 5px;
+  }
+  .guide-demo .guide-pages button {
+    width: 27px;
+  }
+  .ee-dialog .guide-demo .guide-steps :is(.hx-primary, .hx-key) {
+    min-height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-text {
+    animation: none;
+  }
+}

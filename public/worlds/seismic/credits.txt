@@ -1,5 +1,5 @@
 HEXAMOTION · Seismic building
-Original nine-storey assembly, furnishings and structural motion. Storey displacement follows the measured Rapier specimen in a first-mode illustration. Floor surfaces, street furniture and reference mast are original.
+Original nine-storey assembly, furnishings and structural motion. The front elevation follows the first mode of the measured specimen. The X-brace view uses a nine-degree-of-freedom shear building driven by measured deck acceleration. Floor surfaces, street furniture and reference mast are original.
 
 Textured architectural parts adapted from Modular Urban Apartments Facade, Poly Haven · CC0.
 https://polyhaven.com/a/modular_urban_apartments_facade
@@ -9,8 +9,10 @@ https://polyhaven.com/a/wide_street_02
 https://polyhaven.com/a/asphalt_04
 https://polyhaven.com/a/concrete_wall_006
 
-Vegetation cutouts use rendered views of these Poly Haven assets.
+V7 vegetation cutouts bundled in the source archive used these Poly Haven assets. V8 uses procedural trees, limbs, leaves and ground cover.
 https://polyhaven.com/a/tree_small_02
 https://polyhaven.com/a/jacaranda_tree
 https://polyhaven.com/a/shrub_02
 https://polyhaven.com/license
+
+V8 uses a geometry simplification pass on the provided CC0 apartment modules. The original 12 embedded material maps remain in use. The district, laboratory, roof instrument, storey drift and axial stress display are original to HEXAMOTION. The structural models are for teaching and cannot establish building safety.

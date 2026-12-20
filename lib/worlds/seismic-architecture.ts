@@ -2,12 +2,38 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
+// Vary room blinds and window temperatures by bay. Address everything in
+// floor-local coordinates so a moving window never swims across the texture.
+const glazing: T.MeshStandardMaterial["onBeforeCompile"] = (program) => {
+  program.vertexShader =
+    "varying vec3 panePos;\n" +
+    program.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\npanePos=position;panePos.y+=floor((modelMatrix[3].y+1.)/3.32)*3.32;",
+    );
+  program.fragmentShader =
+    "varying vec3 panePos;\n" +
+    program.fragmentShader.replace(
+      "#include <emissivemap_fragment>",
+      `
+   #include <emissivemap_fragment>
+   vec2 aperture=vec2((panePos.x+panePos.z)*.3333,panePos.y/3.32);
+   vec2 q=floor(aperture);
+   float room=fract(21.773*fract(.233*q.x+.772*q.y));
+   float linen=smoothstep(.7*room+.12,.7*room+.14,fract(aperture.y));
+   float slat=.67+.23*smoothstep(.29,.33,fract(panePos.y*6.));
+   float strip=smoothstep(.62,.69,fract(aperture.y))*(1.-smoothstep(.71,.74,fract(aperture.y)));
+   vec3 light=mix(vec3(.038,.067,.103),vec3(.359,.19,.076),smoothstep(.61,.85,room));
+   totalEmissiveRadiance+=light*(.29+.7*room+.62*strip)+.048*linen*slat;
+  `,
+    );
+};
+
 /** Bake repeated, textured facade modules into a handful of material batches per storey. */
 export function installFacade(
   storeys: T.Group[],
   levelHeight: number,
   disposed: () => boolean,
-  neighborhood: T.Group,
   manager?: T.LoadingManager,
 ) {
   if (typeof window === "undefined") return;
@@ -37,7 +63,6 @@ export function installFacade(
       size = new T.Vector3(),
       q = new T.Quaternion(),
       up = new T.Vector3(0, 1, 0);
-    const shells: T.Group[] = [];
     for (let k = 0; k < storeys.length; k++) {
       const story = storeys[k],
         short = k >= 6,
@@ -63,9 +88,11 @@ export function installFacade(
           if (!(obj instanceof T.Mesh)) return;
           const m = obj.material as T.Material;
           if (m.name.endsWith("_glass") && m instanceof T.MeshStandardMaterial) {
-            m.color.setHex(0x627976);
-            m.roughness = 0.17;
-            m.metalness = 0.67;
+            m.color.setHex(0x234050);
+            m.roughness = 0.187;
+            m.metalness = 0.46;
+            m.envMapIntensity = 0.72;
+            m.onBeforeCompile = glazing;
             m.transparent = false;
             m.opacity = 1;
           }
@@ -99,42 +126,21 @@ export function installFacade(
             stamp("crown_standard_standard_01", x, z, angle, levelHeight - 0.14, 0.72);
         }
       const shell = new T.Group();
+      shell.name = "Street elevation";
       shell.position.y = -levelHeight;
       story.add(shell);
-      shells.push(shell);
       for (const [m, parts] of byMaterial) {
         const geom = mergeGeometries(parts)!;
         parts.forEach((g) => g.dispose());
         const mesh = new T.Mesh(geom, m);
-        mesh.castShadow = true;
+        // The enclosed slab and floor cores cast the large building shadow.
+        // Avoid drawing every small mullion on the far blocks into the shadow map.
+        mesh.castShadow = !m.name.endsWith("_glass") && !m.name.endsWith("_objects");
         mesh.receiveShadow = true;
         shell.add(mesh);
       }
       const fallback = story.getObjectByName("preload-facade");
       if (fallback) fallback.visible = false;
-    }
-    // Mid-rise blocks on the next streets share the facade kit and define the scale of the main building.
-    const roofMaterial = new T.MeshStandardMaterial({ color: 0x999482, roughness: 0.91 });
-    const roofGeo = new T.BoxGeometry(18.5, 0.4, 15.5);
-    for (const [x, z, count, sx, sz] of [
-      [-47, -18, 4, 1.3, 1.1],
-      [15, -51, 3, 1.45, 1],
-      [-16, -63, 5, 1.22, 1],
-      [-48, 9, 3, 1.3, 1.1],
-    ]) {
-      const block = new T.Group();
-      block.position.set(x, 0, z);
-      block.scale.set(sx, 1, sz);
-      for (let k = 0; k < count; k++) {
-        const shell = shells[k].clone();
-        shell.position.y = k * levelHeight;
-        block.add(shell);
-      }
-      const roof = new T.Mesh(roofGeo, roofMaterial);
-      roof.position.y = count * levelHeight;
-      roof.receiveShadow = true;
-      block.add(roof);
-      neighborhood.add(block);
     }
     originalGeometry.forEach((g) => g.dispose());
   });

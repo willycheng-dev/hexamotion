@@ -106,3 +106,44 @@ test("Every catalog item ships a poster, a real clip and one measurement per fra
     assert.equal(file(".poster.webp").subarray(8, 12).toString(), "WEBP", id);
   }
 });
+
+test("Every launcher, camera, tour, specimen and maze has its own correctly framed WebP", () => {
+  const photos = new Map<string, string>();
+  const group = (dir: string, names: readonly string[], w: number, h: number) => {
+    for (const name of names) {
+      const file = dir + "/" + name + ".webp";
+      const data = readFileSync(new URL("../public/stage/" + file, import.meta.url));
+      assert.equal(data.subarray(0, 4).toString(), "RIFF", file);
+      assert.equal(data.readUInt32LE(4), data.length - 8, file);
+      assert.equal(data.subarray(8, 16).toString(), "WEBPVP8X", file);
+      assert.equal(data.readUIntLE(24, 3) + 1, w, file);
+      assert.equal(data.readUIntLE(27, 3) + 1, h, file);
+      assert(data.length > 750, file + " too small");
+      const key = data.toString("base64");
+      assert(!photos.has(key), file + " repeats " + photos.get(key));
+      photos.set(key, file);
+    }
+  };
+  group("specimens", ["ball", "rubber", "steel", "glass", "wood"], 216, 216);
+  group("courses", ["switchback", "slalom", "islands", "tide"], 300, 300);
+  group("takes", ["orbit", "reveal", "still", "follow", "crane", "bearing"], 340, 213);
+  group("cameras", ["engineering", "free", "maze", "challenge", "path", "film"], 583, 369);
+  group(
+    "cameras",
+    [
+      "orbit",
+      "top",
+      "front",
+      "side",
+      "actuator",
+      "cinematic",
+      "iso",
+      "board",
+      "ball",
+      ...worldIds.map((id) => "payload-" + id),
+    ],
+    342,
+    216,
+  );
+  assert.equal(photos.size, 43);
+});

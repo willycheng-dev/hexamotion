@@ -1,0 +1,3328 @@
+/* Discrete trays switch information density on their own dimensions. */
+.ee-rack {
+  --ee-pad: clamp(11px, 1.06vw, 19px);
+  --ee-space: clamp(12px, 1.16vw, 22px);
+  --edge: #31414e;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  container: ee-rack / size;
+  border-radius: var(--ee-corner);
+  border: 1px solid #344250;
+  box-shadow:
+    0 7px 22px #0002,
+    inset 0 1px #dddfff08;
+  background: linear-gradient(160deg, #18232d, #111920 50%, #111920 80%, #121d25);
+}
+.ee-tabs,
+.ee-strip,
+.ee-switch,
+.ee-choose,
+.ee-pair,
+.ee-caption,
+.ee-probes,
+.ee-group,
+.ee-profile,
+.ee-axis-bottom,
+.ee-axis-mini,
+.ee-axis-board,
+.ee-assist,
+.ee-overview,
+.ee-physics,
+.ee-inspect,
+.ee-ball,
+.ee-release-head,
+.ee-launcher,
+.ee-launch-now,
+.ee-flight-map,
+.ee-body-menu,
+.ee-landmarks,
+.ee-read-state {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+.ee-scroll {
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+  scrollbar-color: #516479 transparent;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  padding: var(--ee-pad);
+  animation: hx-page 0.18s var(--v8-ease);
+}
+.ee-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.ee-scroll::-webkit-scrollbar-thumb {
+  background: #435664;
+  border-radius: 5px;
+}
+.ee-tabs {
+  background: linear-gradient(#16212a, #111921);
+  box-shadow: inset 0 -1px var(--v8-rule);
+  padding: 5px 6px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  min-height: 53px;
+}
+.ee-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  min-height: 52px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #a8bdcb;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  position: relative;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.ee-tabs svg {
+  color: #91a9ba;
+}
+.ee-tabs button[aria-pressed="true"] {
+  color: #ffb385;
+  background: linear-gradient(123deg, #593826, #31221c);
+  border: 1px solid #75452e;
+  box-shadow:
+    inset 0 1px #ffcdab14,
+    0 3px 9px #150e0b4d;
+}
+.ee-tabs button[aria-pressed="true"] svg {
+  color: #ff9861;
+}
+.ee-monitors .ee-tabs [aria-pressed="true"] {
+  border-color: #30605d;
+  color: #95f1de;
+  background: linear-gradient(123deg, #204543, #142d30);
+}
+.ee-monitors .ee-tabs [aria-pressed="true"] svg {
+  color: #79ead5;
+}
+.ee-strip,
+.ee-probes {
+  padding: 3px;
+  gap: 2px;
+  border-radius: 9px;
+  border: 1px solid var(--edge);
+  background: #0b1219;
+  box-shadow: var(--v8-well);
+  width: 100%;
+}
+.ee-strip button,
+.ee-probes button {
+  min-width: 0;
+  min-height: 34px;
+  flex: 1;
+  padding-inline: 5px;
+  font-weight: 550;
+  font-size: 13px;
+  white-space: nowrap;
+  border-radius: 6px;
+  color: var(--v8-label);
+}
+.ee-strip button[aria-pressed="true"],
+.ee-probes button[aria-pressed="true"] {
+  color: var(--v8-paper);
+  background: linear-gradient(140deg, #31414e, #20303d);
+  box-shadow:
+    inset 0 0 0 1px #4e606e,
+    var(--v8-key);
+}
+.ee-parameter-grid {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.ee-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.ee-pair button.hx-key {
+  font-size: 13px;
+  padding-inline: 6px;
+}
+.ee-rack .ee-icon,
+.ee-dialog .ee-icon {
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--v8-rule);
+  background: #19242e;
+  border-radius: 8px;
+  color: #d4e2ed;
+}
+.ee-caption {
+  color: #d3dfe8;
+  line-height: 1.25;
+  min-height: 23px;
+  font-size: 13px;
+  font-weight: 650;
+  gap: 5px;
+}
+.ee-caption > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 11px/1.2 var(--mono);
+  color: #9aaebe;
+  margin-left: auto;
+  text-align: right;
+}
+.ee-caption svg {
+  color: var(--v8-label);
+}
+.ee-caption i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.ee-caption i.axis-mark {
+  background: var(--v8-aqua);
+}
+.ee-caption i.axis-ref {
+  background: #ffae7d;
+  margin-left: 8px;
+}
+.ee-rack .ee-advice,
+.ee-dialog .ee-advice {
+  font: 500 12.5px/1.55 var(--sans);
+  color: #a5b7c7;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.ee-subgroup {
+  display: none;
+}
+.ee-switch {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 44px;
+  font-size: 13px;
+  text-align: left;
+  background: #15232d;
+  border: 1px solid var(--v8-rule);
+  padding: 7px 11px;
+  border-radius: 8px;
+  color: #ccdae6;
+}
+.ee-switch small {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+  color: #9dafbf;
+}
+.ee-switch i {
+  flex: none;
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  margin-left: auto;
+  background: #293949;
+  border-radius: 12px;
+  width: 34px;
+  height: 20px;
+  box-shadow:
+    inset 0 0 0 1px #85a8be33,
+    var(--v8-well);
+}
+.ee-switch i::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0007;
+  background: #a1b5c5;
+  transition: transform 0.21s var(--v8-ease);
+}
+.ee-switch[aria-checked="true"] i {
+  background: var(--v8-aqua);
+}
+.ee-switch[aria-checked="true"] i::after {
+  background: #102a26;
+  transform: translateX(14px);
+}
+.ee-switch[data-danger="true"] svg {
+  color: #f69383;
+}
+.ee-switch[data-danger="true"][aria-checked="true"] {
+  background: #441923;
+  color: #ffb8bd;
+  border-color: #a45056;
+}
+.ee-switch[data-danger="true"][aria-checked="true"] i {
+  background: #ff828b;
+}
+.ee-choose,
+.ee-profile,
+.ee-body-menu {
+  border-radius: 8px;
+  color: var(--v8-paper);
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 1px solid #354754;
+  box-shadow: var(--v8-key);
+  font-size: 13px;
+  min-height: 42px;
+  padding: 4px 10px;
+  background: linear-gradient(#22303c, #1b2732);
+}
+.ee-choose b,
+.ee-choose span {
+  font: 600 13px/1.2 var(--sans);
+  min-width: 0;
+  text-align: left;
+}
+.ee-choose small {
+  font-size: 12px;
+  min-width: 0;
+  color: var(--v8-label);
+  margin-right: auto;
+  text-align: left;
+}
+.ee-options button.hx-fly-link {
+  min-height: 45px;
+}
+.ee-options .hx-fly-link .lucide-check {
+  margin-left: auto;
+}
+.ee-options button.hx-fly-link span {
+  display: grid;
+  gap: 3px;
+}
+.ee-options button.hx-fly-link small {
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--v8-label);
+  margin-left: 0;
+}
+.ee-group {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.ee-group + .ee-group {
+  border-top: 1px solid var(--v8-rule);
+  padding-top: var(--ee-space);
+}
+.ee-axis-board,
+.ee-assist,
+.ee-overview,
+.ee-physics,
+.ee-inspect,
+.ee-ball,
+.ee-launcher {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ee-space);
+  min-height: 100%;
+}
+.ee-axis-mini {
+  display: none;
+}
+.ee-bank + .ee-bank {
+  padding-top: var(--ee-space);
+  border-top: 1px solid var(--v8-rule);
+}
+.ee-bank > .ee-caption {
+  margin-bottom: 4px;
+}
+
+.ee-axis-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: auto;
+}
+.ee-axis-bottom .hx-key {
+  min-height: 42px;
+}
+.ee-profile {
+  font: 600 13px/1.2 var(--mono);
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 6px;
+}
+.ee-profile svg {
+  color: var(--v8-aqua);
+}
+.ee-profiles button.hx-fly-link {
+  gap: 15px;
+}
+.ee-profiles button.hx-fly-link > svg:first-child {
+  width: 50px;
+  height: 32px;
+}
+.ee-profiles button.hx-fly-link span small {
+  margin-left: 0;
+}
+.ee-control-fit {
+  display: grid;
+  grid-template-columns: 1fr 40px;
+  gap: 7px;
+}
+.ee-tasks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.ee-tasks .hx-key {
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  padding: 13px 5px;
+  min-height: 77px;
+}
+.ee-tasks .hx-key svg {
+  width: 20px;
+  height: 20px;
+}
+.ee-jog {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.ee-jog > div {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #33404f;
+  border-radius: 8px;
+  background: #0f171f;
+}
+.ee-jog button {
+  flex: 1;
+  font: 550 13px/1 var(--mono);
+  min-height: 36px;
+  background: #1b2935;
+  color: var(--ink);
+  border-radius: 5px;
+}
+.ee-jog button:active {
+  background: var(--ink);
+  color: #111;
+}
+.ee-jog button:first-child {
+  border-radius: 5px 1px 1px 5px;
+}
+.ee-jog button + button {
+  border-radius: 2px 5px 5px 2px;
+}
+
+.ee-body-menu {
+  width: auto;
+  padding: 3px 10px 3px 5px;
+  color: var(--v8-paper);
+  font-size: 14px;
+  flex: 1;
+}
+.ee-body-menu img {
+  max-height: 32px;
+  width: 32px;
+  object-fit: contain;
+}
+.ee-body-menu small {
+  margin-left: auto;
+  font: 500 11px var(--mono);
+  color: #abbfd1;
+}
+.ee-bodies .hx-fly-pair button {
+  padding: 6px 8px;
+  min-height: 60px;
+  gap: 7px;
+}
+.ee-bodies .hx-fly-pair button small {
+  display: block;
+  margin-top: 4px;
+  font: 500 12px var(--mono);
+  color: #a7bfd4;
+}
+.ee-bodies .hx-fly-pair button img {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.ee-flight-map {
+  gap: 9px;
+  min-height: 108px;
+}
+.ee-flight-map > svg {
+  width: min(48%, 195px);
+  max-height: 182px;
+  flex: 0 0 auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.ee-flight-side {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+}
+.ee-flight-side .ee-strip button {
+  padding-inline: 3px;
+  font-size: 12px;
+}
+.ee-flight-side b,
+.ee-flight-side small {
+  display: block;
+}
+.ee-flight-side b {
+  font: 550 14px/1.1 var(--mono);
+  color: var(--v8-aqua);
+}
+.ee-flight-side :is(span, small) {
+  color: var(--v8-label);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ee-flight-side span i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--v8-hot);
+}
+.ee-flight-xyz b {
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  color: #d8e6ef;
+}
+.ee-landmarks {
+  gap: 5px;
+}
+.ee-landmarks button {
+  min-height: 37px;
+  padding-inline: 4px;
+  flex: 1;
+  gap: 4px;
+  font-size: 12px;
+  border-radius: 7px;
+  background: #172733;
+  box-shadow: inset 0 0 0 1px #354653;
+}
+.ee-landmarks button[aria-pressed="true"] {
+  background: #1b423d;
+  box-shadow: inset 0 0 0 1px #3d716b;
+  color: #9dfff1;
+}
+.ee-launch-now {
+  position: static;
+  margin-top: auto;
+  padding: 0;
+}
+.ee-launch-now .hx-primary {
+  flex: 1;
+}
+.ee-launch-now .hx-primary span {
+  font: 600 12px var(--mono);
+  opacity: 0.8;
+  margin-left: 4px;
+}
+
+@media (hover: hover) {
+  .ee-rack
+    :is(
+      .ee-icon,
+      .ee-switch,
+      .ee-nudge,
+      .ee-choose,
+      .ee-body-menu,
+      .ee-profile,
+      .ee-landmarks button
+    ):hover:not(:disabled),
+  .ee-rack :is(.ee-strip, .ee-tabs, .ee-probes) button:hover:not([aria-pressed="true"], :disabled) {
+    color: #fff;
+    border-color: #58778b;
+    background: #253846;
+    box-shadow: var(--v8-key);
+  }
+}
+@media (pointer: coarse) {
+  .ee-nudge,
+  .ee-entry input,
+  .ee-strip button {
+    min-height: 36px;
+  }
+  .ee-track {
+    grid-template-columns: 37px minmax(0, 1fr) 37px;
+  }
+  .ee-scale {
+    height: 37px;
+  }
+}
+
+.ee-data-list {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  min-width: 0;
+  gap: 0;
+  font-size: 13px;
+}
+.ee-data-list > div,
+.ee-motor-head,
+.ee-motors button,
+.ee-boundary,
+.ee-read-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 8px;
+}
+.ee-data-list > div {
+  border-bottom: 1px solid #dcecff12;
+  min-height: 33px;
+  padding-block: 4px;
+}
+.ee-data-list > div:last-child {
+  border-bottom: none;
+}
+.ee-data-list dt {
+  color: #acbfd0;
+}
+.ee-data-list dd {
+  margin: 0;
+  text-align: right;
+  font: 550 14px/1.1 var(--mono);
+  white-space: nowrap;
+  color: #e4eef6;
+}
+.ee-data-list dd small,
+.ee-readouts em,
+.ee-xyz em {
+  color: #95aabb;
+  font: 500 11px/1.15 var(--mono);
+  margin-left: 5px;
+}
+.ee-data-list dd[data-tone="active"] {
+  color: var(--v8-aqua);
+}
+.ee-readouts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+.ee-readouts.ee-dual {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ee-readouts small,
+.ee-xyz span {
+  display: block;
+  margin-bottom: 5px;
+  color: #abbfd0;
+  font: 500 12px/1.2 var(--sans);
+}
+.ee-readouts strong,
+.ee-xyz b {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  font: 600 16px/1.05 var(--mono);
+  color: #eaf4ff;
+  letter-spacing: -0.04em;
+}
+.ee-attitude {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(94px, 43%) minmax(0, 1fr);
+  align-items: center;
+  gap: 2px;
+  margin-top: 3px;
+  min-width: 0;
+}
+.ee-horizon {
+  width: 100%;
+  filter: drop-shadow(0 3px 5px #0004);
+}
+.ee-xyz {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 11px;
+}
+.ee-xyz:last-child {
+  align-items: end;
+  text-align: right;
+}
+.ee-xyz b {
+  line-height: 1.25;
+  font-size: clamp(13px, 4.7cqw, 18px);
+  letter-spacing: -0.06em;
+}
+.ee-xyz span {
+  font: 500 11px/1 var(--mono);
+  text-transform: uppercase;
+  color: #9cb2c4;
+  letter-spacing: 0.05em;
+}
+.ee-xyz em {
+  margin-left: 3px;
+  font-size: 11px;
+}
+.ee-motors {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ee-motors .ee-motor-head,
+.ee-motors button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 16px;
+  gap: 12px;
+  padding-inline: 6px;
+  text-align: left;
+  border: 1px solid transparent;
+}
+.ee-motors .ee-motor-head {
+  font: 500 11px/1.1 var(--sans);
+  color: var(--v8-dim);
+  margin-block: 6px;
+}
+.ee-motors button {
+  --tone: #63dcca;
+  min-height: 44px;
+  padding-block: 5px;
+  background: #101923;
+  border-radius: 7px;
+  color: #dce6ee;
+  box-shadow: inset 0 1px 0 #ffffff05;
+  cursor: pointer;
+}
+.ee-motors button[data-health="pull"] {
+  --tone: #ffb272;
+}
+.ee-motors button[data-health="bad"],
+.ee-motors button[data-health="edge"] {
+  --tone: #ff8286;
+}
+.ee-motors button span {
+  font: 600 12px var(--mono);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #cad7e3;
+}
+.ee-motors button span i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.ee-motors b {
+  display: block;
+  font: 550 13px/1.2 var(--mono);
+  color: #e1ebf4;
+  letter-spacing: -0.025em;
+}
+.ee-motors svg {
+  color: #9eafbc;
+}
+.ee-motors button span svg {
+  color: var(--tone);
+}
+.ee-motor-line,
+.ee-force-line {
+  height: 4px;
+  position: relative;
+  background: #2d3b49;
+  border-radius: 3px;
+  margin-top: 5px;
+  isolation: isolate;
+}
+.ee-motor-line:after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  height: 8px;
+  width: 2px;
+  background: #ffc093;
+  left: clamp(0px, var(--target), calc(100% - 1px));
+  box-shadow: 0 0 2px #000;
+}
+.ee-motor-line:before,
+.ee-force-line:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to right, transparent 0 9%, #0a101682 9% 10%);
+}
+.ee-motor-line i,
+.ee-force-line i {
+  display: block;
+  height: 100%;
+  width: var(--physical);
+  background: #70decd;
+  border-radius: 3px;
+}
+.ee-force-line i {
+  width: var(--force);
+  background: var(--tone);
+  min-width: 1px;
+}
+.ee-motors button[aria-pressed="true"],
+.ee-motors button:hover {
+  background: #1d333e;
+  border-color: #3f625f;
+}
+.ee-motors button[aria-pressed="true"] span {
+  color: #92f1df;
+}
+.ee-limits .ee-caption {
+  margin-bottom: 10px;
+}
+.ee-limits .ee-alarm {
+  color: #ffb58a;
+}
+.ee-limits .ee-alarm[data-state="NOMINAL"] {
+  color: var(--v8-aqua);
+}
+.ee-boundary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  font-size: 13px;
+  color: #c2d4e1;
+  margin-bottom: 8px;
+}
+.ee-boundary > b {
+  font: 550 13px var(--mono);
+  color: #c1f7ee;
+}
+.ee-boundary i {
+  display: block;
+  grid-column: 1/-1;
+  border-radius: 5px;
+  height: 6px;
+  background: #070f17;
+  overflow: hidden;
+}
+.ee-boundary i span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #367277, #6ae1c7);
+  border-radius: 5px;
+}
+.ee-boundary[data-alert="true"] span,
+.ee-boundary[data-alert="true"] b {
+  color: #ff977d;
+}
+.ee-boundary[data-alert="true"] i span {
+  background: #ff856a;
+}
+.ee-ball .console-caption {
+  margin: 0;
+  justify-content: flex-start;
+}
+.ee-ball .ee-group > .hx-read-ball {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: 9px;
+  align-items: center;
+}
+.ee-ball .hx-read-ball > div {
+  gap: 6px;
+}
+.ee-ball .hx-read-ball .hx-tag small {
+  font-size: 11px;
+}
+.ee-ball .hx-read-ball .hx-tag b {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.ee-ball .hx-read-ball .hx-state {
+  font-size: 12px;
+  white-space: normal;
+}
+.ee-ball .hx-select-ball {
+  max-height: unset;
+}
+.ee-ball .sensor-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--v8-label);
+  font-size: 13px;
+  padding-inline: 4px;
+}
+.ee-ball .ee-read-state {
+  font-size: 13px;
+  color: var(--v8-aqua);
+}
+.ee-ball .ee-read-state small {
+  font: 500 12px var(--mono);
+  color: #d9ebe9;
+}
+.ee-inspect .ee-probes {
+  gap: 2px;
+}
+.ee-probes button {
+  padding: 0 2px;
+  font: 600 12px var(--mono);
+}
+.ee-probes button[data-fault="true"] {
+  color: #ff9293;
+}
+.ee-rack .leg-drawing {
+  padding: 7px 9px;
+  margin-bottom: 0;
+}
+.ee-rack .leg-drawing header span {
+  font-size: 12px;
+}
+.ee-rack .leg-drawing header button {
+  font-size: 12px;
+  padding-inline: 7px;
+  min-height: 36px;
+  gap: 4px;
+}
+.ee-rack .leg-drawing > div {
+  font-size: 11px;
+}
+.ee-rack .ee-inspect .ee-data-list {
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 15px;
+}
+.ee-inspect .ee-data-list > div {
+  display: grid;
+  gap: 2px;
+  padding-block: 6px;
+}
+.ee-inspect .ee-data-list > div dt {
+  font-size: 12px;
+}
+.ee-inspect .ee-data-list > div dd {
+  text-align: left;
+}
+.ee-inspect .ee-data-list > div:nth-last-child(2) {
+  border-bottom: none;
+}
+.ee-rack .ee-inspect .ee-group[data-zone="fault"] .ee-parameter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 13px;
+}
+.ee-inspect .ee-parameter-grid .bench-scrub {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.ee-inspect .ee-parameter-grid label {
+  font-size: 12px;
+}
+.ee-inspect .ee-parameter-grid input[type="number"] {
+  width: 60px;
+}
+.ee-inspect .ee-parameter-grid .hx-range {
+  height: 26px;
+}
+
+/* Roomy portrait tablets can show two banks side by side. Shorter
+   screens expose a single working group and keep its selectors fixed. */
+@container ee-rack (min-width:418px) {
+  .ee-tabs button {
+    flex-direction: row;
+    gap: 6px;
+    min-height: 39px;
+    font-size: 13px;
+  }
+  .ee-tabs {
+    min-height: 49px;
+  }
+}
+@container ee-rack (min-height:866px) {
+  .ee-scroll {
+    --ee-space: 19px;
+    --ee-pad: 17px;
+  }
+  .ee-dial {
+    padding-block: 7px 3px;
+  }
+  .ee-track {
+    margin-top: 4px;
+  }
+  .ee-motors button {
+    min-height: 50px;
+  }
+  .ee-overview,
+  .ee-axis-board {
+    justify-content: space-between;
+  }
+  .ee-axis-board .ee-bank {
+    display: grid;
+    align-content: space-evenly;
+    flex: 1;
+  }
+  .ee-axis-board .ee-axis-bottom {
+    margin-top: 0;
+  }
+}
+@container ee-rack (max-width:315px) {
+  .ee-scroll {
+    --ee-pad: 11px;
+    --ee-space: 12px;
+  }
+  .ee-tabs {
+    padding-inline: 4px;
+  }
+  .ee-tabs button {
+    font-size: 12px;
+  }
+  .ee-caption,
+  .ee-setting label,
+  .ee-control-fit .ee-choose,
+  .ee-axis-bottom .hx-key,
+  .ee-axis-bottom .ee-profile {
+    font-size: 12px;
+  }
+  .ee-axis-bottom .ee-profile {
+    gap: 3px;
+  }
+  .ee-axis-bottom .ee-profile svg {
+    width: 21px;
+  }
+  .ee-setting label span {
+    display: none;
+  }
+  .ee-motors .ee-motor-head,
+  .ee-motors button {
+    gap: 8px;
+    grid-template-columns: 43px minmax(0, 1fr) minmax(0, 1fr) 12px;
+  }
+  .ee-readouts strong {
+    font-size: 14px;
+  }
+  .ee-xyz span,
+  .ee-xyz em {
+    font-size: 11px;
+    letter-spacing: -0.04em;
+  }
+  .ee-motors b,
+  .ee-data-list dd {
+    font-size: 12px;
+  }
+  .ee-physics .ee-body-menu,
+  .ee-physics .ee-body-menu small {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .ee-physics .ee-release-head {
+    gap: 3px;
+  }
+  .ee-physics .ee-body-menu {
+    padding-right: 6px;
+  }
+  .ee-physics .ee-body-menu img {
+    width: 23px;
+    height: 23px;
+  }
+}
+@container ee-rack (max-height:848px) {
+  .ee-scroll {
+    --ee-space: 12px;
+    --ee-pad: 12px;
+  }
+  .ee-axis-board .ee-advice {
+    display: none;
+  }
+  .ee-motors button {
+    min-height: 39px;
+  }
+  .ee-overview .ee-group {
+    gap: 6px;
+  }
+  .ee-xyz {
+    gap: 9px;
+  }
+  .ee-dial {
+    padding: 4px 0 0;
+  }
+  .ee-caption {
+    min-height: 21px;
+  }
+  .ee-bank > .ee-caption {
+    margin-bottom: 2px;
+  }
+  .ee-launcher .ee-group {
+    gap: 8px;
+  }
+  .ee-ball .ee-group > .hx-read-ball {
+    grid-template-columns: 41% 1fr;
+  }
+}
+@container ee-rack (min-height:616px) and (max-height:717px) {
+  .ee-dial {
+    padding: 2px 0;
+  }
+  .ee-setting,
+  .ee-entry input {
+    min-height: 28px;
+  }
+  .ee-dial .ee-scale {
+    height: 32px;
+  }
+  .ee-dial .ee-track {
+    min-height: 32px;
+  }
+  .ee-dial .ee-nudge {
+    min-height: 29px;
+  }
+  .ee-overview .ee-motors button {
+    min-height: 36px;
+  }
+  .ee-overview .ee-horizon {
+    max-height: 121px;
+  }
+  .ee-overview .ee-caption {
+    margin-bottom: 2px;
+  }
+  .ee-overview .ee-data-list > div {
+    min-height: 25px;
+  }
+}
+@container ee-rack (max-height:615px) {
+  .ee-scroll {
+    --ee-space: 12px;
+    --ee-pad: 11px;
+  }
+  .ee-tabs {
+    min-height: 45px;
+    padding: 4px;
+  }
+  .ee-tabs button {
+    min-height: 39px;
+    flex-direction: row;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .ee-subgroup,
+  .ee-axis-mini {
+    display: flex;
+  }
+  .ee-axis-board .ee-axis-bottom,
+  .ee-axis-board .ee-bank .ee-caption,
+  .ee-axis-board[data-bank="one"] .ee-bank[data-index="1"],
+  .ee-axis-board[data-bank="two"] .ee-bank[data-index="0"],
+  [data-section] .ee-group .ee-caption,
+  .ee-ball .ee-group > .console-caption,
+  .ee-bank + .ee-bank,
+  .ee-axis-board .ee-advice {
+    border: none;
+    padding-top: 0;
+  }
+  .ee-axis-board .ee-axis-bottom,
+  .ee-axis-board .ee-bank .ee-caption,
+  .ee-axis-board[data-bank="one"] .ee-bank[data-index="1"],
+  .ee-axis-board[data-bank="two"] .ee-bank[data-index="0"],
+  [data-section] .ee-group .ee-caption,
+  .ee-ball .ee-group > .console-caption {
+    display: none;
+  }
+  .ee-group + .ee-group {
+    padding: 0;
+    border-top: none;
+  }
+  .ee-rack .ee-axis-mini {
+    position: static;
+  }
+  .ee-scroll:has(.ee-subgroup) {
+    scroll-padding-block: var(--ee-pad);
+  }
+  .ee-rack .ee-axis-mini {
+    background: #17222b;
+  }
+  .ee-axis-mini .ee-profile {
+    max-width: 128px;
+    flex: 1;
+    min-width: 80px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .ee-axis-mini .ee-profile svg {
+    width: 18px;
+  }
+  .ee-axis-mini .ee-strip {
+    flex: 1.3;
+    width: auto;
+  }
+  .ee-strip button {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  .ee-axis-mini .ee-icon {
+    flex: none;
+  }
+  .ee-dial {
+    padding: 7px 0;
+  }
+  .ee-rack .ee-assist .ee-group:not([data-zone]),
+  .ee-rack [data-section="auto"] .ee-group:not([data-zone="auto"]),
+  .ee-rack [data-section="jog"] .ee-group:not([data-zone="jog"]),
+  .ee-rack [data-section="circle"] .ee-group:not([data-zone="circle"]),
+  .ee-rack [data-section="place"] .ee-group:not([data-zone="place"]),
+  .ee-rack [data-section="xyz"] .ee-group:not([data-zone="xyz"]),
+  .ee-rack [data-section="velocity"] .ee-group:not([data-zone="velocity"]),
+  .ee-rack [data-section="tilt"] .ee-group:not([data-zone="tilt"]),
+  .ee-rack [data-section="motors"] .ee-group:not([data-zone="motors"]),
+  .ee-rack [data-section="health"] .ee-group:not([data-zone="health"]),
+  .ee-rack [data-section="position"] .ee-group:not([data-zone="position"]),
+  .ee-rack [data-section="detail"] .ee-group:not([data-zone="detail"]),
+  .ee-rack [data-section="tracking"] .ee-group:not([data-zone="tracking"]),
+  .ee-rack [data-section="env"] .ee-group:not([data-zone="env"]),
+  .ee-rack [data-section="body"] .ee-group:not([data-zone="body"]),
+  .ee-rack [data-section="system"] .ee-group:not([data-zone="system"]),
+  .ee-rack [data-section="joint"] .ee-group:not([data-zone="joint"]),
+  .ee-rack [data-section="values"] .ee-group:not([data-zone="values"]),
+  .ee-rack [data-section="fault"] .ee-group:not([data-zone="fault"]) {
+    display: none;
+  }
+  .ee-attitude {
+    margin: 0;
+    align-self: stretch;
+    flex: 1;
+    align-items: center;
+  }
+  .ee-overview .ee-group[data-zone="tilt"] {
+    flex: 1;
+    justify-content: center;
+  }
+  .ee-xyz {
+    gap: 18px;
+  }
+  .ee-xyz span {
+    font-size: 13px;
+  }
+  .ee-xyz b {
+    font-size: clamp(14px, 5.4cqw, 22px);
+  }
+  .ee-limits .ee-data-list > div {
+    min-height: 38px;
+  }
+  .ee-group[data-zone="auto"] .ee-tasks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ee-tasks .hx-key {
+    min-height: 70px;
+    font-size: 12px;
+    padding: 6px;
+  }
+  .ee-overview .ee-motors button {
+    min-height: 44px;
+  }
+  .ee-parameter-grid .bench-scrub {
+    gap: 0 6px;
+  }
+  .ee-parameter-grid .scrub-value input {
+    width: 73px;
+  }
+  .ee-flight-map > svg {
+    width: min(46%, 225px);
+  }
+}
+@container ee-rack (max-height:615px) and (max-width:365px) {
+  .ee-tabs button svg {
+    display: none;
+  }
+  .ee-axis-mini .ee-profile svg {
+    display: none;
+  }
+}
+@container ee-rack (max-height:400px) {
+  .ee-scroll {
+    --ee-space: 8px;
+    --ee-pad: 9px;
+  }
+  .ee-tabs button {
+    min-height: 36px;
+  }
+  .ee-group {
+    gap: 8px;
+  }
+  .ee-xyz {
+    gap: 15px;
+  }
+  .ee-dial {
+    padding: 3px 0;
+  }
+  .ee-dial .ee-entry input {
+    min-height: 30px;
+  }
+  .ee-actual {
+    font-size: 11px;
+  }
+  .ee-launch-now .hx-primary,
+  .ee-launch-now .hx-key {
+    min-height: 40px;
+  }
+  .ee-parameter-grid {
+    gap: 4px;
+  }
+  .ee-group .ee-advice {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .ee-overview .ee-motors button {
+    min-height: 39px;
+  }
+  .ee-overview .ee-motors .ee-motor-head {
+    margin-block: 3px;
+  }
+  .ee-tasks .hx-key {
+    min-height: 62px;
+  }
+  .ee-physics .ee-group .ee-advice {
+    display: none;
+  }
+  .ee-flight-xyz {
+    display: none;
+  }
+  .ee-flight-map > svg {
+    max-height: min(162px, 42cqh);
+  }
+  .ee-flight-side {
+    gap: 6px;
+  }
+  .ee-launcher .ee-group[data-zone="place"] {
+    gap: 3px;
+  }
+}
+@container ee-rack (max-height:332px) {
+  .ee-scroll {
+    --ee-space: 7px;
+    --ee-pad: 7px;
+  }
+  .ee-bank {
+    display: grid;
+    min-height: 0;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    flex: 1;
+  }
+  .ee-axis-board {
+    height: 100%;
+  }
+  .ee-dial {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr;
+    min-height: 0;
+    grid-template-rows: auto minmax(31px, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+  .ee-setting label {
+    font-size: 12px;
+  }
+  .ee-actual {
+    font-size: 11px;
+  }
+  .ee-dial .ee-entry input {
+    min-height: 26px;
+    height: 27px;
+    font-size: 13px;
+  }
+  .ee-track,
+  .ee-scale,
+  .ee-nudge {
+    min-height: 30px;
+    height: 32px;
+  }
+  .ee-scale span i:first-child {
+    display: none;
+  }
+  .ee-track {
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+  }
+  .ee-dial .ee-setting {
+    min-height: 27px;
+  }
+  .ee-axis-mini .ee-icon,
+  .ee-axis-mini .ee-profile,
+  .ee-strip {
+    min-height: 38px;
+  }
+  .ee-strip {
+    padding: 2px;
+  }
+  .ee-strip button {
+    min-height: 32px;
+  }
+  .ee-attitude .ee-xyz {
+    gap: 10px;
+  }
+  .ee-horizon {
+    max-height: 162px;
+  }
+  .ee-group[data-zone="auto"] .ee-advice {
+    display: none;
+  }
+  .ee-tasks .hx-key {
+    padding: 7px 3px;
+    gap: 4px;
+    min-height: 55px;
+  }
+  .ee-tasks .hx-key svg {
+    width: 17px;
+    height: 17px;
+  }
+  .ee-landmarks button {
+    min-height: 33px;
+  }
+}
+@container ee-rack (max-height:287px) {
+  .ee-bank {
+    gap: 0;
+  }
+  .ee-rack .ee-dial {
+    display: grid;
+    grid-template-rows: 1fr;
+    grid-template-columns: 45px minmax(100px, 1fr) 78px;
+    gap: 4px;
+  }
+  .ee-dial .ee-setting {
+    display: contents;
+  }
+  .ee-dial .ee-track {
+    grid-area: 1/2;
+    min-height: 36px;
+  }
+  .ee-dial .ee-setting label {
+    grid-column: 1;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .ee-dial .ee-setting .ee-entry {
+    grid-area: 1/3;
+    gap: 2px;
+  }
+  .ee-entry em {
+    font-size: 11px;
+    min-width: 11px;
+  }
+  .ee-dial .ee-entry input {
+    font-size: 12px;
+    width: 59px;
+    padding: 3px;
+    height: 33px;
+  }
+  .ee-dial .ee-setting .ee-actual,
+  .ee-dial .ee-setting label span {
+    display: none;
+  }
+  .ee-track {
+    gap: 0;
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+  }
+  .ee-scale,
+  .ee-nudge {
+    height: 35px;
+  }
+  .ee-xyz span {
+    font-size: 11px;
+  }
+  .ee-xyz b {
+    font-size: 14px;
+  }
+  .ee-horizon {
+    max-height: 132px;
+  }
+  .ee-tasks .hx-key {
+    min-height: 47px;
+    padding-block: 5px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .ee-assist .ee-control-fit .ee-choose,
+  .ee-assist .ee-icon,
+  .ee-switch {
+    min-height: 36px;
+  }
+  .ee-jog button,
+  .ee-pair button.hx-key {
+    min-height: 34px;
+  }
+}
+@container ee-rack (max-height:232px) {
+  .ee-scroll {
+    --ee-space: 5px;
+    --ee-pad: 5px;
+  }
+  .ee-tabs {
+    padding: 2px 4px;
+    min-height: 38px;
+  }
+  .ee-tabs button {
+    min-height: 34px;
+  }
+  .ee-axis-mini .ee-strip,
+  .ee-axis-mini .ee-icon,
+  .ee-axis-mini .ee-profile {
+    min-height: 34px;
+  }
+  .ee-strip button {
+    min-height: 30px;
+  }
+  .ee-group .ee-advice {
+    display: none;
+  }
+  .ee-xyz span {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+  .ee-xyz b {
+    font-size: 13px;
+  }
+  .ee-attitude .ee-xyz {
+    gap: 6px;
+  }
+  .ee-horizon {
+    max-height: 110px;
+  }
+  .ee-quick button {
+    gap: 3px;
+  }
+}
+@container ee-rack (max-height:199px) {
+  .ee-axis-board .ee-track,
+  .ee-axis-board .ee-nudge,
+  .ee-axis-board .ee-scale {
+    min-height: 29px;
+    height: 30px;
+  }
+  .ee-rack .ee-dial .ee-entry input {
+    height: 29px;
+  }
+  .ee-tabs {
+    min-height: 35px;
+  }
+  .ee-tabs button {
+    min-height: 31px;
+  }
+}
+@container ee-rack (max-height:615px) and (min-width:566px) {
+  .ee-axis-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas: "left right" "footer footer";
+    height: 100%;
+    gap: 8px 22px;
+  }
+  .ee-axis-board .ee-axis-mini {
+    display: none;
+  }
+  .ee-axis-board[data-bank] .ee-bank[data-index] {
+    display: grid;
+    align-content: space-evenly;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .ee-axis-board[data-bank] .ee-bank[data-index="0"] {
+    grid-area: left;
+  }
+  .ee-axis-board .ee-bank[data-index="1"] {
+    grid-area: right;
+    border-left: 1px solid var(--v8-rule);
+    padding-left: 18px;
+  }
+  .ee-axis-board .ee-axis-bottom {
+    grid-area: footer;
+    display: grid;
+    grid-template-columns: 160px 160px;
+    justify-content: center;
+  }
+  .ee-setting label span {
+    display: none;
+  }
+  .ee-xyz {
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-evenly;
+    gap: 8px;
+    text-align: center;
+  }
+  .ee-xyz:last-child {
+    text-align: center;
+  }
+  .ee-attitude {
+    grid-template-columns: minmax(0, 1fr) min(22%, 160px) minmax(0, 1fr);
+  }
+  .ee-overview .ee-xyz b {
+    font-size: clamp(13px, 2.3cqw, 18px);
+  }
+  .ee-overview .ee-xyz span {
+    font-size: 12px;
+  }
+  .ee-motors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 13px;
+  }
+  .ee-motors .ee-motor-head {
+    display: none;
+  }
+  .ee-launcher,
+  .ee-overview,
+  .ee-physics,
+  .ee-ball,
+  .ee-inspect,
+  .ee-assist {
+    display: grid;
+    align-items: center;
+    align-content: center;
+    grid-template-columns: minmax(150px, 28%) 1fr;
+    grid-template-rows: 1fr;
+    gap: 8px 22px;
+  }
+  .ee-rack .ee-subgroup {
+    align-self: center;
+    position: static;
+    box-shadow: var(--v8-well);
+    gap: 4px;
+    flex-direction: column;
+    display: flex;
+  }
+  .ee-subgroup button {
+    width: 100%;
+    flex: auto;
+    min-height: 38px;
+  }
+  .ee-rack .ee-group[data-zone] {
+    grid-column: 2;
+    grid-row: 1/-1;
+  }
+  .ee-rack .ee-group[data-zone="tilt"] {
+    min-width: 0;
+  }
+  .ee-overview .ee-attitude {
+    grid-template-columns: 1fr min(36%, 195px) 1fr;
+  }
+  .ee-overview .ee-xyz {
+    flex-direction: column;
+    align-items: center;
+  }
+  .ee-overview .ee-xyz:last-child {
+    align-items: center;
+  }
+  .ee-launcher {
+    grid-template-rows: auto auto auto;
+  }
+  .ee-launcher .ee-subgroup {
+    flex-direction: row;
+    gap: 0;
+  }
+  .ee-launcher .ee-release-head,
+  .ee-launch-now {
+    grid-column: 1;
+  }
+  .ee-launcher .ee-release-head > .ee-icon,
+  .ee-launch-now .hx-primary span {
+    display: none;
+  }
+  .ee-launch-now {
+    position: static;
+    padding: 0;
+  }
+  .ee-launcher .ee-subgroup button {
+    font-size: 11px;
+    padding-inline: 3px;
+    min-height: 33px;
+  }
+  .ee-ball .hx-read-ball .hx-map {
+    max-height: 150px;
+  }
+}
+@container ee-rack (max-height:326px) and (min-width:566px) {
+  .ee-axis-board .ee-dial {
+    grid-template-rows: auto;
+    grid-template-columns: 43px 1fr 76px;
+    gap: 4px;
+  }
+  .ee-axis-board .ee-dial .ee-setting {
+    display: contents;
+  }
+  .ee-axis-board .ee-dial .ee-setting label {
+    grid-area: 1/1;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .ee-axis-board .ee-dial .ee-track {
+    grid-area: 1/2;
+    min-width: 0;
+    gap: 0;
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+  }
+  .ee-axis-board .ee-dial .ee-setting .ee-entry {
+    grid-area: 1/3;
+    gap: 2px;
+  }
+  .ee-axis-board .ee-entry input {
+    width: 60px;
+    height: 33px;
+    padding: 3px;
+    font-size: 12px;
+  }
+  .ee-axis-board .ee-dial .ee-actual {
+    display: none;
+  }
+  .ee-axis-board .ee-scale,
+  .ee-axis-board .ee-nudge {
+    height: 35px;
+  }
+}
+@container ee-rack (max-width:288px) {
+  .ee-axis-mini .ee-strip button {
+    font-size: 11px;
+    letter-spacing: -0.03em;
+    padding-inline: 2px;
+  }
+  .ee-axis-mini {
+    gap: 4px;
+  }
+  .ee-axis-mini .ee-profile {
+    font-size: 11px;
+    min-width: 62px;
+  }
+  .ee-tabs button {
+    font-size: 11.5px;
+  }
+  .ee-strip button {
+    font-size: 11.5px;
+  }
+  .ee-launcher .ee-body-menu {
+    font-size: 12px;
+  }
+  .ee-launcher .ee-flight-map {
+    gap: 6px;
+  }
+  .ee-landmarks button {
+    font-size: 11.5px;
+  }
+  .ee-landmarks button svg {
+    display: none;
+  }
+  .ee-physics .ee-release-head .ee-body-menu img {
+    display: none;
+  }
+  .ee-tasks .hx-key {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* 13-inch notebook: keep engineering readouts simultaneous with every axis. */
+@container ee-rack (min-height:496px) and (max-height:615px) and (max-width:565px) {
+  .ee-axis-board .ee-axis-mini {
+    display: none;
+  }
+  .ee-axis-board[data-bank] .ee-bank[data-index] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-around;
+  }
+  .ee-axis-board .ee-axis-bottom {
+    display: grid;
+    margin-top: 0;
+  }
+  .ee-bank + .ee-bank {
+    border-top: 1px solid var(--v8-rule);
+    padding-top: 6px;
+  }
+  .ee-axis-board {
+    gap: 6px;
+  }
+  .ee-axis-board .ee-dial {
+    padding: 0;
+  }
+  .ee-dial .ee-setting,
+  .ee-dial .ee-entry input {
+    min-height: 28px;
+  }
+  .ee-dial .ee-track,
+  .ee-dial .ee-nudge,
+  .ee-dial .ee-scale {
+    min-height: 31px;
+    height: 31px;
+  }
+  .ee-axis-bottom .hx-key,
+  .ee-axis-bottom .ee-profile {
+    min-height: 37px;
+  }
+}
+@container ee-rack (min-height:548px) and (max-height:691px) {
+  .ee-overview .ee-subgroup {
+    display: none;
+  }
+  .ee-rack .ee-overview[data-section] .ee-group[data-zone] {
+    display: flex;
+  }
+  .ee-overview {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .ee-overview .ee-group[data-zone="tilt"] {
+    flex: none;
+  }
+  .ee-overview .ee-group .ee-caption {
+    display: none;
+  }
+  .ee-rack .ee-overview .ee-group {
+    gap: 2px;
+  }
+  .ee-overview .ee-group + .ee-group {
+    padding-top: 0;
+    border: none;
+  }
+  .ee-rack[data-pane="overview"] .ee-tabs {
+    min-height: 45px;
+    padding: 4px;
+  }
+  .ee-rack[data-pane="overview"] .ee-tabs button {
+    min-height: 39px;
+    flex-direction: row;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .ee-rack[data-pane="overview"] .ee-scroll {
+    --ee-pad: 10px;
+  }
+  .ee-overview .ee-horizon {
+    max-height: 115px;
+  }
+  .ee-overview .ee-xyz {
+    gap: 7px;
+  }
+  .ee-overview .ee-xyz span {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+  .ee-overview .ee-xyz b {
+    font-size: 14px;
+  }
+  .ee-overview .ee-motors button {
+    min-height: 33px;
+    padding-block: 2px;
+  }
+  .ee-overview .ee-motors .ee-motor-head {
+    margin-block: 3px;
+  }
+  .ee-overview[data-section] .ee-limits .ee-caption {
+    display: flex;
+    margin-bottom: 5px;
+  }
+  .ee-limits .ee-data-list > div {
+    min-height: 24px;
+    padding-block: 3px;
+    font-size: 12px;
+  }
+  .ee-limits .ee-boundary {
+    margin-bottom: 4px;
+    gap: 5px;
+  }
+  .ee-overview .ee-group[data-zone="health"] {
+    border-top: 1px solid var(--v8-rule);
+    padding-top: 4px;
+  }
+}
+@container ee-rack (min-height:692px) and (max-height:848px) {
+  .ee-xyz {
+    gap: 6px;
+  }
+  .ee-xyz span {
+    margin-bottom: 4px;
+  }
+  .ee-xyz b {
+    font-size: 14px;
+  }
+  .ee-overview .ee-horizon {
+    max-height: 125px;
+  }
+  .ee-overview .ee-limits .ee-data-list > div {
+    min-height: 25px;
+    font-size: 12px;
+  }
+  .ee-overview {
+    justify-content: space-between;
+  }
+  .ee-overview .ee-caption {
+    min-height: 18px;
+    margin-bottom: 2px;
+  }
+  .ee-overview .ee-limits .ee-caption {
+    margin-bottom: 6px;
+  }
+  .ee-motors .ee-motor-head {
+    margin-block: 3px;
+  }
+  .ee-axis-board {
+    justify-content: space-between;
+  }
+  .ee-axis-board .ee-bank {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-evenly;
+  }
+  .ee-axis-board .ee-axis-bottom {
+    margin-top: 0;
+  }
+}
+@container ee-rack (min-height:401px) and (max-height:495px) and (max-width:565px) {
+  .ee-axis-board {
+    height: 100%;
+  }
+  .ee-axis-board .ee-bank {
+    flex: 1;
+  }
+  .ee-axis-board .ee-dial {
+    padding: 0;
+    height: 33%;
+    justify-content: center;
+  }
+}
+@container ee-rack (min-height:333px) and (max-height:400px) and (max-width:565px) {
+  .ee-axis-board {
+    height: 100%;
+  }
+  .ee-axis-board .ee-bank {
+    flex: 1;
+  }
+  .ee-axis-board .ee-dial {
+    padding: 0;
+    height: 33%;
+    justify-content: center;
+  }
+  .ee-axis-board .ee-setting,
+  .ee-axis-board .ee-entry input {
+    min-height: 28px;
+  }
+  .ee-axis-board .ee-track,
+  .ee-axis-board .ee-scale,
+  .ee-axis-board .ee-nudge {
+    min-height: 34px;
+    height: 34px;
+  }
+}
+@container ee-rack (min-width:566px) and (max-height:359px) {
+  .ee-axis-board .ee-dial {
+    padding: 0;
+  }
+}
+@container ee-rack (min-width:566px) and (min-height:360px) and (max-height:615px) {
+  .ee-axis-board .ee-dial {
+    justify-content: center;
+    padding-block: 0;
+  }
+}
+
+/* Ballistics. The action bar always has its own row or column, never
+   position it over a touch surface. A short tray uses one axis at a time. */
+.ee-launch-fine {
+  display: none;
+}
+.ee-menu-presets {
+  border-top: 1px solid var(--v8-rule);
+  padding-top: 11px;
+  margin-top: 6px;
+}
+.ee-menu-presets .ee-landmarks {
+  margin-bottom: 6px;
+}
+.ee-menu-presets .ee-landmarks button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 41px;
+  color: #d9e8f3;
+}
+.ee-launcher {
+  justify-content: space-between;
+}
+.ee-launcher .ee-group + .ee-group {
+  padding: 0;
+  border: none;
+}
+.ee-launcher .ee-group {
+  gap: 7px;
+}
+.ee-launcher .ee-body-menu {
+  min-width: 0;
+}
+.ee-launcher .ee-body-menu span {
+  font-size: 13px;
+  line-height: 1.1;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ee-launcher .ee-flight-map svg {
+  aspect-ratio: 1;
+  box-sizing: border-box;
+}
+@container ee-rack (min-height:616px) and (max-height:996px) {
+  .ee-launcher {
+    gap: 9px;
+  }
+  .ee-launcher .ee-launch-fine {
+    display: flex;
+  }
+  .ee-launcher .ee-group .ee-caption,
+  .ee-launcher[data-fine="xyz"] [data-zone="velocity"],
+  .ee-launcher[data-fine="velocity"] [data-zone="xyz"] {
+    display: none;
+  }
+  .ee-launcher .ee-group[data-zone="place"] {
+    flex: 1;
+    justify-content: space-evenly;
+  }
+  .ee-launcher .ee-flight-map > svg {
+    width: min(49%, 219px);
+    max-height: min(28cqh, 210px);
+  }
+  .ee-launcher .ee-parameter-grid {
+    gap: 7px;
+  }
+  .ee-launcher .ee-advice {
+    font-size: 12px;
+  }
+  .ee-launcher .ee-launch-now {
+    margin-top: 0;
+  }
+}
+@container ee-rack (min-height:616px) and (max-height:740px) {
+  .ee-launcher .ee-flight-side {
+    gap: 5px;
+  }
+  .ee-launcher .ee-flight-xyz {
+    display: none;
+  }
+  .ee-launcher .ee-parameter-grid {
+    gap: 5px;
+  }
+  .ee-launcher .ee-parameter-grid .bench-scrub {
+    grid-template-columns: calc(26% + 4px) minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .ee-launcher .ee-parameter-grid .bench-scrub label {
+    font-size: 12px;
+  }
+  .ee-launcher .ee-parameter-grid .scrub-value input {
+    width: 55px;
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  .ee-launcher .ee-parameter-grid .bench-scrub input.hx-range[type="range"] {
+    grid-area: 1/2;
+  }
+  .ee-launcher .ee-group[data-zone="place"] {
+    justify-content: space-around;
+  }
+  .ee-launcher .ee-advice {
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+}
+@container ee-rack (max-height:615px) and (max-width:565px) {
+  .ee-launcher {
+    gap: 9px;
+  }
+  .ee-launcher .ee-group {
+    justify-content: center;
+    flex: 1;
+  }
+  .ee-launcher .ee-launch-now {
+    margin-top: 0;
+  }
+  .ee-launcher .ee-flight-side {
+    gap: 6px;
+  }
+  .ee-launcher .ee-flight-map {
+    justify-content: space-around;
+    min-height: 0;
+  }
+  .ee-launcher .ee-flight-map > svg {
+    width: min(48%, calc(100cqh - 286px));
+    min-width: 98px;
+  }
+  .ee-launcher .ee-flight-xyz {
+    display: none;
+  }
+  .ee-launcher .ee-flight-time small {
+    font-size: 11px;
+  }
+  .ee-launcher .ee-flight-time b {
+    font-size: 13px;
+  }
+}
+@container ee-rack (max-height:399px) and (max-width:565px) {
+  .ee-launcher {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 100%;
+    gap: 6px;
+    align-items: stretch;
+  }
+  .ee-launcher .ee-release-head {
+    grid-area: 1/1;
+    gap: 0;
+  }
+  .ee-launcher .ee-launch-now {
+    grid-area: 1/2;
+    gap: 5px;
+  }
+  .ee-launcher .ee-launch-now button.hx-key {
+    min-width: 38px;
+    padding: 0;
+  }
+  .ee-launcher .ee-release-head .ee-icon,
+  .ee-launcher .ee-body-menu small {
+    display: none;
+  }
+  .ee-launcher .ee-body-menu {
+    min-height: 38px;
+    padding: 2px 6px 2px 4px;
+    gap: 5px;
+    justify-content: flex-start;
+  }
+  .ee-launcher .ee-body-menu > svg:last-child {
+    margin-left: auto;
+  }
+  .ee-launcher .ee-body-menu img {
+    width: 29px;
+    height: 29px;
+  }
+  .ee-launcher .ee-subgroup {
+    grid-area: 2/1/3/-1;
+  }
+  .ee-launcher .ee-group {
+    grid-area: 3/1/-1/-1;
+    gap: 4px;
+  }
+  .ee-launcher .ee-launch-now .hx-primary {
+    padding: 3px 10px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .ee-launcher .ee-launch-now .hx-primary span {
+    display: none;
+  }
+  .ee-launcher .ee-flight-map > svg {
+    width: min(48%, calc(100cqh - 214px));
+    min-width: 99px;
+  }
+  .ee-launcher .ee-flight-side {
+    max-width: 58%;
+  }
+  .ee-launcher .ee-flight-side > span {
+    font-size: 11.5px;
+  }
+  .ee-launcher .ee-flight-side .ee-strip button {
+    min-height: 29px;
+  }
+  .ee-launcher .ee-landmarks button {
+    min-height: 33px;
+  }
+  .ee-launcher .ee-advice {
+    display: none;
+  }
+}
+@container ee-rack (max-height:307px) and (max-width:565px) {
+  .ee-launcher .ee-landmarks {
+    display: none;
+  }
+  .ee-launcher .ee-flight-map > svg {
+    width: min(47%, calc(100cqh - 167px));
+    min-width: 72px;
+    max-height: 141px;
+  }
+  .ee-launcher .ee-parameter-grid {
+    gap: 4px;
+  }
+  .ee-launcher .ee-parameter-grid .bench-scrub,
+  .ee-rack .ee-physics .bench-scrub,
+  .ee-assist .bench-scrub {
+    grid-template-columns: calc(26% + 4px) minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+  .ee-launcher .ee-parameter-grid .bench-scrub label,
+  .ee-physics .bench-scrub label,
+  .ee-assist .bench-scrub label {
+    font-size: 11.5px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .ee-launcher .ee-parameter-grid .scrub-value input,
+  .ee-rack .ee-physics .scrub-value input,
+  .ee-assist .scrub-value input {
+    width: 53px;
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+  .ee-rack :is(.ee-launcher, .ee-physics, .ee-assist) .bench-scrub input.hx-range[type="range"] {
+    grid-area: 1/2;
+  }
+  .ee-launcher .ee-flight-time small {
+    display: none;
+  }
+}
+@container ee-rack (max-height:256px) and (max-width:565px) {
+  .ee-launcher {
+    gap: 3px;
+  }
+  .ee-launcher .ee-flight-time {
+    display: none;
+  }
+  .ee-launcher .ee-flight-map > svg {
+    width: min(41%, calc(100cqh - 143px));
+    min-width: 68px;
+  }
+  .ee-launcher .ee-flight-side > span {
+    font-size: 11px;
+  }
+  .ee-launcher .ee-flight-side .ee-strip {
+    min-height: 32px;
+  }
+  .ee-launcher .ee-flight-side .ee-strip button {
+    min-height: 27px;
+  }
+  .ee-launcher .ee-launch-now .hx-primary,
+  .ee-launcher .ee-launch-now .hx-key,
+  .ee-launcher .ee-body-menu {
+    min-height: 34px;
+  }
+  .ee-launcher .ee-body-menu img {
+    height: 25px;
+    width: 25px;
+  }
+  .ee-launcher .ee-parameter-grid {
+    gap: 1px;
+  }
+  .ee-launcher .ee-parameter-grid .scrub-value input,
+  .ee-launcher .ee-parameter-grid .bench-scrub input.hx-range[type="range"] {
+    min-height: 27px;
+    height: 27px;
+  }
+}
+@container ee-rack (max-height:211px) and (max-width:565px) {
+  .ee-launcher {
+    height: auto;
+  }
+}
+@container ee-rack (max-height:347px) and (min-width:566px) {
+  .ee-launcher .ee-advice {
+    display: none;
+  }
+  .ee-launcher .ee-flight-map {
+    min-height: 0;
+  }
+  .ee-launcher .ee-flight-side > span {
+    font-size: 11px;
+  }
+}
+@container ee-rack (max-height:245px) and (min-width:566px) {
+  .ee-launcher .ee-flight-map > svg {
+    max-height: 93px;
+  }
+  .ee-launcher .ee-flight-time small {
+    display: none;
+  }
+  .ee-launcher .ee-parameter-grid {
+    gap: 2px;
+  }
+  .ee-launcher .ee-parameter-grid .bench-scrub {
+    grid-template-columns: 75px minmax(0, 1fr) auto;
+  }
+  .ee-launcher .ee-parameter-grid .bench-scrub input.hx-range[type="range"] {
+    grid-area: 1/2;
+  }
+}
+
+@container ee-rack (min-height:548px) and (max-height:691px) and (max-width:347px) {
+  .ee-tabs button svg {
+    display: none;
+  }
+}
+@container ee-rack (max-width:261px) {
+  .ee-rack .ee-tabs button {
+    font-size: 10.8px;
+  }
+  .ee-axis-mini .ee-profile {
+    min-width: 54px;
+    padding-inline: 3px;
+    white-space: normal;
+  }
+  .ee-axis-mini .ee-strip button {
+    font-size: 10.7px;
+  }
+  .ee-axis-mini .ee-profile span {
+    font-size: 11px;
+  }
+  .ee-axis-mini .ee-icon {
+    min-width: 32px;
+    padding-inline: 0;
+  }
+  .ee-axis-board .ee-dial {
+    grid-template-columns: 40px minmax(94px, 1fr) 71px;
+    gap: 2px;
+  }
+  .ee-axis-board .ee-dial .ee-track {
+    grid-template-columns: 28px minmax(0, 1fr) 28px;
+  }
+  .ee-launcher .ee-body-menu img {
+    display: none;
+  }
+  .ee-launcher .ee-launch-now .hx-primary {
+    padding-inline: 6px;
+  }
+  .ee-launcher .ee-flight-side {
+    max-width: 56%;
+  }
+  .ee-launcher .ee-flight-side .ee-strip button {
+    font-size: 11px;
+  }
+  .ee-physics .ee-body-menu small {
+    display: none;
+  }
+}
+
+/* Mid-height engineering stacks. Pin the primary action or gauge; the
+   complementary tool shares its space with the less frequently used one. */
+.ee-secondary {
+  display: none;
+}
+@container ee-rack (min-height:616px) and (max-height:1064px) {
+  .ee-secondary {
+    display: flex;
+  }
+  .ee-assist,
+  .ee-physics,
+  .ee-inspect,
+  .ee-ball {
+    gap: 13px;
+  }
+  .ee-assist[data-section="circle"] [data-zone="jog"],
+  .ee-assist:not([data-section="circle"]) [data-zone="circle"],
+  .ee-physics[data-section="system"] [data-zone="body"],
+  .ee-physics:not([data-section="system"]) [data-zone="system"],
+  .ee-ball[data-section="tracking"] [data-zone="detail"],
+  .ee-ball:not([data-section="tracking"]) [data-zone="tracking"],
+  .ee-inspect[data-section="fault"] [data-zone="values"],
+  .ee-inspect:not([data-section="fault"]) [data-zone="fault"] {
+    display: none;
+  }
+  .ee-secondary ~ .ee-group {
+    padding: 0;
+    border: none;
+  }
+  .ee-secondary ~ .ee-group .ee-caption {
+    display: none;
+  }
+  .ee-secondary ~ .ee-group[data-zone="fault"] .ee-caption {
+    display: flex;
+  }
+  .ee-assist .ee-group[data-zone="auto"] .ee-tasks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ee-tasks .hx-key {
+    font-size: 12px;
+    min-height: 68px;
+    line-height: 1.26;
+    padding: 7px 3px;
+    gap: 5px;
+  }
+  .ee-rack [data-zone="joint"] .leg-drawing > svg {
+    max-height: 143px;
+  }
+  .ee-rack .ee-physics .ee-group[data-zone="env"],
+  .ee-rack .ee-assist .ee-group[data-zone="auto"] {
+    flex: 1 0 auto;
+    justify-content: space-evenly;
+  }
+  .ee-rack .ee-physics .ee-secondary ~ .ee-group,
+  .ee-rack .ee-assist .ee-secondary ~ .ee-group {
+    flex: 1 0 auto;
+    justify-content: space-evenly;
+  }
+  .ee-inspect .ee-secondary ~ .ee-group {
+    flex: 1 0 auto;
+    justify-content: flex-start;
+  }
+  .ee-inspect .ee-data-list {
+    flex: 1;
+    align-content: space-evenly;
+  }
+  .ee-ball .ee-group[data-zone="position"] {
+    flex: 0 0 auto;
+  }
+  .ee-ball .ee-group[data-zone="detail"] {
+    gap: 17px;
+    flex: 1 1 auto;
+    justify-content: space-around;
+  }
+}
+@container ee-rack (min-height:616px) and (max-height:755px) {
+  .ee-assist,
+  .ee-physics,
+  .ee-inspect,
+  .ee-ball {
+    gap: 8px;
+  }
+  .ee-assist .ee-group,
+  .ee-physics .ee-group,
+  .ee-inspect .ee-group {
+    gap: 7px;
+  }
+  .ee-assist .ee-advice,
+  .ee-inspect .ee-advice,
+  .ee-physics .ee-advice {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .ee-tasks .hx-key {
+    min-height: 58px;
+    font-size: 12px;
+    padding: 5px 2px;
+  }
+  .ee-tasks .hx-key svg {
+    width: 17px;
+    height: 17px;
+  }
+  .ee-assist .ee-parameter-grid,
+  .ee-physics .ee-parameter-grid {
+    gap: 5px;
+  }
+  .ee-rack [data-zone="joint"] .leg-drawing > svg {
+    max-height: 92px;
+  }
+  .ee-rack .ee-inspect .ee-probes button {
+    min-height: 32px;
+  }
+  .ee-inspect .ee-group[data-zone="joint"] {
+    gap: 6px;
+  }
+  .ee-inspect .ee-group[data-zone="joint"] > .hx-key {
+    min-height: 36px;
+  }
+  .ee-inspect .ee-data-list > div {
+    padding-block: 5px;
+  }
+  .ee-physics .ee-data-list > div {
+    min-height: 29px;
+  }
+}
+@container ee-rack (min-height:616px) and (max-height:672px) {
+  .ee-physics .ee-advice {
+    display: none;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .ee-caption {
+    display: none;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .ee-parameter-grid .hx-range {
+    height: 26px;
+  }
+  .ee-rack .ee-physics .bench-scrub input.hx-range[type="range"] {
+    height: 29px;
+  }
+  .ee-rack .ee-physics .ee-caption,
+  .ee-rack .ee-assist .ee-caption {
+    min-height: 17px;
+  }
+  .ee-rack [data-zone="position"] .hx-map {
+    max-height: 133px;
+  }
+  .ee-ball .ee-group[data-zone="detail"] {
+    gap: 10px;
+  }
+}
+@container ee-rack (min-height:756px) and (max-height:1064px) {
+  .ee-rack .ee-assist .ee-group[data-zone="auto"] .ee-tasks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ee-assist .ee-tasks .hx-key {
+    min-height: clamp(66px, 8cqh, 100px);
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .ee-inspect .ee-group[data-zone="joint"] {
+    flex: 0.42 0 auto;
+    justify-content: space-evenly;
+  }
+  .ee-rack .ee-inspect .ee-data-list > div {
+    padding-block: 9px;
+    gap: 5px;
+  }
+}
+@container ee-rack (max-height:345px) {
+  .ee-rack .ee-physics .ee-choose {
+    font-size: 12px;
+    min-height: 36px;
+    padding-inline: 7px;
+  }
+  .ee-rack .ee-physics .ee-choose b {
+    font-size: 12px;
+  }
+  .ee-rack .ee-physics .ee-group[data-zone="env"] {
+    gap: 4px;
+  }
+  .ee-rack .ee-physics .ee-parameter-grid {
+    gap: 3px;
+  }
+  .ee-rack .ee-physics .ee-advice {
+    display: none;
+  }
+  .ee-rack .ee-physics .ee-parameter-grid .bench-scrub input.hx-range[type="range"] {
+    height: 28px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="joint"] {
+    gap: 5px;
+  }
+  .ee-rack .ee-inspect .ee-probes button {
+    min-height: 30px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="joint"] > .hx-key {
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .ee-rack .ee-inspect .leg-drawing > svg {
+    max-height: clamp(44px, calc(100cqh - 238px), 94px);
+  }
+  .ee-rack .ee-inspect .leg-drawing {
+    padding: 5px 7px;
+  }
+  .ee-rack .ee-inspect .leg-drawing header button {
+    min-height: 30px;
+    padding: 2px 6px;
+  }
+  .ee-rack .ee-inspect .leg-drawing header span {
+    font-size: 11px;
+  }
+  .ee-rack .ee-inspect .leg-drawing > div {
+    font-size: 11px;
+  }
+}
+@container ee-rack (max-height:288px) {
+  .ee-rack .ee-physics .ee-parameter-grid .bench-scrub {
+    grid-template-columns: 26% minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .ee-rack .ee-physics .ee-parameter-grid .bench-scrub input.hx-range[type="range"] {
+    grid-area: 1/2;
+  }
+  .ee-rack .ee-assist .ee-group[data-zone="auto"] {
+    gap: 5px;
+  }
+  .ee-rack .ee-assist .ee-group[data-zone="auto"] .ee-tasks {
+    gap: 5px;
+  }
+  .ee-rack .ee-tasks .hx-key {
+    line-height: 1.2;
+    padding: 4px 2px;
+    min-height: 40px;
+  }
+  .ee-rack .ee-physics .ee-choose {
+    min-height: 33px;
+  }
+  .ee-rack .ee-inspect .leg-drawing header {
+    margin-bottom: 0;
+  }
+}
+@container ee-rack (max-height:237px) {
+  .ee-rack .ee-physics .ee-parameter-grid .bench-scrub input {
+    min-height: 27px;
+    height: 27px;
+  }
+  .ee-rack .ee-physics .ee-group[data-zone="env"] .ee-choose {
+    min-height: 29px;
+  }
+  .ee-rack .ee-assist .ee-group[data-zone="auto"] .ee-tasks {
+    gap: 3px;
+  }
+  .ee-rack .ee-assist .ee-group[data-zone="auto"] .hx-key {
+    padding: 2px;
+    min-height: 38px;
+    gap: 1px;
+  }
+  .ee-rack .ee-assist .ee-group[data-zone="auto"] .hx-key svg {
+    width: 15px;
+    height: 15px;
+  }
+  .ee-rack .ee-assist .ee-control-fit .ee-icon,
+  .ee-rack .ee-assist .ee-control-fit .ee-choose {
+    min-height: 31px;
+  }
+  .ee-rack .ee-inspect .leg-drawing {
+    padding: 3px 6px;
+  }
+  .ee-rack .ee-inspect .leg-drawing > div {
+    display: none;
+  }
+  .ee-rack .ee-inspect .leg-drawing > svg {
+    max-height: 41px;
+  }
+  .ee-rack .ee-inspect .leg-drawing header button {
+    min-height: 27px;
+  }
+}
+@container ee-rack (max-height:345px) and (min-width:566px) {
+  .ee-rack .ee-inspect .leg-drawing > svg {
+    max-height: clamp(52px, calc(100cqh - 209px), 104px);
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="joint"] {
+    max-width: 446px;
+  }
+}
+@container ee-rack (max-height:300px) and (max-width:290px) {
+  .ee-rack .ee-physics .ee-choose small {
+    font-size: 11px;
+  }
+  .ee-rack .ee-probes button {
+    min-width: 0;
+    padding: 0;
+    font-size: 11px;
+  }
+  .ee-rack .ee-tasks .hx-key {
+    font-size: 11px;
+  }
+}
+
+.ee-motors button em,
+.ee-read-group {
+  display: none;
+}
+@container ee-rack (max-height:399px) and (max-width:565px) {
+  .ee-rack [data-section="motors"] .ee-motors {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    height: 100%;
+  }
+  .ee-rack .ee-overview[data-section="motors"] {
+    height: 100%;
+  }
+  .ee-rack .ee-overview[data-section="motors"] .ee-group[data-zone="motors"] {
+    flex: 1;
+    min-height: 0;
+  }
+  .ee-rack [data-section="motors"] .ee-motor-head,
+  .ee-rack [data-section="motors"] .ee-motors button > svg {
+    display: none;
+  }
+  .ee-rack [data-section="motors"] .ee-motors button {
+    border-color: #344550;
+    grid-template-columns: 39px minmax(0, 1fr);
+    gap: 2px 6px;
+    align-content: space-evenly;
+    min-height: 0;
+    padding: 1px 5px;
+    overflow: visible;
+  }
+  .ee-rack [data-section="motors"] .ee-motors button[data-health="bad"] {
+    border-color: #ca5962;
+  }
+  .ee-rack [data-section="motors"] .ee-motors button > span {
+    grid-area: 1/1/3/2;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .ee-motors button em {
+    display: inline;
+    font: 500 11px var(--mono);
+    color: var(--v8-dim);
+    margin-left: 4px;
+  }
+  .ee-rack [data-section="motors"] .ee-motors b {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .ee-motors .ee-motor-line,
+  .ee-motors .ee-force-line {
+    margin-top: 3px;
+    height: 3px;
+  }
+  .ee-rack .ee-physics [data-zone="system"] .ee-data-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 8px;
+  }
+  .ee-rack .ee-physics [data-zone="system"] .ee-data-list > div {
+    display: grid;
+    gap: 4px;
+    align-content: end;
+    border: 0;
+  }
+  .ee-rack .ee-physics [data-zone="system"] .ee-data-list dt {
+    line-height: 1.2;
+    font-size: 12px;
+  }
+  .ee-rack .ee-physics [data-zone="system"] .ee-data-list dd {
+    font-size: 13px;
+    text-align: left;
+  }
+  .ee-rack .ee-physics [data-zone="system"] .ee-data-list dd small {
+    font-size: 11px;
+    margin-left: 3px;
+  }
+  .ee-rack .ee-group[data-zone="system"],
+  .ee-rack .ee-group[data-zone="values"] {
+    justify-content: space-around;
+    flex: 1;
+  }
+  .ee-rack .ee-group[data-zone="system"] button.hx-key {
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="values"] .ee-data-list > div {
+    padding-block: 3px;
+    gap: 2px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="values"] .ee-data-list dt {
+    font-size: 11px;
+    line-height: 1.16;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="values"] .ee-data-list dd {
+    font-size: 13px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] {
+    gap: 6px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .ee-advice {
+    display: none;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .ee-switch {
+    min-height: 35px;
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .ee-parameter-grid {
+    gap: 6px 12px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .bench-scrub {
+    gap: 1px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .scrub-value input {
+    min-height: 27px;
+    height: 27px;
+    padding: 2px 4px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .bench-scrub input[type="range"].hx-range {
+    height: 27px;
+  }
+  .ee-rack .ee-launcher .ee-parameter-grid {
+    gap: 2px;
+  }
+  .ee-rack .ee-launcher .ee-parameter-grid .bench-scrub input[type="range"].hx-range {
+    height: 28px;
+  }
+}
+@container ee-rack (max-height:286px) and (max-width:565px) {
+  .ee-rack [data-section="motors"] .ee-motors {
+    gap: 4px;
+  }
+  .ee-rack [data-section="motors"] .ee-motors button {
+    grid-template-columns: 35px minmax(0, 1fr);
+    gap: 2px;
+    padding: 1px 3px;
+  }
+  .ee-rack [data-section="motors"] .ee-motors button > span {
+    font-size: 11px;
+  }
+  .ee-rack [data-section="motors"] .ee-motors b {
+    font-size: 12px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="values"] .ee-read-group {
+    display: flex;
+    min-height: 32px;
+  }
+  .ee-rack .ee-inspect .ee-read-group button {
+    min-height: 27px;
+    font-size: 11.5px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="values"] .ee-data-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px 7px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="values"] .ee-data-list > div {
+    display: grid;
+    align-content: end;
+    padding-block: 2px;
+    border: 0;
+  }
+  .ee-rack .ee-inspect .ee-group[data-group="move"] .ee-data-list > div:nth-child(n + 6),
+  .ee-rack .ee-inspect .ee-group[data-group="load"] .ee-data-list > div:nth-child(-n + 5) {
+    display: none;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="values"] .ee-data-list dd {
+    font-size: 11.5px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="values"] .ee-data-list dd small {
+    font-size: 11px;
+    margin-left: 2px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .ee-parameter-grid {
+    gap: 4px 11px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .bench-scrub {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .scrub-value {
+    gap: 2px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .scrub-value input {
+    width: 40px;
+    font-size: 12px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .scrub-value small {
+    font-size: 11px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .bench-scrub label {
+    font-size: 11px;
+    line-height: 1.13;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .bench-scrub input[type="range"].hx-range {
+    height: 24px;
+  }
+}
+@container ee-rack (max-height:248px) and (max-width:565px) {
+  .ee-rack [data-section="motors"] :is(.ee-motor-line, .ee-force-line) {
+    display: none;
+  }
+  .ee-rack [data-section="motors"] .ee-motors button {
+    gap: 0 2px;
+  }
+  .ee-rack .ee-physics .ee-group[data-zone="system"] .ee-data-list {
+    gap: 3px;
+  }
+  .ee-rack .ee-physics .ee-group[data-zone="system"] .ee-data-list > div {
+    gap: 1px;
+    padding-block: 1px;
+  }
+  .ee-rack .ee-physics .ee-group[data-zone="system"] .ee-data-list dt {
+    font-size: 11px;
+  }
+  .ee-rack .ee-physics .ee-group[data-zone="system"] .ee-data-list dd {
+    font-size: 11px;
+  }
+  .ee-rack .ee-physics .ee-group[data-zone="system"] .ee-data-list dd small {
+    font-size: 11px;
+    margin-left: 2px;
+  }
+  .ee-rack .ee-physics .ee-group[data-zone="system"] button.hx-key {
+    min-height: 30px;
+  }
+  .ee-rack .ee-physics .ee-group[data-zone="env"] .ee-parameter-grid {
+    gap: 1px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] {
+    gap: 3px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .ee-parameter-grid {
+    gap: 1px 9px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .ee-switch {
+    min-height: 29px;
+    padding-block: 1px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .bench-scrub input[type="range"].hx-range {
+    height: 18px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="fault"] .bench-scrub label {
+    font-size: 10.75px;
+    line-height: 1.1;
+  }
+  .ee-rack .ee-assist [data-zone="jog"] {
+    gap: 4px;
+  }
+  .ee-rack .ee-ball .ee-readouts {
+    gap: 6px;
+  }
+  .ee-rack .ee-ball .ee-group[data-zone="tracking"] .ee-switch {
+    min-height: 31px;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+}
+@container ee-rack (max-height:248px) {
+  .ee-rack .ee-inspect .ee-group[data-zone="joint"] {
+    gap: 3px;
+  }
+  .ee-rack .ee-inspect .ee-group[data-zone="joint"] .leg-drawing {
+    padding-block: 2px;
+  }
+}
+@container ee-rack (min-height:616px) and (max-height:665px) {
+  .ee-rack .ee-launcher .ee-flight-map > svg {
+    width: min(48%, 147px);
+  }
+}
+
+.ee-ball .hx-select-ball {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ee-rack .ee-ball .hx-select-ball {
+  margin: 0;
+}
+.ee-ball .hx-select-ball button {
+  font-weight: 550;
+}
+.ee-ball .hx-select-ball button span {
+  min-width: 0;
+  font-size: 13px;
+}
+@container ee-rack (max-width:305px) or (max-height:332px) {
+  .ee-rack .ee-ball .hx-select-ball button {
+    padding: 3px 6px;
+    gap: 5px;
+    min-height: 36px;
+  }
+  .ee-rack .ee-ball .hx-select-ball img {
+    width: 26px;
+    height: 26px;
+  }
+  .ee-rack .ee-ball .hx-select-ball button span,
+  .ee-rack .ee-ball .hx-select-ball small {
+    font-size: 11.5px;
+  }
+}
+@container ee-rack (max-height:255px) {
+  .ee-rack .ee-group[data-zone="tracking"] {
+    gap: 5px;
+  }
+  .ee-rack .ee-ball .sensor-switch {
+    padding: 2px;
+  }
+  .ee-rack .ee-ball .sensor-switch button {
+    font-size: 12px;
+    min-height: 30px;
+  }
+  .ee-rack .ee-assist .ee-group[data-zone="auto"] .ee-tasks button {
+    padding-block: 1px;
+    font-size: 11px;
+  }
+}
+@container ee-rack (max-height:273px) and (max-width:298px) {
+  :lang(en) .ee-rack .ee-tasks .hx-key {
+    font-size: 11.25px;
+  }
+  :lang(en) .ee-rack .ee-tasks .hx-key svg {
+    display: none;
+  }
+  .ee-rack .ee-tasks .hx-key {
+    min-height: 38px;
+  }
+}
+@container ee-rack (max-height:260px) and (min-height:238px) {
+  .ee-rack .ee-inspect .leg-drawing > div {
+    display: none;
+  }
+}
+
+/* In a low shelf put X/Y/Z side by side, each with direct numerical
+   entry and its own touch slider. Avoid letting the sliders overlap. */
+@container ee-rack ((min-width:302px) and (max-width:565px) and (max-height:182px)) or (max-height:174px) {
+  .ee-rack .ee-scroll:has(.ee-axis-board) {
+    --ee-pad: 3px;
+    --ee-space: 2px;
+  }
+  .ee-axis-board .ee-bank {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .ee-axis-board .ee-bank .ee-dial {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: minmax(26px, 1fr) minmax(28px, 1fr);
+    gap: 1px;
+  }
+  .ee-axis-board .ee-dial .ee-track {
+    grid-area: 2/1/3/3;
+    grid-template-columns: minmax(0, 1fr);
+    height: 100%;
+    min-height: 26px;
+  }
+  .ee-axis-board .ee-dial .ee-track .ee-nudge {
+    display: none;
+  }
+  .ee-axis-board .ee-dial .ee-track .ee-scale {
+    width: 100%;
+    height: 100%;
+    min-height: 26px;
+  }
+  .ee-axis-board .ee-dial .ee-setting .ee-entry {
+    grid-area: 1/2;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .ee-axis-board .ee-dial .ee-setting .ee-entry input {
+    min-width: 0;
+    width: min(100%, 58px);
+    height: 27px;
+  }
+  .ee-axis-board .ee-dial .ee-setting label {
+    font-size: 11px;
+    gap: 1px;
+  }
+  .ee-axis-board .ee-dial .ee-setting label i {
+    display: none;
+  }
+}
+@container ee-rack (max-width:225px) {
+  .ee-axis-board .ee-dial {
+    grid-template-columns: 36px minmax(88px, 1fr) 71px;
+  }
+  .ee-axis-board .ee-dial .ee-track {
+    grid-template-columns: 28px minmax(0, 1fr) 28px;
+  }
+}
+
+/* Very short landscape phones. Keep the attitude and all six actuator
+   readings visible when the two toolbars leave only ~180 px for the rack. */
+@container ee-rack (max-width:565px) and (max-height:224px) {
+  .ee-rack[data-pane="overview"] .ee-scroll {
+    --ee-pad: 4px;
+    --ee-space: 4px;
+  }
+  .ee-rack .ee-overview .ee-horizon {
+    max-height: min(113px, 100cqh - 83px);
+  }
+  .ee-rack .ee-overview .ee-attitude .ee-xyz {
+    gap: clamp(3px, 100cqh - 181px, 8px);
+  }
+  .ee-rack .ee-overview .ee-xyz span {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .ee-rack .ee-overview .ee-xyz b {
+    line-height: 1.12;
+    font-size: 13px;
+  }
+  .ee-rack .ee-overview .ee-limits .ee-caption {
+    min-height: 16px;
+    margin-bottom: 4px;
+  }
+  .ee-rack .ee-overview .ee-limits .ee-data-list > div {
+    min-height: 22px;
+    padding-block: 2px;
+  }
+  .ee-rack .ee-overview .ee-boundary {
+    gap: 4px;
+    margin-bottom: 3px;
+  }
+  .ee-rack .ee-overview .ee-motors button {
+    padding-block: 0;
+  }
+  .ee-rack .ee-overview .ee-motors button b {
+    line-height: 1.03;
+  }
+}
+@container ee-rack (max-width:565px) and (max-height:185px) {
+  .ee-overview .ee-strip {
+    min-height: 32px;
+  }
+  .ee-overview .ee-strip button {
+    min-height: 27px;
+  }
+  .ee-rack .ee-overview .ee-limits .ee-data-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .ee-rack .ee-overview .ee-limits .ee-data-list > div {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    border: 0;
+    font-size: 11px;
+  }
+}
+
+/* A very short landscape window can have less than 210px for the
+   instruments. Give the slider the full travel between axis and value. */
+@container ee-rack (max-width:217px) {
+  .ee-axis-board .ee-dial {
+    grid-template-columns: 36px minmax(0, 1fr) 70px;
+    gap: 2px;
+  }
+  .ee-axis-board .ee-dial .ee-track {
+    grid-template-columns: minmax(0, 1fr);
+    height: 100%;
+  }
+  .ee-axis-board .ee-dial .ee-nudge {
+    display: none;
+  }
+  .ee-axis-board .ee-dial .ee-setting label i {
+    display: none;
+  }
+  .ee-axis-mini {
+    gap: 3px;
+  }
+  .ee-axis-mini .ee-profile {
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
+  }
+  .ee-axis-mini .ee-profile span {
+    display: none;
+  }
+  .ee-axis-mini .ee-profile svg {
+    display: block;
+    width: 20px;
+  }
+  .ee-rack .ee-tabs {
+    padding-inline: 2px;
+    gap: 1px;
+  }
+  .ee-rack .ee-tabs button {
+    padding-inline: 0;
+    gap: 0;
+  }
+  .ee-rack .ee-tabs button svg {
+    display: block;
+    width: 16px;
+  }
+  .ee-rack .ee-tabs button span {
+    display: none;
+  }
+  .ee-rack .ee-scroll {
+    --ee-pad: 3px;
+  }
+  .ee-rack .ee-overview .ee-motors button {
+    padding-inline: 2px;
+  }
+  .ee-rack .ee-overview .ee-motors button b {
+    font-size: 10.5px;
+  }
+}
+
+/* Below a short stage, use two horizontal rows of three readings.
+   Let the section selector and the mode share the header on low shelves. */
+@container ee-rack (max-height:174px) {
+  .ee-rack[data-pane="overview"] .ee-scroll {
+    --ee-space: 3px;
+    --ee-pad: 3px;
+  }
+  .ee-rack .ee-overview .ee-attitude {
+    grid-template-columns: 1fr min(88px, 24%) 1fr;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: 6px;
+    height: 100%;
+  }
+  .ee-rack .ee-overview .ee-attitude .ee-xyz {
+    gap: 3px;
+    align-items: stretch;
+    justify-content: space-evenly;
+    height: 100%;
+  }
+  .ee-rack .ee-overview .ee-xyz > div {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    justify-content: space-between;
+  }
+  .ee-rack .ee-overview .ee-xyz span {
+    margin: 0;
+  }
+  .ee-rack .ee-overview .ee-xyz b {
+    font-size: 12px;
+  }
+  .ee-rack .ee-overview .ee-horizon {
+    height: 100%;
+    max-height: calc(100cqh - 83px);
+  }
+  .ee-rack .ee-overview[data-section="motors"] .ee-motors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+  }
+  .ee-rack [data-section="motors"] .ee-motors button {
+    grid-template-columns: 29px minmax(0, 1fr);
+    padding-inline: 2px;
+    gap: 0;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+  }
+  .ee-rack [data-section="motors"] .ee-motors button > span {
+    font-size: 10.5px;
+    gap: 2px;
+  }
+  .ee-rack [data-section="motors"] .ee-motors b {
+    font-size: 11px;
+  }
+  .ee-rack [data-section="motors"] .ee-motors b em {
+    margin-left: 2px;
+    font-size: 11px;
+  }
+}
+
+.ee-strip .ee-code {
+  display: none;
+}
+@container ee-rack (max-height:158px) {
+  .ee-rack:is([data-pane="pose"], [data-pane="actuators"], [data-pane="overview"]) > .ee-tabs {
+    --primary-tabs: clamp(116px, 39cqw, 177px);
+    position: absolute;
+    inset: 3px auto auto 2px;
+    z-index: 2;
+    width: var(--primary-tabs);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0;
+    min-height: 33px;
+    gap: 1px;
+    border-radius: 7px;
+  }
+  .ee-rack:is([data-pane="pose"], [data-pane="actuators"], [data-pane="overview"])
+    > .ee-tabs
+    button {
+    min-height: 34px;
+    gap: 0;
+    padding-inline: 0;
+  }
+  .ee-rack:is([data-pane="pose"], [data-pane="actuators"], [data-pane="overview"])
+    > .ee-tabs
+    button
+    span {
+    display: none;
+  }
+  .ee-rack:is([data-pane="pose"], [data-pane="actuators"], [data-pane="overview"])
+    > .ee-tabs
+    button
+    svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+  }
+  .ee-rack:is([data-pane="pose"], [data-pane="actuators"], [data-pane="overview"]) > .ee-scroll {
+    grid-row: 1/3;
+    --ee-pad: 3px;
+    --ee-space: 2px;
+  }
+  .ee-rack .ee-overview > .ee-strip,
+  .ee-rack .ee-axis-board > .ee-axis-mini {
+    width: calc(100% - clamp(116px, 39cqw, 177px) - 3px);
+    margin-left: auto;
+    min-height: 34px;
+    gap: 3px;
+    align-self: flex-end;
+  }
+  .ee-axis-board .ee-axis-mini .ee-profile {
+    min-width: 34px;
+    width: 34px;
+    padding: 0;
+  }
+  .ee-axis-board .ee-axis-mini .ee-profile span {
+    display: none;
+  }
+  .ee-axis-board .ee-axis-mini .ee-profile svg {
+    display: block;
+    width: 19px;
+  }
+  .ee-rack .ee-overview .ee-horizon {
+    max-height: calc(100cqh - 45px);
+  }
+  .ee-rack .ee-overview .ee-strip button,
+  .ee-axis-board .ee-axis-mini .ee-strip button {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+  .ee-rack .ee-axis-board .ee-axis-mini .ee-icon {
+    min-width: 32px;
+    padding: 0;
+  }
+  .ee-rack .ee-overview .ee-limits .ee-caption {
+    margin-bottom: 2px;
+  }
+  .ee-rack .ee-axis-mini .ee-strip .ee-long {
+    display: none;
+  }
+  .ee-rack .ee-axis-mini .ee-strip .ee-code {
+    display: block;
+    font: 600 11px/1.1 var(--mono);
+  }
+  .ee-rack .ee-overview .ee-limits .ee-boundary {
+    margin-bottom: 1px;
+    gap: 3px;
+  }
+  .ee-rack .ee-overview .ee-limits .ee-data-list > div {
+    padding: 0;
+    gap: 1px;
+  }
+  .ee-rack .ee-axis-board .ee-axis-mini .ee-profile {
+    flex: 0 0 33px;
+  }
+  .ee-rack .ee-axis-board .ee-axis-mini .ee-strip {
+    flex: 1;
+  }
+  .ee-rack .ee-overview[data-section="health"] .ee-limits {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+  }
+  .ee-rack .ee-overview[data-section="health"] .ee-group[data-zone="health"] {
+    flex: 1;
+  }
+}
+@container ee-rack (max-height:158px) and (max-width:337px) {
+  .ee-rack .ee-axis-board .ee-axis-mini .ee-profile,
+  .ee-rack .ee-axis-board .ee-axis-mini .ee-icon {
+    min-width: 28px;
+    width: 28px;
+    padding: 0;
+  }
+  .ee-rack .ee-axis-board .ee-axis-mini .ee-profile {
+    flex-basis: 29px;
+  }
+  .ee-rack .ee-axis-board .ee-axis-mini .ee-strip button {
+    font-size: 11px;
+  }
+  .ee-rack .ee-axis-board .ee-axis-mini .ee-strip {
+    padding-inline: 1px;
+  }
+  .ee-axis-board .ee-dial .ee-setting .ee-entry input {
+    max-width: 50px;
+  }
+  .ee-axis-board .ee-dial .ee-entry em {
+    font-size: 11px;
+  }
+  .ee-rack .ee-overview .ee-xyz b,
+  .ee-rack [data-section="motors"] .ee-motors b {
+    font-size: 10.5px;
+  }
+  .ee-rack .ee-overview .ee-motors button > span i {
+    display: none;
+  }
+  .ee-rack [data-section="motors"] .ee-motors button {
+    padding-inline: 1px;
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+}

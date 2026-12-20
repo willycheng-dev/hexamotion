@@ -1,10 +1,17 @@
+import { photograph } from "./decode";
+import { source as soundAt } from "./acoustics";
 import * as T from "three";
-import type { WorldView } from "./types";
+import { defaultView, type Optics, type WorldView } from "./types";
+import { frame, cabin, portrait } from "./shot";
+import { alpineHeight, CoasterPath } from "./coaster-path";
+import { coaster } from "./alpine-ride";
+import { valleyMap, elevationField } from "./alpine-lake";
+import { poseSeats } from "./seat-kinematics";
+import { auditorium, seatTrim, patrons } from "./auditorium";
 import {
   batch,
   box,
   finishTexture,
-  fit,
   glow,
   group,
   mat,
@@ -14,8 +21,6 @@ import {
   ring,
   seeded,
   tex,
-  tube,
-  v,
   wire,
   type XYZ,
 } from "./experience-art";
@@ -35,82 +40,26 @@ function buildFilm(manager?: T.LoadingManager) {
   film.backgroundIntensity = 0.97;
   film.fog = new T.FogExp2("#9fbbc5", 0.0016);
   const ortho = finishTexture(
-    loader.load("/worlds/flight/oberland.webp", () => {
+    photograph(loader, "/worlds/flight/oberland.webp", () => {
       revision++;
     }),
   );
   const terrain = new T.PlaneGeometry(1420, 1420, 256, 256).rotateX(-Math.PI / 2);
-  const summit = new T.Mesh(terrain, new T.MeshBasicMaterial({ map: ortho, color: "#f2f5ee" }));
+  const grass = finishTexture(loader.load("/worlds/driving/grass.jpg", () => revision++));
+  grass.wrapS = grass.wrapT = T.RepeatWrapping;
+  const broadleaf = finishTexture(
+    loader.load("/worlds/seismic/tree_small_02.webp", () => revision++),
+  );
+  const field = elevationField();
+  const valley = valleyMap(ortho, grass, sky, field.height);
+  const summit = new T.Mesh(terrain, valley);
   film.add(summit);
   let dem: Uint16Array | null = null;
   const abort = new AbortController();
   let disposed = false;
-  const path = (a: number) => v(-95 + 106 * Math.sin(a), 0, -168 + 69 * Math.cos(a));
-  function height(x: number, z: number) {
-    if (!dem) return 38;
-    const tx = T.MathUtils.clamp((x / 1420 + 0.5) * 256, 0, 255.99),
-      ty = T.MathUtils.clamp((z / 1420 + 0.5) * 256, 0, 255.99),
-      ix = Math.floor(tx),
-      iy = Math.floor(ty),
-      u = tx - ix,
-      w = ty - iy;
-    const a = dem[iy * 257 + ix] * (1 - u) + dem[iy * 257 + ix + 1] * u,
-      b = dem[(iy + 1) * 257 + ix] * (1 - u) + dem[(iy + 1) * 257 + ix + 1] * u;
-    return (a * (1 - w) + b * w) * (1420 / 40320);
-  }
-  function sample(a: number) {
-    const p = path(a);
-    const look = path(a + 0.065),
-      prev = path(a - 0.065);
-    p.y =
-      Math.max(height(p.x, p.z), height(look.x, look.z) * 0.55 + height(prev.x, prev.z) * 0.45) +
-      9 +
-      3.8 * Math.sin(a * 8) +
-      1.65 * Math.sin(a * 16);
-    return p;
-  }
-  const red = new T.MeshBasicMaterial({ color: "#d45925" }),
-    steel = new T.MeshBasicMaterial({ color: "#748293" }),
-    grey = new T.MeshBasicMaterial({ color: "#676c6b" });
-  const rails = group(film);
-  function makeRide() {
-    const pts = Array.from({ length: 320 }, (_, i) => sample((i / 320) * Math.PI * 2));
-    for (const offset of [-0.72, 0.72]) {
-      const line = pts.map((p, i) => {
-        const tangent = pts[(i + 1) % pts.length]
-          .clone()
-          .sub(pts[(i + pts.length - 1) % pts.length])
-          .normalize();
-        return p
-          .clone()
-          .add(v(tangent.z * 0.72, 0, -tangent.x * 0.72).multiplyScalar(Math.sign(offset)));
-      });
-      mesh(rails, new T.TubeGeometry(new T.CatmullRomCurve3(line, true), 440, 0.11, 7, true), red);
-    }
-    for (let j = 0; j < 392; j++) {
-      const a = (j / 392) * Math.PI * 2,
-        p = sample(a),
-        q = sample(a + 0.003);
-      const tangent = q.clone().sub(p).normalize();
-      const right = v(tangent.z, 0, -tangent.x).normalize();
-      const t = box(rails, steel, [1.62, 0.16, 0.17], p.toArray() as XYZ);
-      t.position.y -= 0.1;
-      t.rotation.y = Math.atan2(tangent.x, tangent.z);
-      if (j % 8 === 0) {
-        const top = p.clone().addScaledVector(right, 0.11);
-        top.y -= 0.14;
-        tube(
-          rails,
-          grey,
-          [top.x, height(top.x, top.z) - 0.12, top.z],
-          top.toArray() as XYZ,
-          0.22,
-          8,
-        );
-      }
-    }
-    batch(rails);
-  }
+  const alignment = new CoasterPath();
+  const height = (x: number, z: number) => (dem ? alpineHeight(dem, x, z) : 38);
+  const ride = coaster(film, cam, valley, alignment, height, broadleaf);
   const url = "/worlds/flight/oberland.elev";
   manager?.itemStart(url);
   void fetch(url, { signal: abort.signal })
@@ -126,38 +75,27 @@ function buildFilm(manager?: T.LoadingManager) {
       for (let i = 0; i < p.count; i++) p.setY(i, (dem[i] * 1420) / 40320);
       p.needsUpdate = true;
       terrain.computeBoundingSphere();
-      makeRide();
+      terrain.computeVertexNormals();
+      field.bake(dem);
+      alignment.fit(height);
+      ride.make();
       revision++;
     })
     .catch(() => {
       if (!disposed) manager?.itemError(url);
     })
     .finally(() => manager?.itemEnd(url));
-  const target = new T.WebGLRenderTarget(704, 332, {
+  const target = new T.WebGLRenderTarget(1024, 412, {
     minFilter: T.LinearFilter,
     magFilter: T.LinearFilter,
     depthBuffer: true,
   });
   target.texture.colorSpace = T.SRGBColorSpace;
-  const look = v(),
-    from = v();
-  function update(a: number) {
-    const u = a / 8 - 0.76,
-      eye = sample(u),
-      front = sample(u + 0.033);
-    from.copy(eye);
-    from.y += 1.12;
-    look.copy(front);
-    look.y += 1.04;
-    cam.position.copy(from);
-    cam.up.set(Math.sin(a * 2) * 0.055, 1, 0);
-    cam.lookAt(look);
-  }
   return {
     target,
     scene: film,
     camera: cam,
-    update,
+    update: ride.update,
     get revision() {
       return revision;
     },
@@ -167,16 +105,22 @@ function buildFilm(manager?: T.LoadingManager) {
       target.dispose();
       sky.dispose();
       ortho.dispose();
+      grass.dispose();
+      field.height.dispose();
+      ride.dispose();
       const geos = new Set<T.BufferGeometry>(),
         mats = new Set<T.Material>();
       film.traverse((o) => {
-        if (o instanceof T.Mesh) {
+        if (o instanceof T.Mesh || o instanceof T.Points) {
           geos.add(o.geometry);
           for (const m of Array.isArray(o.material) ? o.material : [o.material]) mats.add(m);
         }
       });
       for (const g of geos) g.dispose();
-      for (const m of mats) m.dispose();
+      for (const m of mats) {
+        if ("map" in m && m.map instanceof T.Texture) m.map.dispose();
+        m.dispose();
+      }
     },
   };
 }
@@ -186,11 +130,17 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
     camera = new T.PerspectiveCamera(38, 2, 0.07, 100),
     film = buildFilm(manager);
   scene.background = new T.Color("#17101c");
-  scene.environmentIntensity = 0.4;
-  scene.add(new T.HemisphereLight("#e5dfe9", "#251d26", 0.83));
+  scene.environmentIntensity = 0.21;
+  const fill = new T.HemisphereLight("#e5dfe9", "#251d26", 0.331);
+  scene.add(fill);
   const key = new T.DirectionalLight("#ffccad", 2.02);
   key.position.set(-7, 9, 5);
   scene.add(key);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 0.5, far: 42 });
+  key.shadow.normalBias = 0.011;
+  key.shadow.bias = -0.000296;
   const bounce = new T.DirectionalLight("#9ab9da", 1.5);
   bounce.position.set(0, 5, -8);
   scene.add(bounce);
@@ -241,10 +191,9 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
     }
   }
   for (let j = 0; j < 5; j++) {
-    const z = -3.2 + j * 1.8,
-      y = j * 0.25;
-    box(set, carpet, [11.4, 0.28 + y, 1.81], [0, -0.02 + y / 2, z]);
-    for (const x of [-5.43, 5.43]) box(set, amber, [0.35, 0.03, 0.045], [x, 0.131 + y, z - 0.88]);
+    const z = -2.98 + j * 2.54,
+      y = Math.min(2, j) * 0.336;
+    box(set, carpet, [9.812, 0.311 + y, 2.541], [0, y / 2 - 0.026, z]);
   }
   for (const x of [-6.34, 6.34]) {
     box(set, black, [0.87, 1.92, 0.17], [x, 0.98, -7.91]);
@@ -278,35 +227,38 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
   box(set, trim, [0.12, screenH + 0.24, 0.12], [-screenW / 2 - 0.04, y0, z0 + 0.55]);
   box(set, trim, [0.12, screenH + 0.24, 0.12], [screenW / 2 + 0.04, y0, z0 + 0.55]);
   const pods: { pod: T.Group; origin: T.Vector3 }[] = [];
-  const skins = [
-      mat("#9c6955", 0.07, 0.76),
-      mat("#bf9274", 0.07, 0.76),
-      mat("#825643", 0.08, 0.71),
-    ],
-    hair = [mat("#393234", 0.06, 0.82), mat("#514135", 0.09, 0.8)];
+  const finish = seatTrim(),
+    audience = patrons();
   for (let row = 0; row < 3; row++) {
-    const baseY = row * 0.25 + 0.14,
+    const baseY = row * 0.336 + 0.135,
       z = -2.98 + row * 2.54;
     for (const side of [-1, 1]) {
       const x = side * 2.31,
-        pod = group(scene, x, baseY + 0.35, z),
+        pod = group(scene, x, baseY + 0.683, z),
         origin = pod.position.clone();
       pod.name = "Motion seat bank " + row + "/" + side;
       pods.push({ pod, origin });
-      box(set, black, [3.74, 0.2, 1.27], [x, baseY + 0.11, z], 0.08);
       box(pod, black, [3.85, 0.17, 1.46], [0, 0.02, 0], 0.08);
-      for (const dx of [-1.48, 1.48])
-        for (const dz of [-0.46, 0.46])
-          tube(
-            set,
-            steel,
-            [x + dx, baseY + 0.11, z + dz],
-            [x + dx * 0.88, baseY + 0.32, z + dz * 0.78],
-            0.065,
-            9,
-          );
       for (let j = -1; j <= 1; j++) {
         const cx = j * 1.18;
+        box(pod, black, [0.826, 0.165, 0.751], [cx, 0.177, -0.068], 0.031);
+        box(pod, steel, [0.842, 0.056, 0.768], [cx, 0.158, -0.069], 0.021);
+        box(pod, ruby, [0.73, 0.128, 0.024], [cx, 0.213, 0.322], 0.01);
+        for (const sign of [-1, 1]) {
+          wire(
+            pod,
+            black,
+            [
+              [cx + sign * 0.292, 0.082, 0.462],
+              [cx + sign * 0.376, 0.167, 0.46],
+              [cx + sign * 0.362, 0.291, 0.446],
+              [cx + sign * 0.246, 0.348, 0.393],
+            ],
+            0.026,
+            12,
+          );
+          box(pod, copper, [0.071, 0.241, 0.126], [cx + sign * 0.392, 0.246, 0.277], 0.018);
+        }
         box(pod, ruby, [1.01, 0.22, 1.01], [cx, 0.35, -0.1], 0.11);
         box(pod, crimson, [0.9, 0.18, 0.81], [cx, 0.5, -0.13], 0.09);
         const back = group(pod, cx, 0.87, 0.37);
@@ -337,53 +289,114 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
           box(pod, leather, [0.17, 0.115, 0.75], [cx + s * 0.54, 0.84, -0.1], 0.05);
           ring(pod, copper, 0.048, 0.012, "y", [cx + s * 0.54, 0.903, -0.36]);
         }
-        if ((row + j + (side > 0 ? 1 : 0) + 4) % 3 !== 0) {
-          const skin = skins[(row + j + 4) % 3];
-          oval(pod, skin, [0.189, 0.252, 0.176], [cx, 1.39, 0.21]);
-          oval(pod, leather, [0.36, 0.27, 0.169], [cx, 1.065, 0.18]);
-          tube(pod, skin, [cx, 1.075, 0.22], [cx, 1.23, 0.22], 0.077);
-          for (const side of [-1, 1])
-            oval(pod, skin, [0.035, 0.058, 0.038], [cx + 0.174 * side, 1.38, 0.2]);
-          const head = oval(pod, hair[(row + j + 3) % 2], [0.194, 0.198, 0.181], [cx, 1.45, 0.24]);
-          head.rotation.x = 0.13;
-        }
+        finish(back, pod, cx);
+        if (
+          (row + j + (side > 0 ? 1 : 0) + 4) % 3 !== 0 &&
+          !(row === 0 && side === 1 && j === -1) &&
+          row !== 2
+        )
+          audience(pod, cx, row * 6 + (side > 0 ? 4 : 1) + j);
       }
-      batch(pod);
+      batch(pod, true);
     }
   }
-  batch(set);
+  batch(set, true);
+  const decoration = auditorium(scene, film.target.texture, pods);
+  const optics: Optics = {};
   let filmTime = 0,
+    night = false,
+    direct = false,
     painted = -Infinity,
-    revision = -1;
-  scene.onBeforeRender = (renderer) => {
-    if (painted === filmTime && revision === film.revision) return;
-    painted = filmTime;
-    revision = film.revision;
-    const output = renderer.getRenderTarget(),
-      auto = renderer.xr.enabled;
-    renderer.xr.enabled = false;
-    renderer.setRenderTarget(film.target);
-    try {
-      renderer.render(film.scene, film.camera);
-    } finally {
-      renderer.setRenderTarget(output);
-      renderer.xr.enabled = auto;
-    }
-  };
+    revision = -1,
+    nightLast = false;
   return {
     scene,
     camera,
-    update(f, aspect) {
-      filmTime = f.t;
-      film.update(f.phase);
-      for (const { pod, origin } of pods) {
-        pod.position.copy(origin).add(v(f.deckX * 2, f.deckZ * 2, -f.deckY * 2));
-        pod.rotation.set(-f.deckPitch, f.yaw, f.deckRoll, "YXZ");
+    optics,
+    sources: [soundAt(set, 11, -6.55, 4.14, -5), soundAt(set, 11, 6.55, 4.14, -5)],
+    projection: () => (direct ? film : null),
+    beforeDraw(renderer, tier) {
+      if (direct) return;
+      const w = [576, 992, 1388][tier];
+      const resize = film.target.width !== w;
+      if (!resize && painted === filmTime && revision === film.revision && night === nightLast)
+        return;
+      if (resize) film.target.setSize(w, Math.round((w * screenH) / screenW));
+      painted = filmTime;
+      revision = film.revision;
+      nightLast = night;
+      const rt = renderer.getRenderTarget(),
+        xr = renderer.xr.enabled;
+      renderer.xr.enabled = false;
+      renderer.setRenderTarget(film.target);
+      try {
+        renderer.render(film.scene, film.camera);
+      } finally {
+        renderer.setRenderTarget(rt);
+        renderer.xr.enabled = xr;
       }
-      fit(camera, aspect, [3.22, 3.64, 7.28], [0, 2.28, -4.19], 48, 1.74);
     },
-    dispose: () => {
-      scene.onBeforeRender = () => {};
+    update(f, aspect, prefs = defaultView) {
+      filmTime = f.t;
+      night = prefs.variant === 1;
+      direct = prefs.camera === 2;
+      film.update(f.phase, night, aspect, direct);
+      for (const { pod, origin } of pods) {
+        poseSeats(pod, origin, f);
+      }
+      decoration.update(f, night, prefs.tier, !direct);
+      (screen.material as T.MeshBasicMaterial).color.setScalar(night ? 1.17 : 1.326);
+      bounce.intensity = night ? 1.137 : 2.145;
+      bounce.color.setHex(night ? 0x73b8ff : 0x9bdeff);
+      fill.intensity = night ? 0.176 : 0.39;
+      scene.environmentIntensity = night ? 0.134 : 0.248;
+      amber.emissiveIntensity = night ? 0.549 : 1.533;
+      key.intensity = night ? 0.246 : 0.712;
+      optics.contrast = 1.106;
+      optics.aperture = 0.031;
+      optics.exposure = direct ? 1.066 : 1.167;
+      optics.bloom = night ? 0.223 : 0.161;
+      optics.motion = direct ? 0.72 : 0;
+      const q = portrait(aspect);
+      switch (prefs.camera) {
+        case 1:
+          cabin(camera, aspect, pods[1].pod, [-1.172, 1.452, 0.021], [-0.152, 0.112, -1], 71.1);
+          optics.focus = 4.642;
+          optics.vignette = 0.173;
+          break;
+        case 2:
+          // Keep a microphone on the moving centre row for the direct feed.
+          cabin(camera, aspect, pods[1].pod, [0, 1.452, 0], [0, 0.112, -1], 71.1);
+          optics.focus = 11;
+          optics.vignette = 0.27;
+          break;
+        case 3:
+          optics.focus = frame(
+            camera,
+            aspect,
+            [4.817 - q * 0.668, 1.461 + 0.056 * q, 4.773 + q * 0.202],
+            [3.037 - 0.233 * q, 1.256 + 0.013 * q, 2.26],
+            33.2,
+            1.024,
+          );
+          optics.vignette = 0.214;
+          optics.aperture = 0.334;
+          break;
+        default:
+          optics.focus = frame(
+            camera,
+            aspect,
+            [2.861 - q * 2.608, 4.14 + q * 1.19, 7.369],
+            [0, 2.269 + q * 0.581, -3.79],
+            47.9,
+            Math.min(aspect, 1.683),
+          );
+          optics.vignette = 0.276;
+          break;
+      }
+    },
+    dispose() {
+      decoration.dispose();
       film.dispose();
     },
   };

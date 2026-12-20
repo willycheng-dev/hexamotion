@@ -41,8 +41,8 @@
   font-variant-numeric: tabular-nums;
 }
 .feedback-head { display: flex; align-items: center; gap: 4px; }
-.feedback-head h3 { margin: 0 auto 0 0; display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; white-space: nowrap; }
-.feedback-head h3 svg { color: var(--feedback-accent); }
+.feedback-head h2 { margin: 0 auto 0 0; display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; white-space: nowrap; }
+.feedback-head h2 svg { color: var(--feedback-accent); }
 .scene-feedback button { cursor: pointer; }
 .feedback-head button, .feedback-reset {
   display: inline-flex;

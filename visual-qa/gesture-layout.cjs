@@ -29,7 +29,7 @@ function measure() {
     ".scene-feedback",
     ".gesture-values",
     ".gesture-values span",
-    ".feedback-head h3",
+    ".feedback-head h2",
   ];
   const measurements = {};
   if (one(".lesson-surface")) {
@@ -77,7 +77,7 @@ function measure() {
         [".gesture-values", ".world-broadcast"],
         [".gesture-values", ".mobile-readback"],
         [".gesture-values", ".seismic-trace"],
-        [".feedback-head h3", ".precision-toggle"],
+        [".feedback-head h2", ".precision-toggle"],
         [".precision-toggle", ".feedback-icon"],
         [".instrument-face", ".precision-toggle"],
         [".instrument-face", ".feedback-icon"],

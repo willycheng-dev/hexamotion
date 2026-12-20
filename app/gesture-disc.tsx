@@ -4,6 +4,7 @@ import { clamp } from "../lib/kinematics";
 export type Stick = { x: number; y: number };
 type Props = {
   value: Stick;
+  measured: Stick;
   disabled: boolean;
   axes: readonly string[];
   onMove: (x: number, y: number) => void;
@@ -15,34 +16,36 @@ const polar = (r: number, a: number) => [
   100 + r * Math.sin((a * Math.PI) / 180),
   100 - r * Math.cos((a * Math.PI) / 180),
 ];
-export function GestureDisc({ value, disabled, axes, onMove, onTwist, onCenter }: Props) {
+export function GestureDisc({ value, measured, disabled, axes, onMove, onTwist, onCenter }: Props) {
   const disc = useRef<SVGSVGElement>(null);
-  const pinchMark=useRef<SVGGElement>(null);
+  const pinchMark = useRef<SVGGElement>(null);
   const touches = useRef(new Map<number, Stick>()),
     pair = useRef<{ distance: number; angle: number } | null>(null);
   const tap = useRef({ time: 0, x: 0, y: 0 }),
     origin = useRef({ x: 0, y: 0 });
-  useLayoutEffect(()=>{
-    const target=disc.current!;
-    const reset=()=>{
-      const captured=[...touches.current.keys()];
+  useLayoutEffect(() => {
+    const target = disc.current!;
+    const reset = () => {
+      const captured = [...touches.current.keys()];
       touches.current.clear();
-      tap.current.time=0;
-      pair.current=null;
+      tap.current.time = 0;
+      pair.current = null;
       delete target.dataset.fingers;
-      for(const id of captured)if(target.hasPointerCapture(id))target.releasePointerCapture(id);
+      for (const id of captured) if (target.hasPointerCapture(id)) target.releasePointerCapture(id);
     };
-    function visibility(){if(document.hidden)reset()}
-    document.addEventListener("visibilitychange",visibility);
-    window.addEventListener("resize",reset);
-    window.addEventListener("blur",reset);
-    return ()=>{
-      document.removeEventListener("visibilitychange",visibility);
-      window.removeEventListener("resize",reset);
-      window.removeEventListener("blur",reset);
-      reset();
+    function visibility() {
+      if (document.hidden) reset();
     }
-  },[disabled,axes]);
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("resize", reset);
+    window.addEventListener("blur", reset);
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("resize", reset);
+      window.removeEventListener("blur", reset);
+      reset();
+    };
+  }, [disabled, axes]);
   const moveOne = (e: PointerEvent<SVGSVGElement>) => {
     const b = e.currentTarget.getBoundingClientRect(),
       range = b.width * 0.36;
@@ -53,17 +56,18 @@ export function GestureDisc({ value, disabled, axes, onMove, onTwist, onCenter }
   };
   function pairGeometry() {
     const [a, b] = [...touches.current.values()];
-    const distance=Math.hypot(b.x-a.x,b.y-a.y),angle=Math.atan2(b.y-a.y,b.x-a.x);
+    const distance = Math.hypot(b.x - a.x, b.y - a.y),
+      angle = Math.atan2(b.y - a.y, b.x - a.x);
     // Use the dial as the reference so the two markers remain visible when
     // a finger moves beyond the rim or the pinch is deliberately off-centre.
-    const radius=clamp(distance*100/Math.max(1,disc.current!.clientWidth),24,80);
-    const ring=pinchMark.current!;
-    ring.setAttribute("transform","translate(100 100) rotate("+(angle*180/Math.PI)+")");
-    ring.children[0].setAttribute("r",String(radius));
-    ring.children[1].setAttribute("d","M"+(-radius)+" 0H"+radius);
-    ring.children[2].setAttribute("cx",String(-radius));
-    ring.children[3].setAttribute("cx",String(radius));
-    return {distance,angle};
+    const radius = clamp((distance * 100) / Math.max(1, disc.current!.clientWidth), 24, 80);
+    const ring = pinchMark.current!;
+    ring.setAttribute("transform", "translate(100 100) rotate(" + (angle * 180) / Math.PI + ")");
+    ring.children[0].setAttribute("r", String(radius));
+    ring.children[1].setAttribute("d", "M" + -radius + " 0H" + radius);
+    ring.children[2].setAttribute("cx", String(-radius));
+    ring.children[3].setAttribute("cx", String(radius));
+    return { distance, angle };
   }
   function down(e: PointerEvent<SVGSVGElement>) {
     if (disabled || e.button !== 0) return;
@@ -76,7 +80,7 @@ export function GestureDisc({ value, disabled, axes, onMove, onTwist, onCenter }
     e.currentTarget.setPointerCapture(e.pointerId);
     e.currentTarget.focus({ preventScroll: true });
     touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    e.currentTarget.dataset.fingers=String(touches.current.size);
+    e.currentTarget.dataset.fingers = String(touches.current.size);
     if (touches.current.size === 2) {
       pair.current = pairGeometry();
       tap.current.time = 0;
@@ -106,21 +110,28 @@ export function GestureDisc({ value, disabled, axes, onMove, onTwist, onCenter }
   function up(e: PointerEvent<SVGSVGElement>) {
     if (!touches.current.has(e.pointerId)) return;
     const multi = !!pair.current;
-    touches.current.delete(e.pointerId);
-    if (touches.current.size) e.currentTarget.dataset.fingers=String(touches.current.size);
-    else delete e.currentTarget.dataset.fingers;
-    if(e.type!=="pointerup") tap.current.time=0;
-    if (touches.current.size === 0) pair.current = null;
+    const previous = touches.current.get(e.pointerId)!;
+    // Preserve the distinct touch tap/double-tap behaviour inside the dead zone.
+    const tapZone = Math.hypot(e.clientX - origin.current.x, e.clientY - origin.current.y) <= 8;
     if (
-      e.type !== "pointerup" ||
-      disabled ||
-      multi ||
-      Math.hypot(e.clientX - origin.current.x, e.clientY - origin.current.y) > 8
+      e.type === "pointerup" &&
+      (multi || !tapZone || e.pointerType !== "touch") &&
+      (previous.x !== e.clientX || previous.y !== e.clientY)
     )
-      return;
+      move(e);
+    touches.current.delete(e.pointerId);
+    if (touches.current.size) e.currentTarget.dataset.fingers = String(touches.current.size);
+    else delete e.currentTarget.dataset.fingers;
+    if (e.type !== "pointerup") tap.current.time = 0;
+    if (touches.current.size === 0) pair.current = null;
+    if (e.type !== "pointerup" || disabled || multi || !tapZone) return;
     const prev = tap.current,
       now = performance.now();
-    if (prev.time && now - prev.time < 340 && Math.hypot(prev.x - e.clientX, prev.y - e.clientY) < 22) {
+    if (
+      prev.time &&
+      now - prev.time < 340 &&
+      Math.hypot(prev.x - e.clientX, prev.y - e.clientY) < 22
+    ) {
       onCenter();
       tap.current.time = 0;
     } else {
@@ -146,8 +157,11 @@ export function GestureDisc({ value, disabled, axes, onMove, onTwist, onCenter }
       onMove(clamp(value.x + x, -1, 1), clamp(value.y + y, -1, 1));
     }
   }
-  const x = 100 + value.x * 65,
-    y = 100 - value.y * 65;
+  const command = Math.max(1, Math.hypot(value.x, value.y));
+  const x = 100 + (value.x * 65) / command,
+    y = 100 - (value.y * 65) / command;
+  const mag = Math.max(1, Math.hypot(measured.x, measured.y));
+  const feedback = { x: 100 + (measured.x * 65) / mag, y: 100 - (measured.y * 65) / mag };
   return (
     <svg
       ref={disc}
@@ -219,12 +233,12 @@ export function GestureDisc({ value, disabled, axes, onMove, onTwist, onCenter }
         />
       ))}
       <path d="M21 100h158 M100 21v158" stroke="#697171" strokeWidth=".7" strokeDasharray="3 3" />
-      <g fill="#b8bfbd" fontFamily="monospace" fontSize="8">
-        <text x="105" y="37">
-          Y
+      <g fill="#c2d0d9" fontFamily="monospace" fontSize="8" textAnchor="middle">
+        <text x="100" y="38">
+          {axes[1]}
         </text>
-        <text x="163" y="96">
-          X
+        <text x="158" y="96">
+          {axes[0]}
         </text>
       </g>
       <path
@@ -233,11 +247,20 @@ export function GestureDisc({ value, disabled, axes, onMove, onTwist, onCenter }
         stroke="#e57a4b"
         strokeWidth="2"
       />
-      <g className="disc-motion" transform={"rotate("+ (Math.atan2(value.x,value.y)*180/Math.PI)+" 100 100)"}>
-        <path d="M69 17 A89 89 0 0 1 131 17" stroke="#ffb487" fill="none" strokeWidth="3"/>
-        <path d="M54 174 A87 87 0 0 0 146 174" stroke="#6de8d5" fill="none" strokeWidth="2"/>
+      <g
+        className="disc-motion"
+        transform={"rotate(" + (Math.atan2(value.x, value.y) * 180) / Math.PI + " 100 100)"}
+      >
+        <path d="M69 17 A89 89 0 0 1 131 17" stroke="#ffb487" fill="none" strokeWidth="3" />
+        <path d="M54 174 A87 87 0 0 0 146 174" stroke="#6de8d5" fill="none" strokeWidth="2" />
       </g>
-      <path d={"M100 100H" + x + "V" + y} stroke="#65e3cb" fill="none" strokeWidth="1" strokeDasharray="2 2" />
+      <path
+        d={"M100 100H" + x + "V" + y}
+        stroke="#65e3cb"
+        fill="none"
+        strokeWidth="1"
+        strokeDasharray="2 2"
+      />
       <path d={"M100 100L" + x + " " + y} stroke="#ff7845" strokeWidth="2" />
       <g transform={"translate(" + x + " " + y + ")"}>
         <circle className="disc-halo" r="22" fill="#ff99682c" stroke="#ffbe93" strokeWidth="1" />
@@ -247,11 +270,23 @@ export function GestureDisc({ value, disabled, axes, onMove, onTwist, onCenter }
         <circle r="11.5" fill="url(#puck)" />
         <path d="M-4 0h8M0-4v8" stroke="#6b391f" strokeWidth="1.4" />
       </g>
+      <g
+        className="disc-feedback"
+        transform={"translate(" + feedback.x + " " + feedback.y + ")"}
+        fill="none"
+        stroke="#8cffe7"
+      >
+        <circle r="20" strokeWidth="1" opacity=".52" />
+        <path
+          d="M-6 -19a20 20 0 0 1 12 0 M19 -6a20 20 0 0 1 0 12 M-6 19a20 20 0 0 0 12 0 M-19 -6a20 20 0 0 0 0 12"
+          strokeWidth="2"
+        />
+      </g>
       <g ref={pinchMark} className="disc-pinch" fill="none" stroke="#8affe6" strokeWidth="2">
-        <circle strokeWidth="1.5" fill="#67dfb611"/>
-        <path strokeDasharray="4 4"/>
-        <circle r="7.5" fill="#103631"/>
-        <circle r="7.5" fill="#103631"/>
+        <circle strokeWidth="1.5" fill="#67dfb611" />
+        <path strokeDasharray="4 4" />
+        <circle r="7.5" fill="#103631" />
+        <circle r="7.5" fill="#103631" />
       </g>
     </svg>
   );

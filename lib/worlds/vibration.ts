@@ -1,3 +1,4 @@
+import { source as soundAt } from "./acoustics";
 import * as T from "three";
 import {
   group,
@@ -5,7 +6,6 @@ import {
   box,
   cyl,
   rod,
-  cable,
   bolt,
   shadow,
   metal,
@@ -15,9 +15,11 @@ import {
   tau,
   texture,
   panelTexture,
-  type XYZ,
 } from "./precision-art";
-import type { WorldView } from "./types";
+import { defaultView, type Optics, type WorldView } from "./types";
+import { frame, cabin, cabinFov, portrait } from "./shot";
+import { shakerParts } from "./shaker-parts";
+import { vibrationScope } from "./shaker-scope";
 
 export function createWorld(manager?: T.LoadingManager): WorldView {
   const ws = studio(manager, "/worlds/vibration/environment.webp", {
@@ -94,20 +96,20 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
     c.fillStyle = "#d7d5bc";
     c.fillRect(0, 0, 512, 70);
     c.fillStyle = "#20282b";
-    for (let i = 0; i <= 42; i++) {
-      const x = 8 + i * 11.8;
+    for (let i = 0; i <= 40; i++) {
+      const x = i * 12.8;
       c.fillRect(x, 0, i % 5 === 0 ? 3 : 1, i % 5 === 0 ? 35 : 18);
-      if (i % 5 === 0) {
+      if (i % 5 === 0 && i > 0 && i < 40) {
         c.font = "14px monospace";
-        c.fillText(String((i - 20) * 2), x - 4, 60);
+        c.fillText(String((i - 20) * 5), x - 7, 60);
       }
     }
   });
   mesh(
     moving,
-    new T.PlaneGeometry(1.3, 0.122),
+    new T.PlaneGeometry(1.28, 0.122),
     new T.MeshBasicMaterial({ map: ruler }),
-    [0.78, -0.33, 0.648],
+    [0.84, -0.33, 0.648],
   );
   const article = group(moving, [0.84, -0.03, 0]);
   box(article, [0.6, 0.38, 0.85], [0, 0, 0], brass, 0.038);
@@ -119,74 +121,18 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
   rod(article, [0, -0.09, 0.44], [0, -0.09, 0.68], 0.015, pointerMat);
   rod(article, [0, -0.09, 0.68], [0, -0.254, 0.68], 0.016, pointerMat);
   box(article, [0.17, 0.094, 0.14], [0.02, 0.309, 0], orange, 0.013);
-  const springs: T.Group[] = [];
-  for (const z of [-0.29, 0.29]) {
-    const spring = group(moving, [0.1, -0.028, z]);
-    springs.push(spring);
-    let pts: XYZ[] = [];
-    for (let n = 0; n <= 112; n++) {
-      const a = (n / 112) * tau * 7;
-      pts.push([n / 112, 0.083 * Math.cos(a), 0.083 * Math.sin(a)]);
-    }
-    mesh(
-      spring,
-      new T.TubeGeometry(
-        new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))),
-        112,
-        0.018,
-        7,
-        false,
-      ),
-      chrome,
-      [0, 0, 0],
-    );
-  }
-  const osc = group(stand, [2.1, 0.21, -0.55]);
+  const osc = group(stand, [2.391, 0.28, -0.227]);
   osc.rotation.y = -0.29;
   box(osc, [1.41, 1.58, 0.77], [0, 0.8, 0], white, 0.085);
   box(osc, [1.28, 1.42, 0.043], [0, 0.81, 0.413], graphite, 0.024);
   box(osc, [0.88, 0.65, 0.046], [-0.123, 1.08, 0.442], rubber, 0.026);
-  const display = texture(240, 180, (c) => {
-    c.fillStyle = "#0b2d31";
-    c.fillRect(0, 0, 240, 180);
-    c.strokeStyle = "#337175";
-    c.lineWidth = 1;
-    for (let x = 0; x < 240; x += 20) {
-      c.beginPath();
-      c.moveTo(x, 0);
-      c.lineTo(x, 180);
-      c.stroke();
-    }
-    for (let y = 0; y < 180; y += 20) {
-      c.beginPath();
-      c.moveTo(0, y);
-      c.lineTo(240, y);
-      c.stroke();
-    }
-    c.fillStyle = "#86b7a1";
-    c.font = "bold 13px monospace";
-    c.fillText("CH1 BASE    CH2 MASS", 11, 20);
-  });
+  const scope = vibrationScope();
   mesh(
     osc,
     new T.PlaneGeometry(0.8, 0.57),
-    new T.MeshBasicMaterial({ map: display }),
+    new T.MeshBasicMaterial({ map: scope.map }),
     [-0.13, 1.08, 0.47],
   );
-  const waves = group(osc, [-0.521, 1.04, 0.48]);
-  const histories = [new Float32Array(48 * 3), new Float32Array(48 * 3)];
-  const curves = histories.map((positions, i) => {
-    const geometry = new T.BufferGeometry();
-    geometry.setAttribute(
-      "position",
-      new T.BufferAttribute(positions, 3).setUsage(T.DynamicDrawUsage),
-    );
-    geometry.setDrawRange(0, 0);
-    const l = new T.Line(geometry, new T.LineBasicMaterial({ color: i ? 0xffc07a : 0x7fdfc8 }));
-    l.frustumCulled = false;
-    waves.add(l);
-    return geometry;
-  });
   for (let i = 0; i < 5; i++) {
     const x = -0.48 + i * 0.23;
     const b = cyl(osc, 0.072, 0.072, 0.06, [x, 0.58, 0.47], slate, 20);
@@ -202,55 +148,77 @@ export function createWorld(manager?: T.LoadingManager): WorldView {
     );
   const dial = cyl(osc, 0.13, 0.13, 0.06, [0.46, 1.15, 0.46], white, 32);
   dial.rotation.x = Math.PI / 2;
-  placard(osc, [0, 1.45, 0.454], 0.99, 0.14, "DYNAMIC RESPONSE", "");
-  cable(
-    stand,
-    [
-      [0.89, 1.4, -0.05],
-      [1.28, 1.66, -0.51],
-      [1.35, 0.56, -0.89],
-      [1.75, 0.36, -0.71],
-      [2.01, 0.43, -0.34],
-    ],
-    0.025,
-    rubber,
-  );
+  placard(osc, [-0.13, 1.468, 0.454], 0.815, 0.122, "DYNAMIC RESPONSE", "");
+  const hardware = shakerParts(scene, stand, article, moving, motor, osc, dial);
   placard(stand, [-0.57, 0.36, 1.075], 1.82, 0.19, "MODAL TEST RIG", "SPRING–MASS RESPONSE");
   compact(stand);
-  let last = -1,
-    filled = 0;
+  const camera = ws.camera;
+  const optics: Optics = { exposure: 0.893, saturation: 1.041, contrast: 1.147 };
   return {
     scene,
-    camera: ws.camera,
+    camera,
+    optics,
+    sources: [soundAt(motor, 5.81), soundAt(article, 5.81)],
     dispose() {
       ws.dispose();
-      curves.forEach((g) => g.dispose());
     },
-    update(s, aspect) {
-      ws.compose(aspect);
-      moving.position.x = -0.03 + s.deckX * 11;
-      article.position.x = 0.84 + s.specimen * 11;
-      for (const spring of springs) spring.scale.x = Math.max(0.12, article.position.x - 0.4);
-      if (s.t < last) {
-        last = -1;
-        filled = 0;
-      }
-      if (s.t - last >= 0.045) {
-        last = s.t;
-        filled = Math.min(48, filled + 1);
-        for (let j = 0; j < 2; j++) {
-          const arr = histories[j];
-          for (let i = 0; i < 47; i++) {
-            arr[i * 3] = (i / 47) * 0.78;
-            arr[i * 3 + 1] = arr[(i + 1) * 3 + 1];
-          }
-          arr[141] = 0.78;
-          arr[142] =
-            (j ? -0.075 : 0.08) +
-            Math.max(-0.1, Math.min(0.1, (j ? s.deckX + s.specimen : s.deckX) * 4));
-          curves[j].attributes.position.needsUpdate = true;
-          curves[j].setDrawRange(48 - filled, filled);
+    update(f, aspect, prefs = defaultView) {
+      moving.position.x = -0.03 + f.deckX * 6.4;
+      article.position.x = 0.84 + f.specimen * 6.4;
+      scope.update(
+        f,
+        prefs.camera === 3,
+        prefs.camera >= 2 ? 1 : prefs.tier === 2 ? 0.5 : 0.375,
+        prefs.variant === 0,
+      );
+      hardware(f, scope, prefs.variant === 0);
+      const q = portrait(aspect);
+      optics.aperture = 0.19;
+      switch (prefs.camera) {
+        case 1:
+          optics.focus = frame(
+            camera,
+            aspect,
+            [-0.341, 1.733, 2.71],
+            [0.619, 1.101, 0.061],
+            32.644,
+            1.155,
+          );
+          optics.aperture = 0.347;
+          break;
+        case 2:
+        case 3: {
+          // Compose around the actual 800 × 570 mm panel. Reserve the legend
+          // and dial in time mode, fill the frame in transfer mode.
+          const sweep = prefs.camera === 3,
+            fov = sweep ? 34.762 : 32.1;
+          const crop = sweep && aspect >= 1.313;
+          const span = Math.max(
+            crop ? 0.675 : 0.892,
+            (sweep ? 0.9 : 1.135) / Math.max(0.18, aspect),
+          );
+          const dist = (0.5 * span) / Math.tan(T.MathUtils.degToRad(0.5 * cabinFov(aspect, fov)));
+          cabin(
+            camera,
+            aspect,
+            osc,
+            [sweep ? -0.13 : -0.033, crop ? 1.075 : 1.113, 0.47 + dist],
+            [0, 0, -1],
+            fov,
+          );
+          optics.focus = dist;
+          optics.aperture = 0.396;
+          break;
         }
+        default:
+          optics.focus = frame(
+            camera,
+            aspect,
+            [2.71 - q * 0.756, 2.429 + q * 2, 5.741],
+            [0.137, 1.026, 0],
+            34.7,
+            1.718,
+          );
       }
     },
   };

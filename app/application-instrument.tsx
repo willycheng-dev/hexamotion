@@ -1,65 +1,11 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ArrowUpRight, BookOpen, ChartNoAxesCombined, ChevronDown, Info, X } from "lucide-react";
+import { Horizon } from "./attitude";
+import { Flyout } from "./console-elements";
 import type { ApplicationPlane, ApplicationSession } from "../lib/applications";
-import { DEG, clamp } from "../lib/kinematics";
+import { clamp } from "../lib/kinematics";
 import type { Simulation } from "../lib/simulation";
 import "./application-instrument.css";
-
-function Attitude({ sim, marine }: { sim: Simulation; marine: boolean }) {
-  const clip = useId(),
-    bank = sim.pose[3] / DEG,
-    pitch = sim.pose[4] / DEG;
-  const position = (roll: number, tilt: number) =>
-    "translate(60 31) rotate(" + -roll + ") translate(0 " + tilt * 1.8 + ")";
-  return (
-    <svg viewBox="0 0 120 64" aria-label="載台地平儀">
-      <defs>
-        <clipPath id={clip}>
-          <rect x="5" y="4" width="110" height="54" rx="4" />
-        </clipPath>
-      </defs>
-      <g clipPath={"url(#" + clip + ")"}>
-        <g transform={position(bank, pitch)}>
-          <rect x="-100" y="0" width="200" height="85" fill="#536965" opacity=".14" />
-          <path d="M-90 0h180" stroke="#334b47" strokeWidth="1.4" />
-          {[-10, -5, 5, 10].map((i) => (
-            <path
-              key={i}
-              d={
-                "M" +
-                (Math.abs(i) === 10 ? -14 : -8) +
-                " " +
-                i * 1.8 +
-                "h" +
-                (Math.abs(i) === 10 ? 28 : 16)
-              }
-              stroke="#637570"
-              opacity=".75"
-            />
-          ))}
-        </g>
-        {marine && (
-          <g transform={position(sim.basePose[3] / DEG, sim.basePose[4] / DEG)}>
-            <path d="M-85 0h170" stroke="#be5928" strokeWidth="1.5" strokeDasharray="3 3" />
-          </g>
-        )}
-      </g>
-      <path
-        d="M8 18V7h11m82 0h11v11M8 45v11h11m82 0h11V45"
-        fill="none"
-        stroke="#7e8884"
-        strokeWidth=".8"
-      />
-      <path
-        d="M38 31h14l4 4 4-4 4 4 4-4h14"
-        fill="none"
-        stroke="#cf521f"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <circle cx="60" cy="31" r="2" fill="#cf521f" />
-    </svg>
-  );
-}
 
 function Reticle({ plane }: { plane: ApplicationPlane }) {
   const span = plane.span,
@@ -72,26 +18,36 @@ function Reticle({ plane }: { plane: ApplicationPlane }) {
       viewBox="0 0 120 64"
       aria-label={"測點 X " + plane.x.toFixed(2) + "、Y " + plane.y.toFixed(2) + " " + plane.unit}
     >
+      <rect x=".5" y=".5" width="119" height="63" rx="8" fill="#09151f" stroke="#2a3d4c" />
       <path d="M14 7h6m-6 0v6m86-6h6v6m-92 39v5h6m80 0h6v-5" fill="none" stroke="#85928e" />
       <g transform="translate(60 32)" fill="none">
-        <path d="M-45 0h90M0 -25v50" stroke="#98a4a0" strokeWidth=".85" strokeDasharray="2.2 3" />
-        <circle r="12.5" stroke="#9da8a4" strokeWidth=".75" />
+        {Array.from({ length: 36 }, (_, i) => (
+          <path
+            key={i}
+            d={i % 3 ? "M0 -27v1.6" : "M0 -29v4"}
+            stroke={i % 3 ? "#476e85" : "#a2c8dd"}
+            transform={"rotate(" + i * 10 + ")"}
+          />
+        ))}
+        <path d="M-45 0h90M0 -25v50" stroke="#8db7d8" strokeWidth=".85" strokeDasharray="2.2 3" />
+        <circle r="12.5" stroke="#345568" strokeWidth=".75" />
         <circle r="25" stroke="#9da8a4" strokeWidth=".75" />
         {plane.radius !== undefined && (
           <circle
             r={plane.radius * scale}
-            stroke="#356a61"
+            stroke="#68e8c6"
             strokeWidth="1.5"
             strokeDasharray="3 2"
           />
         )}
-        <path d={"M0 0L" + x + " " + y} stroke="#be5928" strokeWidth="1" opacity=".75" />
+        <path d={"M0 0L" + x + " " + y} stroke="#ff9b65" strokeWidth="1" opacity=".75" />
+        <circle cx={x} cy={y} r="6.4" fill="#ff7f4828" stroke="#ffa47b" strokeWidth=".55" />
         <circle
           cx={x}
           cy={y}
           r="3.6"
-          fill={offScale ? "#e2e6e2" : "#d45c2e"}
-          stroke="#b64922"
+          fill={offScale ? "#ff6456" : "#fe995a"}
+          stroke="#ffe3cf"
           strokeWidth="1.3"
         />
       </g>
@@ -128,55 +84,188 @@ function Signal({ sim, apps }: { sim: Simulation; apps: ApplicationSession }) {
     .join(" ");
   return (
     <svg viewBox="0 0 120 64" aria-label="最近六個模擬秒的量測變化">
+      <rect x=".5" y=".5" width="119" height="63" rx="8" fill="#09151f" stroke="#2a3d4c" />
       <path
         d="M12 8v46h98M12 31h98M36 8v46m24-46v46m24-46v46m24-46v46"
-        stroke="#a9b0ac"
+        stroke="#365065"
         fill="none"
         strokeWidth=".65"
       />
-      <path d={"M12 " + y(0) + "h98"} stroke="#83908a" strokeWidth=".8" />
+      <path d={"M12 " + y(0) + "h98"} stroke="#618599" strokeWidth=".8" />
       <polyline
         points={points}
         fill="none"
-        stroke="#c4552a"
+        stroke="#61e0cf"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
       {samples.length > 0 && (
-        <circle cx="109" cy={y(samples[samples.length - 1].value)} r="2.3" fill="#b5441b" />
+        <circle cx="109" cy={y(samples[samples.length - 1].value)} r="2.3" fill="#ffa371" />
       )}
     </svg>
   );
 }
 
-export function ApplicationInstrument({
-  sim,
-  apps,
-}: {
-  sim: Simulation;
-  apps: ApplicationSession;
-}) {
-  const id = apps.current.id,
-    reading = apps.metric,
+type Sensors = { sim: Simulation; apps: ApplicationSession };
+export function ApplicationInstrument({ sim, apps }: Sensors) {
+  const current = apps.current;
+  const reading = apps.metric,
     plane = apps.planarReading;
-  if (id === "manual") return null;
-  const attitude = ["flight", "driving", "marine", "rail"].includes(id);
+  const attitude = ["flight", "driving", "marine", "rail"].includes(current.id);
   const title = attitude ? "地平儀" : plane ? "位置量測" : "響應波形";
   const number = Math.abs(reading.value) < 0.005 ? 0 : reading.value;
+  const velocity = ["flight", "driving", "rail"].includes(current.id);
+  const marine = current.id === "marine";
+  const aux = velocity
+    ? Math.round(apps.world.speed * 3.6) + " km/h"
+    : marine
+      ? (apps.world.baseHeave * 100).toFixed(2) + " m"
+      : plane
+        ? "Δ " + plane.x.toFixed(1) + " · " + plane.y.toFixed(1) + " " + plane.unit
+        : "6 s";
   return (
-    <aside className="application-instrument" aria-label={title + " · " + reading.label}>
-      <div className="instrument-name">{title}</div>
-      {attitude ? (
-        <Attitude sim={sim} marine={id === "marine"} />
-      ) : plane ? (
-        <Reticle plane={plane} />
-      ) : (
-        <Signal sim={sim} apps={apps} />
-      )}
-      <div className="instrument-value">
-        {number.toFixed(Math.abs(number) < 1 ? 2 : 1)} <small>{reading.unit}</small>
+    <div
+      className="application-instrument"
+      data-gauge={attitude ? "attitude" : plane ? "position" : "wave"}
+      aria-label={title + " · " + reading.label}
+    >
+      <div className="ai-optic" title={title}>
+        {attitude ? (
+          <Horizon pose={sim.pose} target={marine ? sim.basePose : sim.target} />
+        ) : plane ? (
+          <Reticle plane={plane} />
+        ) : (
+          <Signal sim={sim} apps={apps} />
+        )}
       </div>
-      <div className="instrument-label">{reading.label}</div>
-    </aside>
+      <div className="ai-reading">
+        <span>{reading.label}</span>
+        <strong>
+          {number.toFixed(Math.abs(number) < 1 ? 2 : 1)} <small>{reading.unit}</small>
+        </strong>
+        <b className="ai-aux">
+          {velocity
+            ? current.id === "flight"
+              ? "地速"
+              : "車速"
+            : marine
+              ? "船舶升沉"
+              : plane
+                ? null
+                : "取樣窗"}{" "}
+          {aux}
+        </b>
+      </div>
+    </div>
+  );
+}
+export function SceneBrief({
+  apps,
+  sim,
+  leave,
+  blocked,
+  mobile,
+}: {
+  leave: () => void;
+  blocked: boolean;
+  mobile?: { title: string; subtitle: string; icon: ReactNode };
+} & Sensors) {
+  const app = apps.current;
+  const note =
+    app.id === "seismic"
+      ? "樓層側移放大 90 倍"
+      : app.id === "marine"
+        ? "橘色虛線為船身姿態，白線為台面姿態。"
+        : ["rail", "driving", "flight"].includes(app.id)
+          ? "橘色虛線為目標姿態，白線為台面姿態。"
+          : apps.planarReading
+            ? "十字中心為參考位置，橘點為當前量測位置。"
+            : "顯示最近六秒的模擬量測。";
+  const about = (
+    <>
+      <p>{app.description}</p>
+      <p>{note}</p>
+      <div className="sb-detail">{apps.metric.detail}</div>
+      <div className="sb-sources">
+        <a href={import.meta.env.BASE_URL + "?reference=credits:" + app.id} className="sb-credits">
+          <BookOpen size={16} />
+          情境素材來源
+        </a>
+        {app.source && (
+          <a className="coach-link" href={app.source.url} target="_blank" rel="noreferrer">
+            <ArrowUpRight size={17} />
+            {app.source.label}
+          </a>
+        )}
+      </div>
+    </>
+  );
+  if (mobile)
+    return (
+      <Flyout
+        title={app.title}
+        className="sb-phone"
+        label={mobile.title + " · 場景觀測"}
+        name="sb-description"
+        placement="start"
+        trigger={
+          <>
+            {mobile.icon}
+            <span className="sb-name">
+              <small>{mobile.subtitle}</small>
+              <span>{mobile.title}</span>
+            </span>
+            <ChevronDown aria-hidden="true" size={15} />
+          </>
+        }
+      >
+        {(close) => (
+          <>
+            <ApplicationInstrument sim={sim} apps={apps} />
+            {about}
+            <button
+              className="sb-exit"
+              disabled={blocked}
+              onClick={() => {
+                close();
+                leave();
+              }}
+            >
+              <X size={15} />
+              返回自由操控
+            </button>
+          </>
+        )}
+      </Flyout>
+    );
+  return (
+    <section className="scene-brief">
+      <div className="sb-row">
+        <h3>
+          <ChartNoAxesCombined size={16} />
+          場景觀測
+        </h3>
+        <Flyout
+          title={app.title}
+          label="場景原理與量測"
+          className="sb-info"
+          name="sb-description"
+          trigger={<Info size={17} />}
+        >
+          {about}
+        </Flyout>
+        <button
+          className="sb-leave"
+          title="返回自由操控"
+          aria-label="退出場景"
+          disabled={blocked}
+          onClick={leave}
+        >
+          <X size={14} />
+          <span>退出場景</span>
+        </button>
+      </div>
+      <ApplicationInstrument sim={sim} apps={apps} />
+    </section>
   );
 }

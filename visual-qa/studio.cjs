@@ -19,7 +19,11 @@ run(async (browser, url) => {
   await d.goto(url + "?lang=zh-Hant", { timeout: 60000 });
   await d.locator("#launch-preview").waitFor({ state: "hidden", timeout: 60000 });
   const canvas = d.locator(".viewer canvas").first();
-  const camera = d.locator(".select-cam select");
+  const camera = d.locator(".select-cam");
+  const choose = async (key) => {
+    await camera.click();
+    await d.locator('.rig-gallery [data-angle="' + key + '"]').click();
+  };
   await canvas.waitFor();
   const element = await canvas.elementHandle();
   for (const view of ["orbit", "actuator", "inspection", "front", "side", "top", "custom"]) {
@@ -29,9 +33,12 @@ run(async (browser, url) => {
         (await d.locator(".station-app").getAttribute("data-inspection")) === "true",
         "inspection",
       );
-      check((await camera.inputValue()) === "actuator", "camera preserved");
+      check(
+        (await camera.locator("span").getAttribute("data-angle-current")) === "actuator",
+        "camera preserved",
+      );
     } else if (view === "custom") {
-      await camera.selectOption("orbit");
+      await choose("orbit");
       const { x, y, width, height } = await canvas.boundingBox();
       await d.mouse.move(x + width * 0.42, y + height * 0.5);
       await d.mouse.down();
@@ -39,7 +46,7 @@ run(async (browser, url) => {
       await d.mouse.up();
     } else {
       if (view === "front") await d.locator(".station-light").click();
-      await camera.selectOption(view);
+      await choose(view);
     }
     await d.waitForTimeout(840);
     await snap(d, "view-" + view);
@@ -129,6 +136,7 @@ run(async (browser, url) => {
         toggle: rect(".precision-toggle"),
         lang: rect(".station-language"),
         light: rect(".station-light"),
+        preferences: rect(".station-preferences"),
         clipped,
       };
     });
@@ -139,11 +147,21 @@ run(async (browser, url) => {
         r.world.h >= 80 &&
         r.toggle.hit &&
         r.lang.hit &&
-        r.light.hit &&
+        (r.light.w ? r.light.hit : width <= 336 && r.preferences.hit) &&
+        r.preferences.hit &&
         !r.clipped.length,
       name + " geometry",
     );
     await snap(p, name);
+    if (!r.light.w) {
+      // All three studio lights remain reachable on the narrow navigation bar.
+      await p.locator(".station-preferences").tap();
+      const look = p.locator(".looks button[data-look=inspection]");
+      await look.tap();
+      check((await look.getAttribute("aria-pressed")) === "true", name + " inspection");
+      await p.locator(".looks button[data-look=midnight]").tap();
+      await p.keyboard.press("Escape");
+    }
     await precision.tap({ timeout: 3500 }).catch(() => {
       report.errors.push(name + " tap");
       return precision.press("Enter");

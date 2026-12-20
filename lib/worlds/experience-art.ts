@@ -1,4 +1,5 @@
 import * as T from "three";
+import { colorPart, solidColor, solidMaterial } from "./solid-stock";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -114,6 +115,69 @@ export function tex(
   map.anisotropy = 4;
   return map;
 }
+/**
+ * A display drawn at high frequency. Upload RGBA bytes rather than asking
+ * the browser to synchronously copy and convert a cross-GPU canvas on each
+ * WebGL draw. Only the display raster scales; all graphs keep their actual
+ * sample history. A close camera always uses the complete pixel grid.
+ */
+// Keep three exact 2× reductions for the smallest clock faces. The logical
+// label layout and the UV footprint stay in the original design coordinates.
+const panelExtent = (value: number) => Math.max(8, 8 * Math.ceil(value / 8));
+class InstrumentTexture extends T.DataTexture {
+  readonly ink: CanvasRenderingContext2D;
+  private resolution = 1;
+  constructor(
+    private readonly designWidth: number,
+    private readonly designHeight: number,
+  ) {
+    const image = document.createElement("canvas");
+    image.width = panelExtent(designWidth);
+    image.height = panelExtent(designHeight);
+    super(null, image.width, image.height);
+    this.ink = image.getContext("2d", { willReadFrequently: true })!;
+    this.ink.scale(image.width / designWidth, image.height / designHeight);
+    this.colorSpace = T.SRGBColorSpace;
+    // A monitor in a wide shot can occupy less than one quarter
+    // of its native pixel grid. Integrate in linear light to prevent
+    // bright cursor strokes and fine scale ticks blinking as it moves.
+    this.generateMipmaps = true;
+    this.minFilter = T.LinearMipmapLinearFilter;
+    this.magFilter = T.LinearFilter;
+    this.flipY = true;
+  }
+  fit(factor: number) {
+    if (factor === this.resolution) return false;
+    this.resolution = factor;
+    const canvas = this.ink.canvas;
+    this.dispose();
+    canvas.width = panelExtent(this.designWidth * factor);
+    canvas.height = panelExtent(this.designHeight * factor);
+    this.ink.setTransform(
+      canvas.width / this.designWidth,
+      0,
+      0,
+      canvas.height / this.designHeight,
+      0,
+      0,
+    );
+    return true;
+  }
+  publish() {
+    const { width, height } = this.ink.canvas;
+    const { data } = this.ink.getImageData(0, 0, width, height);
+    this.image = {
+      width,
+      height,
+      data: new Uint8Array(data.buffer, data.byteOffset, data.byteLength),
+    };
+    this.needsUpdate = true;
+  }
+}
+export function instrumentTexture(width: number, height: number) {
+  return new InstrumentTexture(width, height);
+}
+
 export function placard(
   parent: T.Object3D,
   label: string,
@@ -143,7 +207,8 @@ export function placard(
   return o;
 }
 /** Consolidate static children once. Dynamic assemblies are placed in separate groups. */
-export function batch(parent: T.Group) {
+export function batch(parent: T.Group, pack = false) {
+  let solids: T.MeshStandardMaterial | undefined;
   parent.updateWorldMatrix(true, true);
   const inverse = parent.matrixWorld.clone().invert();
   const sets = new Map<T.Material, { geoms: T.BufferGeometry[]; originals: T.BufferGeometry[] }>();
@@ -151,17 +216,22 @@ export function batch(parent: T.Group) {
     if (!(o instanceof T.Mesh) || Array.isArray(o.material)) return;
     const geom = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
     for (const key of Object.keys(geom.attributes))
-      if (!["position", "normal", "uv"].includes(key)) geom.deleteAttribute(key);
+      if (!["position", "normal", "uv", "stock", "color"].includes(key)) geom.deleteAttribute(key);
     if (!geom.attributes.uv)
       geom.setAttribute(
         "uv",
         new T.Float32BufferAttribute(new Float32Array(geom.attributes.position.count * 2), 2),
       );
     geom.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse, o.matrixWorld));
-    const b = sets.get(o.material) ?? { geoms: [], originals: [] };
+    let material = o.material;
+    if (pack && solidColor(material)) {
+      colorPart(geom, material);
+      material = solids ??= solidMaterial();
+    }
+    const b = sets.get(material) ?? { geoms: [], originals: [] };
     b.geoms.push(geom);
     b.originals.push(o.geometry);
-    sets.set(o.material, b);
+    sets.set(material, b);
   });
   parent.clear();
   for (const [m, { geoms, originals }] of sets) {

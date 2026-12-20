@@ -1,5 +1,6 @@
-import type { Point2 } from './drawn-path';
+import type { Point2 } from "./drawn-path";
 export type Wall = Point2 & { w: number; d: number };
+export type Gate = Wall & { travel: number; period: number; sense: 1 | -1 };
 export type Maze = {
   id: string;
   name: string;
@@ -8,6 +9,7 @@ export type Maze = {
   limit: number;
   walls: Wall[];
   holes: Wall[];
+  gates?: Gate[];
   start: Point2;
   checkpoints: Point2[];
   goal: Point2;
@@ -20,9 +22,9 @@ export const MAZE_BOUNDARY: Wall[] = [
 ];
 export const MAZES: Maze[] = [
   {
-    id: 'switchback',
-    name: '01 / 折返入門',
-    description: '繞過兩道牆，依序收集光圈，最後停在終點。',
+    id: "switchback",
+    name: "01 / 折返入門",
+    description: "繞過兩道牆，依序收集光圈，最後停在終點。",
     par: 45,
     limit: 120,
     walls: [
@@ -40,9 +42,9 @@ export const MAZES: Maze[] = [
     goal: { x: 0.135, y: 0.135 },
   },
   {
-    id: 'slalom',
-    name: '02 / 交錯閘門',
-    description: '提前反向傾斜減速，穿過三道交錯的閘門。',
+    id: "slalom",
+    name: "02 / 交錯閘門",
+    description: "提前反向傾斜減速，穿過三道交錯的閘門。",
     par: 60,
     limit: 150,
     walls: [
@@ -63,9 +65,9 @@ export const MAZES: Maze[] = [
     goal: { x: 0.145, y: -0.14 },
   },
   {
-    id: 'islands',
-    name: '03 / 空洞之間',
-    description: '避開真正的落球孔洞，沿外圍找到安全路線。',
+    id: "islands",
+    name: "03 / 空洞之間",
+    description: "避開真正的落球孔洞，沿外圍找到安全路線。",
     par: 45,
     limit: 120,
     walls: [{ x: -0.075, y: 0.06, w: 0.1, d: 0.012 }],
@@ -82,29 +84,42 @@ export const MAZES: Maze[] = [
     ],
     goal: { x: -0.145, y: -0.005 },
   },
+  {
+    id: "tide",
+    name: "04 / 潮汐閘門",
+    description: "兩座滑閘反向移動。等開口變寬，從左側通過第一道，再從右側穿出。",
+    par: 38,
+    limit: 120,
+    walls: [-0.061, 0.061].flatMap((y) => [-0.15, 0.15].map((x) => ({ x, y, w: 0.08, d: 0.016 }))),
+    holes: [],
+    gates: [
+      { x: 0, y: -0.061, w: 0.068, d: 0.016, travel: 0.06, period: 4.8, sense: 1 },
+      { x: 0, y: 0.061, w: 0.068, d: 0.016, travel: 0.06, period: 4.8, sense: -1 },
+    ],
+    start: { x: -0.139, y: -0.132 },
+    checkpoints: [
+      { x: -0.072, y: -0.122 },
+      { x: -0.072, y: 0 },
+      { x: 0.072, y: 0 },
+      { x: 0.072, y: 0.122 },
+    ],
+    goal: { x: 0.143, y: 0.133 },
+  },
 ];
 /** Non-overlapping slab rectangles; actual missing cells are physical holes. */
 export function mazeFloor(maze: Maze): Wall[] {
-  const xs = [
-    -0.3,
-    0.3,
-    ...maze.holes.flatMap((h) => [h.x - h.w / 2, h.x + h.w / 2]),
-  ].sort((a, b) => a - b);
-  const ys = [
-    -0.3,
-    0.3,
-    ...maze.holes.flatMap((h) => [h.y - h.d / 2, h.y + h.d / 2]),
-  ].sort((a, b) => a - b);
+  const xs = [-0.3, 0.3, ...maze.holes.flatMap((h) => [h.x - h.w / 2, h.x + h.w / 2])].sort(
+    (a, b) => a - b,
+  );
+  const ys = [-0.3, 0.3, ...maze.holes.flatMap((h) => [h.y - h.d / 2, h.y + h.d / 2])].sort(
+    (a, b) => a - b,
+  );
   const cells: Wall[] = [];
   for (let i = 1; i < xs.length; i++)
     for (let j = 1; j < ys.length; j++) {
       const x = (xs[i] + xs[i - 1]) / 2,
         y = (ys[j] + ys[j - 1]) / 2;
-      if (
-        !maze.holes.some(
-          (h) => Math.abs(x - h.x) < h.w / 2 && Math.abs(y - h.y) < h.d / 2,
-        )
-      )
+      if (!maze.holes.some((h) => Math.abs(x - h.x) < h.w / 2 && Math.abs(y - h.y) < h.d / 2))
         cells.push({ x, y, w: xs[i] - xs[i - 1], d: ys[j] - ys[j - 1] });
     }
   return cells;

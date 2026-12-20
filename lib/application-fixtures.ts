@@ -1,6 +1,6 @@
 import RAPIER from "@dimforge/rapier3d-compat";
-import { Vector3 } from "three";
-import { fixtureCollisionParts } from "./machined-model";
+import { Vector3, Box3 } from "three";
+import { fixtureCollisionParts, type ContactCloud } from "./machined-model";
 
 // Configured mass of each scaled bench fixture, in kg. These values describe
 // the simulated articles, independent of the adjustable eccentric ballast.
@@ -24,7 +24,7 @@ export type FixtureId = keyof typeof FIXTURE_MASS;
 export const isFixtureId = (id: unknown): id is FixtureId =>
   typeof id === "string" && Object.hasOwn(FIXTURE_MASS, id);
 
-const layouts = new Map<string, Float32Array[]>();
+const layouts = new Map<string, ContactCloud[]>();
 const center = { x: 0, y: 0, z: 0 };
 const axisX = { x: 1, y: 0, z: 0 };
 
@@ -80,6 +80,32 @@ export class Specimen {
   }
 }
 
+function colliderFor(vertices: ContactCloud) {
+  const prim = vertices.primitive;
+  if (prim) {
+    const { x, y, z } = prim.center;
+    if (prim.kind === "ball") return RAPIER.ColliderDesc.ball(prim.size).setTranslation(x, y, z);
+    const r = prim.radius;
+    const solid =
+      prim.kind === "cylinder"
+        ? RAPIER.ColliderDesc.cylinder(prim.height * 0.5, r)
+        : r
+          ? RAPIER.ColliderDesc.roundCuboid(prim.half.x - r, prim.half.y - r, prim.half.z - r, r)
+          : RAPIER.ColliderDesc.cuboid(prim.half.x, prim.half.y, prim.half.z);
+    return solid.setTranslation(x, y, z).setRotation(prim.rotation);
+  }
+  // Centre the cooked part in its local coordinates. Tiny bevels on the top
+  // shelf can sit over 200 mm away from the moving body's deck reference.
+  const origin = new Box3().setFromArray(vertices).getCenter(new Vector3());
+  const xyz = vertices.slice();
+  for (let i = 0; i < xyz.length; i += 3) {
+    xyz[i] -= origin.x;
+    xyz[i + 1] -= origin.y;
+    xyz[i + 2] -= origin.z;
+  }
+  return RAPIER.ColliderDesc.convexHull(xyz)?.setTranslation(origin.x, origin.y, origin.z);
+}
+
 function attachParts(
   world: RAPIER.World,
   body: RAPIER.RigidBody,
@@ -95,7 +121,7 @@ function attachParts(
   }
   const colliders: RAPIER.Collider[] = [];
   for (const vertices of parts) {
-    const hull = RAPIER.ColliderDesc.convexHull(vertices);
+    const hull = colliderFor(vertices);
     if (hull)
       colliders.push(world.createCollider(hull.setFriction(0.58).setRestitution(0.18), body));
   }
