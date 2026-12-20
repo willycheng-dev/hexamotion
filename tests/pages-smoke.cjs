@@ -9,7 +9,7 @@ const { chromium } = require(process.env.HEXAMOTION_PLAYWRIGHT || "playwright");
 const base = (process.env.PAGES_BASE_PATH ?? "/hexamotion").replace(/\/*$/, "/");
 assert.match(base, /^\/(?:[\w.-]+\/)*$/, "Invalid GitHub Pages base path");
 const root = path.resolve(__dirname, "../dist");
-const runTimeout = 60_000;
+const runTimeout = process.env.GITHUB_ACTIONS === "true" ? 120_000 : 60_000;
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -177,9 +177,14 @@ async function normalSmoke(browser, origin, label, options, touch = false) {
     check();
     console.log("PASS " + label + " English marine drag");
     if (label !== "desktop" || process.env.HEXAMOTION_SMOKE_SKIP_ZH === "1") return;
+    // SwiftShader can keep the old page busy during navigation. Check the
+    // document commit here and the new scene's actual readiness in waitLive.
     await Promise.all([
-      page.waitForURL((url) => url.searchParams.get("lang") === "zh-Hant", { timeout: runTimeout }),
-      page.locator("[data-language-switch]").click(),
+      page.waitForURL((url) => url.searchParams.get("lang") === "zh-Hant", {
+        waitUntil: "commit",
+        timeout: runTimeout,
+      }),
+      page.locator("[data-language-switch]").click({ noWaitAfter: true, timeout: runTimeout }),
     ]);
     await waitLive(page);
     assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hant");
