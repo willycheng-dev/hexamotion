@@ -1,12 +1,16 @@
 # HEXAMOTION · Six-axis motion lab
 
+Raise a wave and watch six actuators keep a camera nearly level in your browser.
+
+<a href="https://willycheng-dev.github.io/hexamotion/?scene=marine&amp;lang=en"><img src="docs/screenshots/play-en.png" alt="Play wave compensation" width="362"></a>
+
+[![Wave compensation with synchronized ship and platform angles](docs/screenshots/wave-v8.gif)](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=en)
+
 [繁體中文](README.zh-TW.md) · [English manual](docs/system-manual.en.md) · [PDF](public/docs/stewart-playground-manual.en.pdf) · [V8 quality report](AAA_QUALITY_REPORT.md) · [MIT license](LICENSE)
 
-A miniature Stewart platform built by hand at university became the starting point for HEXAMOTION. Nine years later, you can try the same idea in a browser. Turn a plane and the deck banks with it. Raise a wave and the legs work to keep the deck level.
+I built a miniature Stewart platform at university. Nine years later, I worked with AI to turn it into 13 interactive simulations. Bank the plane and the deck follows. Rock the boat and the deck tries to stay level.
 
-![The moving ship and the six legs responding to the swell](public/docs/figures/marine-en.jpg)
-
-**Try the published build** on [GitHub Pages](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=en) or [ChatGPT Sites](https://hexamotion-studio.ywcheng.chatgpt.site/?scene=marine&lang=en). This guide covers V8 in this source tree. Public links open the deployed version, which may differ. To use this exact build, run it locally.
+[Read the inverse kinematics](lib/kinematics.ts) · [Discuss an experiment](https://github.com/willycheng-dev/hexamotion/discussions) · [Download V8](https://github.com/willycheng-dev/hexamotion/releases/tag/v8) · [Mirror](https://hexamotion-studio.ywcheng.chatgpt.site/?scene=marine&lang=en)
 
 ## Try three moves
 

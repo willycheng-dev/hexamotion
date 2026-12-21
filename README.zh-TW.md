@@ -1,12 +1,16 @@
 # HEXAMOTION 六軸運動實驗室
 
+往上滑，把浪拉到最大。看六支致動器能讓台面穩到什麼程度。
+
+<a href="https://willycheng-dev.github.io/hexamotion/?scene=marine&amp;lang=zh-Hant"><img src="docs/screenshots/play-zh.png" alt="開始玩海浪補償" width="362"></a>
+
+[![船身和台面傾角的即時模擬](docs/screenshots/wave-v8.gif)](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant)
+
 [English](README.en.md) · [繁中手冊](docs/system-manual.md) · [下載 PDF](public/docs/stewart-playground-manual.pdf) · [V8 驗收報告](AAA_QUALITY_REPORT.md) · [MIT 授權](LICENSE)
 
-HEXAMOTION 的起點，是大學時親手做的一座小型六軸平台。九年後，換你在瀏覽器裡接手。先讓飛機往右轉，看台面跟著傾斜。再把船開進大浪裡，同樣六支致動器，這回得想辦法讓台面保持水平。
+九年前，我在大學親手做了一座小型六軸平台。現在我和 AI 把它搬進瀏覽器，做成 13 個可以動手玩的場景。飛機轉彎，台面跟著傾斜。船遇到浪，台面卻要盡量保持水平。
 
-![船身隨浪起伏，六支致動器分別伸縮，讓台面保持接近水平](public/docs/figures/marine-zh.jpg)
-
-**線上試玩**可開啟 [GitHub Pages](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant) 或 [ChatGPT Sites](https://hexamotion-studio.ywcheng.chatgpt.site/?scene=marine&lang=zh-Hant)。以下介紹這份原始碼中的 V8。公開網址以目前部署版本為準，想體驗這裡的全部功能可在本機啟動。
+[查看逆運動學](lib/kinematics.ts) · [參與討論](https://github.com/willycheng-dev/hexamotion/discussions) · [下載 V8](https://github.com/willycheng-dev/hexamotion/releases/tag/v8) · [備用試玩](https://hexamotion-studio.ywcheng.chatgpt.site/?scene=marine&lang=zh-Hant)
 
 ## 第一次玩，試這三個動作
 
