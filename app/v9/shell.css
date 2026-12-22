@@ -110,3 +110,27 @@
     --desk-mast: clamp(52px, 6.6dvh, 64px);
   }
 }
+
+/* On a large display the picture grows with the screen, not the margins. */
+@media (min-width: 1800px) and (min-height: 900px) {
+  .station-app {
+    --wide: min(2320px, 94vw);
+  }
+  .station-topbar-inner {
+    max-width: calc(var(--wide) - 2 * var(--rail, 30px));
+  }
+  .studio .mast-inner,
+  .studio .studio-main {
+    max-width: var(--wide);
+  }
+  .studio .studio-main,
+  .studio .mast-inner {
+    width: min(100%, var(--wide));
+  }
+  .hx-bench .hx-bay {
+    max-width: var(--wide);
+  }
+  .studio[data-compact="false"][data-focused="false"] .workspace.has-world {
+    height: clamp(409px, var(--desk-available), 1320px);
+  }
+}

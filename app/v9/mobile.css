@@ -1,0 +1,128 @@
+/* Phones and small tablets. The scene is the page; everything else is within
+   reach of a thumb. No rule here adds an element over a gesture surface. */
+.studio[data-compact="true"] {
+  .mobile-head {
+    background: #0f1012;
+    border-bottom: 0;
+    box-shadow: none;
+  }
+  .sb-name small {
+    display: none;
+  }
+  .sb-name > span {
+    font-weight: 640;
+    letter-spacing: -0.01em;
+  }
+  .mobile-actions .m-stop {
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(#c8323b, #a8242e);
+    color: #fff;
+    box-shadow: inset 0 1px 0 #ffffff33;
+  }
+  .mobile-actions .layout-select {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .workspace > .viewer:not(.expanded) {
+    border: 0;
+    border-radius: var(--r-4);
+    background: var(--g-void);
+    box-shadow: inset 0 0 0 1px #ffffff12;
+  }
+  .workspace > .viewer:not(.expanded) > .stage {
+    border-radius: inherit;
+  }
+  .workspace .viewer:not(.expanded) > .view-head {
+    border: 0;
+    background: none;
+    text-shadow: 0 1px 3px #000;
+  }
+  .workspace .world-window {
+    border: 0;
+  }
+  .workspace .world-data {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .workspace > .right-panel {
+    border: 0;
+    border-radius: var(--r-4);
+    background: linear-gradient(#1a1c1f, #141518);
+    box-shadow:
+      inset 0 0 0 1px #ffffff0d,
+      inset 0 1px 0 #ffffff1a;
+  }
+  .rig-tools .open-meter {
+    background: #121316c7;
+  }
+  .workspace .act-rows button {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .mobile-dock {
+    border: 0;
+    background: #0f1012;
+    box-shadow: 0 -1px 0 #ffffff12;
+    --glide-r: 12px;
+    --glide-face: #ffffff17;
+    --glide-lift: inset 0 1px 0 #ffffff17;
+  }
+  .mobile-dock button {
+    color: var(--ink-3);
+    transition: color var(--t-select) var(--ease-out);
+  }
+  .mobile-dock button:is([aria-pressed="true"], [aria-current="page"]) {
+    color: var(--ink-1);
+  }
+  .mobile-dock button:is([aria-pressed="true"], [aria-current="page"]) svg {
+    color: var(--hot);
+  }
+  .mobile-dock button svg {
+    transition: scale var(--t-select) var(--ease-out);
+  }
+  .mobile-dock button:active svg {
+    scale: 0.86;
+  }
+}
+@media (orientation: portrait) {
+  .station-app
+    .studio[data-compact="true"][data-focused="false"]
+    .workspace.has-world
+    .world-window {
+    /* Edge to edge: the page margin only starts under the picture. */
+    margin: -7px -10px 0;
+    border-radius: 0 0 var(--r-5) var(--r-5);
+  }
+}
+.studio[data-compact="true"] .studio-dialog[open] {
+  border-radius: 22px 22px 0 0;
+  box-shadow: inset 0 1px 0 #ffffff2e;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .studio[data-compact="true"] .studio-dialog[open] {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+.studio[data-compact="true"] .workspace.has-world .feedback-head .precision-toggle {
+  isolation: isolate;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.studio[data-compact="true"] .workspace.has-world .feedback-head .precision-toggle::before {
+  z-index: -1;
+  border: 0;
+  background: var(--face-key);
+  box-shadow: var(--bevel), var(--lift-1);
+}
+.studio[data-compact="true"]
+  .workspace.has-world
+  .feedback-head
+  .precision-toggle[aria-expanded="true"]::before {
+  background: linear-gradient(#3b4047, #2d3136);
+}

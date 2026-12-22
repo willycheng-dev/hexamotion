@@ -46,7 +46,13 @@
     inset: 0 0 auto;
     height: 84px;
     z-index: 2;
-    background: linear-gradient(#08090ab8, #08090a5c 45%, transparent);
+    background: linear-gradient(
+      #08090ab3,
+      #08090a80 28%,
+      #08090a38 60%,
+      #08090a0f 84%,
+      transparent
+    );
     pointer-events: none;
   }
   > :is(.viewer:not(.expanded), .world-view) > .view-head :is(button, a, input) {
@@ -61,14 +67,15 @@
     opacity: 0.8;
   }
   > :is(.viewer:not(.expanded), .world-view) > .view-head .label-en {
-    color: #d3d6dbc4;
+    /* The mast already names the scene; one title per picture is enough. */
+    display: none;
   }
   .view-actions > i {
     background: #fff3;
   }
   .world-channel {
     top: 4px;
-    right: 90px;
+    right: 98px;
     z-index: 6;
   }
   .world-view .view-actions {
@@ -95,6 +102,11 @@
   }
   .feed-selector {
     top: 6px;
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    transform: none;
   }
   .world-cue {
     top: 56px;
@@ -344,14 +356,94 @@
   }
 }
 @container rig (max-width: 476px) {
-  .station-app .viewer .morph-content > button:not(.bar-leg, .bar-film) {
+  .station-app .workspace .viewer:not(.expanded) .morph-content > button:not(.bar-leg, .bar-film) {
     font-size: 0;
     gap: 0;
     min-width: 36px;
     justify-content: center;
   }
-  .station-app .viewer .morph-content > button > b {
+  .station-app .workspace .viewer:not(.expanded) .morph-content > button > b {
     font-size: 12px;
     margin-left: 4px;
   }
+}
+
+/* A command is orange in every scene; what the machine measured is mint. */
+.studio .command-reading b {
+  color: var(--hot-ink);
+}
+.studio .command-reading b small {
+  color: inherit;
+  opacity: 0.75;
+}
+.studio .world-data .measure b em {
+  margin-left: 0.22em;
+  font-style: normal;
+  font-size: 0.72em;
+  opacity: 0.8;
+}
+.studio .world-data .measure b em[data-close="true"] {
+  margin-left: 0;
+  font-size: 0.86em;
+}
+.studio .command-track i {
+  background: var(--hot);
+  box-shadow: none;
+}
+.studio .mast .deck-heading span:has(+ h1) {
+  /* A second, English-only name above the title told nobody anything. */
+  display: none;
+}
+/* On the bright laboratory set the title row turns to ink; no shade needed. */
+html .station-app.station-app[data-inspection="true"][data-inspection] {
+  .viewer .stage::before,
+  .studio .viewer:not(.expanded) > .stage::before,
+  .hx-screen > .hx-render::before {
+    background: none;
+  }
+  .viewer:not(.expanded) > .view-head,
+  .hx-screen > .hx-visor {
+    --ink-1: #17181b;
+    --ink-2: #2f3237;
+    --ink-3: #4b4f56;
+    color: #17181b;
+  }
+  .viewer:not(.expanded) > .view-head :is(h2, span, button, svg),
+  .hx-screen > .hx-visor > :not(.hx-hand-modes) :is(span, b, button, svg) {
+    color: #22252a;
+    text-shadow: none;
+  }
+  .viewer:not(.expanded) > .view-head button:hover,
+  .hx-screen > .hx-visor > :not(.hx-hand-modes) button:hover {
+    background: #0000001a;
+    color: #000;
+  }
+  .viewer:not(.expanded) > .view-head .view-actions > i {
+    background: #0003;
+  }
+}
+@media (max-width: 899px), (max-height: 599px) {
+  /* The compact lab keeps its title row on the panel, not on the picture. */
+  html .station-app.station-app[data-inspection="true"][data-inspection] .hx-screen > .hx-visor {
+    --ink-1: #f2f3f5;
+    --ink-2: #c3c7ce;
+    --ink-3: #8e939c;
+    color: #f2f3f5;
+  }
+  html
+    .station-app.station-app[data-inspection="true"][data-inspection]
+    .hx-screen
+    > .hx-visor
+    > :not(.hx-hand-modes)
+    :is(span, b, button, svg) {
+    color: #c3c7ce;
+  }
+}
+html .station-app.station-app[data-inspection="true"] .ee-serial {
+  color: #22252a;
+  text-shadow: none;
+}
+html .station-app.station-app[data-inspection="true"] .ee-serial :is(b, strong, small, span) {
+  color: inherit;
+  text-shadow: none;
 }

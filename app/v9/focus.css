@@ -1,0 +1,95 @@
+/* Inspect and Immersive. Inspect is a specimen on a table with a quiet ledger
+   beside it; Immersive is the picture and as little else as possible. */
+.station-app .focus-bar button:not(.focus-stop, .layout-tabs button) {
+  border: 0;
+  background: var(--face-key);
+  color: var(--ink-1);
+  box-shadow: var(--bevel), var(--lift-1);
+}
+.station-app .focus-bar .focus-stop {
+  border: 0;
+  background: linear-gradient(#c8323b, #a8242e);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 #ffffff33,
+    var(--lift-1);
+}
+.station-app .focus-bar .focus-stop[aria-pressed="true"] {
+  background: #fff;
+  color: #a8242e;
+}
+@media (hover: hover) {
+  .station-app .focus-bar button:not(.focus-stop, .layout-tabs button):hover {
+    background: var(--face-key-hover);
+  }
+}
+.station-app .studio[data-layout="study"] .workspace {
+  background: var(--g-base);
+}
+.station-app .studio[data-layout="study"] .workspace.has-world :is(.world-window, .viewer) {
+  border: 0;
+  border-radius: var(--r-4);
+  box-shadow: 0 0 0 1px #ffffff12;
+}
+.station-app .studio[data-layout="study"] .workspace.has-world :is(.world-data, .live-axes) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.station-app .studio[data-layout="study"] .workspace.has-world .world-data {
+  border-bottom: 1px solid var(--rule);
+}
+.studio .live-axes :is(.axis-values > span, .axis-strokes > button) {
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+  box-shadow: none;
+}
+.studio .live-axes .axis-values > span {
+  background: #ffffff0a;
+}
+.studio .live-axes .axis-strokes > button {
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+@media (hover: hover) {
+  .studio .live-axes .axis-strokes > button:hover {
+    background: #ffffff12;
+  }
+}
+
+/* ---- Measurement picker: a list of overlays, not a grid of boxes. --------- */
+.console-fly .layer-picks {
+  gap: 2px;
+}
+.console-fly .layer-picks button {
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink-1);
+  box-shadow: none;
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+.console-fly .layer-picks button svg {
+  color: var(--ink-3);
+}
+.console-fly .layer-picks button[aria-pressed="true"] {
+  background: var(--aqua-wash);
+  color: var(--aqua);
+}
+.console-fly .layer-picks button[aria-pressed="true"] svg {
+  color: inherit;
+}
+@media (hover: hover) {
+  .console-fly .layer-picks button[aria-pressed="false"]:hover {
+    background: #ffffff14;
+  }
+}
+.meter-actions button,
+.meter-actions button:first-child:not(:last-child),
+.meter-actions button:last-child {
+  border: 0;
+  background: var(--face-key);
+  color: var(--ink-1);
+  box-shadow: var(--bevel), var(--lift-1);
+}

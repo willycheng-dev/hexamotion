@@ -217,10 +217,10 @@ export function launchPreview() {
           <div class="launch-copy">
             <div class="launch-id">
               <img alt="" width="44" height="44" src="${base}stage/mark.png">
-              <div>HEXA<span>MOTION</span></div>
+              <div class="launch-word">HEXA<span>MOTION</span></div>
             </div>
             <h1 id="launch-title"><span class="launch-lab">${text("Six-axis motion lab", "六軸運動實驗室")}</span><span class="launch-nameplate"></span><small class="launch-index"></small></h1>
-            <div class="launch-indicator" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="launch-indicator" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
             <div class="launch-message" role="status" aria-live="polite">
               ${status("waiting", "The simulator requires JavaScript and WebGL 2. The manual and videos are still available.", "操作模擬器需要 JavaScript 與 WebGL 2。你仍可以查看手冊和場景短片。")}
               <p class="launch-status" data-copy="loading">

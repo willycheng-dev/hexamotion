@@ -395,3 +395,44 @@ div.scope .scope-plot {
     var(--bevel),
     0 1px 2px #0006;
 }
+/* The phone's rack switch picks a view, it does not change a target. */
+.ee-strip button[aria-pressed="true"] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-1);
+}
+.ee-strip button[aria-pressed="true"] svg {
+  color: var(--hot);
+}
+.hx-bench .hx-play-pick,
+.hx-bench .hx-mast > button:not(.estop, .hx-primary) {
+  border: 0;
+  background: var(--face-key);
+  color: var(--ink-1);
+  box-shadow: var(--bevel), var(--lift-1);
+}
+.hx-bench .ee-panel-tabs {
+  position: relative;
+  border: 0;
+  background: #0a0b0c;
+  box-shadow: var(--well);
+  --glide-face: linear-gradient(#383c42, #2c2f34);
+}
+.hx-bench .ee-panel-tabs button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--glide-face);
+  box-shadow:
+    var(--bevel),
+    0 1px 2px #0006;
+  color: var(--ink-1);
+}
+.hx-bench .ee-panel-tabs button[aria-pressed="true"] svg {
+  color: var(--hot);
+}
+.hx-bench .hx-mode-menu {
+  border: 0;
+  background: var(--face-key);
+  color: var(--ink-1);
+  box-shadow: var(--bevel), var(--lift-1);
+}

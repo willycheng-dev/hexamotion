@@ -87,6 +87,23 @@ function release(world: WorldView) {
   textures.forEach((t) => t.dispose());
   world.scene.clear();
 }
+/** The number holds its column; the unit stands apart and quieter. */
+function Reading({
+  channel,
+  frame,
+}: {
+  channel: Parameters<typeof reading>[0];
+  frame: Parameters<typeof reading>[1];
+}) {
+  const text = reading(channel, frame);
+  return (
+    <b>
+      {text.slice(0, -channel[1].length)}
+      <em data-close={/^[°%×]/.test(channel[1])}>{channel[1]}</em>
+    </b>
+  );
+}
+
 export function WorldScreen({
   id,
   notice,
@@ -607,7 +624,7 @@ export function WorldScreen({
               {pocketReadings[id][0]}
             </span>
           )}
-          <b>{reading(cap.left, f)}</b>
+          <Reading channel={cap.left} frame={f} />
           <svg className="scope" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">
             <path ref={first} vectorEffect="non-scaling-stroke" />
           </svg>
@@ -622,7 +639,7 @@ export function WorldScreen({
               {pocketReadings[id][1]}
             </span>
           )}
-          <b>{reading(cap.right, f)}</b>
+          <Reading channel={cap.right} frame={f} />
           <svg className="scope" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">
             <path ref={second} vectorEffect="non-scaling-stroke" />
           </svg>

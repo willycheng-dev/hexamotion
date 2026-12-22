@@ -1,0 +1,131 @@
+/* Waiting, telling, and reading back. Each kind of wait looks different:
+   a workspace that is being fetched, a scene that counts its files, a toast. */
+
+/* ---- Workspace fetch: unknown length, so it never pretends to know. ------- */
+.wait-inline,
+.wait-dialog {
+  background: var(--g-base);
+  font-family: var(--sans);
+}
+.wait-dialog[open] {
+  background: linear-gradient(#1b1d20, #141518);
+}
+.wait-sign p {
+  color: var(--ink-2);
+}
+.wait-line {
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff1a;
+}
+.wait-line::after {
+  width: 42%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, #f2f3f5, transparent);
+}
+.wait-links button,
+.wait-links [data-wait="back"] {
+  border: 0;
+  border-radius: var(--r-3);
+  background: var(--face-key);
+  color: var(--ink-1);
+  box-shadow: var(--bevel), var(--lift-1);
+}
+.wait-links button:hover {
+  background: var(--face-key-hover);
+}
+.wait-links [data-wait="refresh"] {
+  background: var(--face-hot);
+  color: #2a0f00;
+}
+
+/* ---- Scene load: the poster is already the scene; only files are counted. - */
+.studio .world-window .world-loading::before {
+  background: linear-gradient(#07080a66, #07080a1f 40%, #07080ae6);
+}
+.take-wait small {
+  color: var(--ink-2);
+}
+.take-wait progress {
+  height: 2px;
+  background: #ffffff2e;
+  color: #f2f3f5;
+}
+.take-wait progress::-webkit-progress-value {
+  background: #f2f3f5;
+  transition: inline-size var(--t-hover) var(--ease-out);
+}
+.take-wait progress::-moz-progress-bar {
+  background: #f2f3f5;
+}
+.take-wait progress:indeterminate {
+  background: linear-gradient(90deg, #ffffff1f 30%, #f2f3f5 50%, #ffffff1f 70%) 50% 0 / 200% 100%;
+}
+.studio .world-window .scene-retry button {
+  border: 0;
+  background: var(--face-hot);
+  color: #2a0f00;
+}
+
+/* ---- Notices --------------------------------------------------------------- */
+.studio .toast,
+.scene-notice {
+  border: 0;
+  border-radius: var(--r-3);
+  background: #24272bf5;
+  color: var(--ink-1);
+  box-shadow:
+    inset 0 0 0 1px #ffffff17,
+    inset 0 1px 0 #ffffff29,
+    var(--lift-2);
+}
+
+/* ---- Telemetry sheet -------------------------------------------------------- */
+.cs-face {
+  border: 0;
+  border-radius: var(--r-4);
+  background: #0d0e10;
+  box-shadow: var(--well);
+}
+.cs-radials button {
+  border: 0;
+  border-radius: var(--r-2);
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+.cs-radials button[aria-pressed="true"] {
+  background: #ffffff14;
+  box-shadow: inset 2px 0 0 var(--aqua);
+}
+.cs-leg-bank {
+  gap: 2px 14px;
+}
+.cs-leg-bank button {
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+  box-shadow: none;
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+@media (hover: hover) {
+  .cs-leg-bank button:hover,
+  .cs-radials button[aria-pressed="false"]:hover {
+    background: #ffffff0f;
+  }
+}
+.cs-telemetry div.scope {
+  border: 0;
+  border-radius: var(--r-4);
+  background: #0d0e10;
+  box-shadow: var(--well);
+}
+.cs-telemetry div.scope .scope-plot {
+  border-block: 1px solid var(--rule);
+}
+.studio-dialog .cs-transport {
+  border: 0;
+  background: #ffffff14;
+  box-shadow: none;
+}
+.studio-dialog .cs-transport:hover {
+  background: #ffffff26;
+}
