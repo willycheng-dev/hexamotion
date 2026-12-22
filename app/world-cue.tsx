@@ -80,12 +80,12 @@ export function WorldCue({ id, unavailable }: { id: WorldId; unavailable: boolea
           strokeLinejoin="round"
           transform={id === "flight" ? "translate(0 21) scale(1 -1)" : undefined}
         >
-          <circle cx="4" cy="15" r="2" fill="#132030" />
+          <circle cx="4" cy="15" r="2" fill="#1e2024" />
           <path d="M7 15H19Q26 15 26 8V4m-3 3 3-3 3 3" />
         </g>
         <g className="cue-hand">
-          <circle cx="14" cy="12" r="4.5" fill="#0b151e" stroke="#ffb688" />
-          <Pointer x="8" y="10" size={18} color="#ffe3d0" fill="#12202b" />
+          <circle cx="14" cy="12" r="4.5" fill="#131519" stroke="#ffb489" />
+          <Pointer x="8" y="10" size={18} color="#ffe3d0" fill="#1d1f23" />
         </g>
       </svg>
       <div>

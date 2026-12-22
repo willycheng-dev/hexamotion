@@ -13,7 +13,7 @@ export async function scoreCard(result: PlayResult): Promise<Blob> {
   const m = MAZES.find((maze) => maze.id === result.key);
   const c = CHALLENGES.find((challenge) => challenge.id === result.key);
   const sans = 'system-ui,"Microsoft JhengHei",sans-serif',
-    mono = "Plex,Consolas,monospace";
+    mono = "HexaMono,Consolas,monospace";
   const paper = "#edf6fa",
     dull = "#a2b5c8",
     amber = "#ff9259",
@@ -21,7 +21,7 @@ export async function scoreCard(result: PlayResult): Promise<Blob> {
   const tone = result.success ? aqua : amber;
   await Promise.allSettled([
     document.fonts.load("italic 700 80px StudioCond"),
-    document.fonts.load("500 36px Plex"),
+    document.fonts.load("500 36px HexaMono"),
   ]);
   function label(
     value: string,

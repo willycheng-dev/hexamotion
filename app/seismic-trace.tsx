@@ -58,8 +58,8 @@ export function SeismicTrace({ apps }: { apps: ApplicationSession }) {
       ctx.lineTo(250, 22);
       ctx.stroke();
       for (const [id, color] of [
-        ["ground", "#e6ece7"],
-        ["roof", "#ff975e"],
+        ["ground", "#e9eaec"],
+        ["roof", "#ff955b"],
       ] as const) {
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;

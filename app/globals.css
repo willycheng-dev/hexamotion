@@ -68,8 +68,8 @@
   }
 }
 :where(.station-lab) {
-  background: #131517;
-  color: #edf0ee;
+  background: #151617;
+  color: #efeff0;
   color-scheme: dark;
   font: 14px/1.5 var(--sans);
 }
@@ -90,9 +90,9 @@
   outline-offset: 3px;
 }
 :where(.station-lab) :is(input, select) {
-  border: 1px solid #394040;
-  background: #18232a;
-  color: #edf0ee;
+  border: 1px solid #3d3e40;
+  background: #202225;
+  color: #efeff0;
   border-radius: 3px;
 }
 :where(.station-lab) input[type="number"] {
@@ -104,7 +104,7 @@
 }
 :where(.station-lab) small {
   font-weight: 400;
-  color: #8fa7b4;
+  color: #a0a3a8;
 }
 :where(.station-lab) i {
   display: inline-block;

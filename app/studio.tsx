@@ -60,6 +60,9 @@ import { useRigExpansion } from "./rig-expansion";
 import { bindDeckPush } from "../lib/deck-gesture";
 import type { Rehearsal } from "../lib/rehearsal";
 import { SceneInputPanel } from "./scene-input-panel";
+import { RigBar, type BarContext } from "./v9/rig-bar";
+import { SwapIcon } from "./v9/swap-icon";
+import { Glide } from "./v9/glide";
 import { StudioGuide } from "./studio-guide";
 import { GestureDisc, type Stick } from "./gesture-disc";
 import { Catalog, icons, Modal, ScenarioCards } from "./scenario-panels";
@@ -80,6 +83,7 @@ import {
 } from "./motion-pad";
 type Engine = { sim: Simulation; scene: LabScene; apps: ApplicationSession };
 const drives = driveTypes;
+const openPanel = "dialog[open],.console-fly:not([data-leaving])";
 const mobileTitles: Record<ApplicationId, string> = {
   manual: "Free control",
   flight: "Flight deck",
@@ -115,7 +119,7 @@ function AxisMap({ scene }: { scene?: LabScene }) {
   return (
     <svg viewBox="0 0 64 54" className="axis-map" aria-label="相機座標軸">
       {tips.map(([x, y], i) => (
-        <g key={i} stroke={["#ad583e", "#638065", "#447b92"][i]}>
+        <g key={i} stroke={["#ae5932", "#638065", "#447b92"][i]}>
           <path d={"M30 29L" + x + " " + y} strokeWidth="1.7" />
           <circle cx={x} cy={y} r="2" />
           <text x={x + (i === 1 ? -7 : 3)} y={y - 2} stroke="none" fill="currentColor" fontSize="8">
@@ -218,6 +222,7 @@ export default function Studio({
     [channel, tune] = useState<Channel>("pitch"),
     [toast, setToast] = useState(""),
     [mobileNav, setMobileNav] = useState(false);
+  const [bar, setBar] = useState<BarContext>("tools");
   const [layoutMode, setLayout] = useState<StageLayout>("split");
   const layout = isWorld(active) ? layoutMode : "split";
   const liveLayout = useRef(layout);
@@ -254,9 +259,12 @@ export default function Studio({
     timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useRigExpansion(expanded, stage, running);
   const [pushing, setPushing] = useState(false),
-    [pushLine, setPushLine] = useState<{ x: number; y: number; ex: number; ey: number } | null>(
-      null,
-    );
+    [pushLine, setPushLine] = useState<{
+      x: number;
+      y: number;
+      ex: number;
+      ey: number;
+    } | null>(null);
   const tell = (m: string) => {
     setToast(m);
     clearTimeout(timer.current);
@@ -703,6 +711,7 @@ export default function Studio({
   const tool = (id: string) => {
     if (!e) return;
     const sc = e.scene;
+    setBar("tools");
     if (id !== "xray") setDirect(false);
     if (id !== "xray") setPushing(id === "push" && !pushing);
     if (id === "push") {
@@ -758,11 +767,35 @@ export default function Studio({
         if (!k.repeat && !s?.estop) stop();
         return;
       }
+      const context = ({ KeyM: "measure", KeyV: "camera", KeyC: "capture" } as const)[
+        k.code as "KeyM" | "KeyV" | "KeyC"
+      ];
+      if (
+        context &&
+        !dialog &&
+        !compact &&
+        !exploded &&
+        !throwing &&
+        !pushing &&
+        !(k.shiftKey || k.metaKey || k.ctrlKey || k.altKey) &&
+        !(k.target as HTMLElement)?.closest(
+          "input:not([type=range]),textarea,select,dialog,.console-fly,[contenteditable]",
+        )
+      ) {
+        k.preventDefault();
+        if (!k.repeat) setBar((v) => (v === context ? "tools" : context));
+        return;
+      }
+      if (k.key === "Escape" && !dialog && bar !== "tools" && !document.querySelector(openPanel)) {
+        k.preventDefault();
+        setBar("tools");
+        return;
+      }
       if (
         k.key === "Escape" &&
         !dialog &&
         layout !== "split" &&
-        !document.querySelector("dialog[open],.console-fly")
+        !document.querySelector(openPanel)
       ) {
         switchLayout("split");
         return;
@@ -987,7 +1020,7 @@ export default function Studio({
             aria-pressed={sound}
             onClick={audioSwitch}
           >
-            {sound ? <Volume2 /> : <VolumeX />}
+            <SwapIcon on={sound} yes={Volume2} no={VolumeX} />
           </button>
           <button
             type="button"
@@ -995,7 +1028,7 @@ export default function Studio({
             aria-label={s?.paused ? "繼續模擬" : "暫停模擬"}
             onClick={pause}
           >
-            {s?.paused ? <Play /> : <Pause />}
+            <SwapIcon on={!!s?.paused} yes={Play} no={Pause} />
           </button>
           <button
             type="button"
@@ -1063,7 +1096,7 @@ export default function Studio({
               aria-label={!hasAudio ? "瀏覽器不支援音效" : sound ? "關閉音效" : "開啟音效"}
               title={!hasAudio ? "瀏覽器不支援音效" : sound ? "關閉音效" : "開啟音效"}
             >
-              {sound ? <Volume2 /> : <VolumeX />}
+              <SwapIcon on={sound} yes={Volume2} no={VolumeX} />
             </button>
             <button
               onClick={() => navDialog("help")}
@@ -1244,7 +1277,7 @@ export default function Studio({
                   title={expanded ? "縮小視窗" : "放大視窗"}
                   aria-label={expanded ? "縮小視窗" : "放大視窗"}
                 >
-                  {expanded ? <X /> : <Expand />}
+                  <SwapIcon on={expanded} yes={X} no={Expand} />
                 </button>
               </div>
             </div>
@@ -1335,72 +1368,53 @@ export default function Studio({
                     y1={pushLine.y}
                     x2={pushLine.ex}
                     y2={pushLine.ey}
-                    stroke="#ce4d23"
+                    stroke="#cf4e00"
                     strokeWidth="3"
                     strokeDasharray="6 2"
                   />
-                  <circle cx={pushLine.x} cy={pushLine.y} r="5" fill="#ff7d43" />
+                  <circle cx={pushLine.x} cy={pushLine.y} r="5" fill="#ff7c34" />
                   <circle
                     cx={pushLine.ex}
                     cy={pushLine.ey}
                     r="9"
                     fill="none"
-                    stroke="#ad3c17"
+                    stroke="#ae3d00"
                     strokeWidth="2"
                   />
                 </svg>
               )}
-              <div className="view-toolbar">
-                <button
-                  className={!throwing && !pushing && !direct ? "active" : ""}
-                  title={manual ? "重設視角" : "環視"}
-                  onClick={() => tool("orbit")}
-                  aria-pressed={!throwing && !pushing && !direct}
-                >
-                  <Orbit />
-                  {manual ? "重設視角" : "環視"}
-                </button>
-                <button
-                  className={throwing ? "active" : ""}
-                  disabled={busy}
-                  title="投球"
-                  onClick={() => tool("throw")}
-                  aria-pressed={throwing}
-                >
-                  <Target />
-                  投球
-                </button>
-                <button
-                  className={pushing ? "active" : ""}
-                  disabled={busy}
-                  title="推台"
-                  onClick={() => tool("push")}
-                  aria-pressed={pushing}
-                >
-                  <Hand />
-                  推台
-                </button>
-                <em />
-                <button
-                  className={xray ? "active" : ""}
-                  title="透視機構"
-                  onClick={() => tool("xray")}
-                  aria-pressed={xray}
-                >
-                  <Scan />
-                  透視
-                </button>
-                <button
-                  className={exploded ? "active" : ""}
-                  title={exploded ? "重新組裝" : "分解"}
-                  aria-label={exploded ? "重新組裝" : "分解"}
-                  onClick={() => tool("explode")}
-                  aria-pressed={exploded}
-                >
-                  <Layers3 />
-                  {exploded ? "組裝" : "分解"}
-                </button>
-              </div>
+              <RigBar
+                rig={sc}
+                context={bar}
+                setContext={setBar}
+                manual={manual}
+                scene={active}
+                busy={busy}
+                direct={direct}
+                throwing={throwing}
+                pushing={pushing}
+                xray={xray}
+                exploded={exploded}
+                auto={!!s?.auto}
+                count={s?.objects.length ?? 0}
+                camera={camera}
+                tool={tool}
+                chooseCamera={chooseCamera}
+                resetCamera={() => chooseCamera("orbit")}
+                selectLeg={setLeg}
+                toggleAuto={() => {
+                  s?.setAuto(!s.auto);
+                  refresh((r) => r + 1);
+                }}
+                clear={() => {
+                  s?.clearObjects();
+                  refresh((r) => r + 1);
+                  tell("已清空球體");
+                }}
+                snapshot={snap}
+                pair={captureWorld.current ?? undefined}
+                film={production.open}
+              />
             </div>
             <div className="view-foot">
               <span>
@@ -1456,7 +1470,7 @@ export default function Studio({
                   disabled={exploded || !s}
                   aria-label={s?.paused ? "繼續模擬" : "暫停模擬"}
                 >
-                  {s?.paused ? <Play size={13} /> : <Pause size={13} />}
+                  <SwapIcon on={!!s?.paused} yes={Play} no={Pause} size={13} />
                 </button>
                 <span className="simtime" data-time={(s?.time ?? 0).toFixed(4)}>
                   {String(Math.floor((s?.time ?? 0) / 60)).padStart(2, "0")}:
@@ -1509,6 +1523,7 @@ export default function Studio({
                     <span>{d.label}</span>
                   </button>
                 ))}
+                <Glide />
               </div>
             ) : e && !compact ? (
               <SceneBrief

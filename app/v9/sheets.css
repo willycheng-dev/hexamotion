@@ -1,0 +1,198 @@
+/* Dialogs, flyouts and menus: the only surfaces that float over the work. */
+.studio .studio-dialog[open],
+:is(.wait-dialog, .gx-recovery, .lab-dialog)[open] {
+  border: 0;
+  background: linear-gradient(#1b1d20, #141518 180px);
+  box-shadow:
+    inset 0 0 0 1px #ffffff12,
+    inset 0 1px 0 #ffffff2b,
+    var(--lift-3);
+}
+.studio[data-compact="false"] .studio-dialog[open] {
+  border-radius: var(--r-5);
+}
+:is(.studio-dialog, .wait-dialog, .gx-recovery, .lab-dialog)::backdrop {
+  background: #060708c7;
+  backdrop-filter: none;
+}
+.studio .studio-dialog .sheet-heading {
+  background: none;
+  border-bottom: 1px solid var(--rule);
+}
+.studio .studio-dialog .sheet-heading .eyebrow {
+  display: none;
+}
+.studio .studio-dialog .sheet-heading h2 {
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.studio .studio-dialog .sheet-heading .icon-btn {
+  border: 0;
+  background: #ffffff14;
+  box-shadow: none;
+  color: var(--ink-1);
+}
+.studio .studio-dialog .sheet-heading .icon-btn:hover {
+  background: #ffffff26;
+}
+.studio .studio-dialog .sheet-heading .sheet-stop {
+  border: 0;
+  border-radius: var(--r-3);
+  color: #fff;
+  background: linear-gradient(#c8323b, #a8242e);
+  box-shadow:
+    inset 0 1px 0 #ffffff33,
+    var(--lift-1);
+}
+.studio .studio-dialog .sheet-heading .sheet-stop:hover {
+  filter: brightness(1.12);
+}
+
+.console-fly {
+  border: 0;
+  border-radius: var(--r-4);
+  background: linear-gradient(#24272b, #1a1c1f);
+  box-shadow:
+    inset 0 0 0 1px #ffffff14,
+    inset 0 1px 0 #ffffff2e,
+    var(--lift-3);
+  backdrop-filter: none;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio[data-compact="false"] .studio-dialog[open] {
+    animation: sheet-in var(--t-panel) var(--ease-out);
+  }
+  .studio-dialog[open]::backdrop {
+    animation: shade-in var(--t-select) ease-out;
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+  @keyframes shade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* ---- Toolkit: one machined keypad, a contact sheet, six destinations ---- */
+.cs-toolkit .cs-keypad {
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--r-4);
+  background: #0a0b0c;
+  box-shadow: var(--well);
+}
+.cs-keypad button {
+  border: 0;
+  border-radius: 11px;
+  background: var(--face-key);
+  color: var(--ink-1);
+  box-shadow: inset 0 1px 0 #ffffff12;
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    scale var(--t-now) var(--ease-out);
+}
+.cs-keypad button:active:not(:disabled) {
+  scale: 0.985;
+}
+.cs-keypad button:disabled {
+  background: #15171a;
+  color: var(--ink-3);
+  opacity: 0.6;
+}
+.cs-keypad button[aria-pressed="true"] {
+  background: linear-gradient(#3b4047, #2d3136);
+  color: var(--ink-1);
+  box-shadow: inset 0 1px 0 #ffffff29;
+}
+.cs-keypad button[aria-pressed="true"] > svg {
+  color: var(--aqua);
+}
+.cs-keypad button i {
+  box-shadow: none;
+}
+.cs-keypad button[data-machine="capture"] {
+  background: var(--face-key);
+  color: var(--ink-1);
+}
+.cs-keypad button[data-machine="capture"] > svg {
+  color: var(--hot);
+}
+.rig-cameras button,
+.cs-destinations a {
+  border: 0;
+  box-shadow:
+    0 0 0 1px #0008,
+    0 2px 8px -2px #000a;
+}
+.rig-cameras button::after,
+.cs-destinations a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px #ffffff14,
+    inset 0 1px 0 #ffffff26;
+  pointer-events: none;
+  transition: box-shadow var(--t-hover) var(--ease-out);
+}
+.rig-cameras button span,
+.rig-cameras button[aria-pressed="true"] span {
+  background: #1c1e21;
+  color: var(--ink-2);
+  box-shadow: none;
+}
+.rig-cameras button[aria-pressed="true"] span {
+  color: var(--ink-1);
+}
+.rig-cameras button[aria-pressed="true"],
+.rig-cameras button[data-angle="payload"][aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--g-panel),
+    0 0 0 4px var(--hot);
+}
+.rig-cameras button[data-angle="payload"] {
+  background: #1c1e21;
+}
+.cs-destinations a > svg {
+  border: 0;
+  background: #0e0f11b3;
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    translate var(--t-select) var(--ease-out);
+}
+@media (hover: hover) {
+  .cs-keypad button:hover:not(:disabled, [aria-pressed="true"]) {
+    background: var(--face-key-hover);
+  }
+  .cs-destinations a:hover::after,
+  .rig-cameras button:hover::after {
+    box-shadow:
+      inset 0 0 0 1px #ffffff42,
+      inset 0 1px 0 #ffffff6b;
+  }
+  .cs-destinations a:hover > svg {
+    background: var(--ink-1);
+    color: var(--g-base);
+    translate: 2px -2px;
+  }
+}
+.cs-shortcuts :is(a, button) {
+  background: none;
+  color: var(--ink-2);
+  border-radius: var(--r-3);
+}
+.cs-shortcuts :is(a, button):hover {
+  background: #ffffff12;
+  color: var(--ink-1);
+}
+.cs-subhead svg {
+  color: var(--ink-3);
+}

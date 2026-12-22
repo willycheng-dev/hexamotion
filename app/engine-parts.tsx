@@ -1,3 +1,4 @@
+import { Glide } from "./v9/glide";
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronDown, Check, Minus, Plus } from "lucide-react";
 import { clamp } from "../lib/kinematics";
@@ -48,6 +49,7 @@ export function Strip<T extends string>({
           )}
         </button>
       ))}
+      <Glide />
     </div>
   );
 }
@@ -330,6 +332,10 @@ export function Dial({
   const precision = digits ?? Math.min(4, String(step).split(".")[1]?.length ?? 0);
   const down = useRef<number | null>(null);
   const stream = useRef(false);
+  // Holding Shift during a drag gears the pointer down ten to one. The raw
+  // position still comes from the native range, so nothing is lost on release.
+  const fine = useRef<{ raw: number; base: number } | null>(null);
+  const [geared, gear] = useState(false);
   const changeTo = (x: number, live = false) => {
     if (Number.isFinite(x) && !disabled)
       change(Number(clamp(x, min, max).toFixed(precision)), live);
@@ -341,6 +347,12 @@ export function Dial({
       else changeTo(v);
     }
     type(null);
+  };
+  const release = () => {
+    down.current = null;
+    stream.current = false;
+    fine.current = null;
+    gear(false);
   };
   const pct = (n: number) => clamp((n - min) / (max - min), 0, 1) * 100;
   const a = pct(reset ?? 0),
@@ -362,6 +374,7 @@ export function Dial({
           "--b": Math.max(a, b) + "%",
           "--mark": a + "%",
           "--needle": pct(actual ?? value) + "%",
+          "--at": pct(value) + "%",
         } as CSSProperties
       }
     >
@@ -416,6 +429,10 @@ export function Dial({
             <i />
             <i />
             {actual != null && <b />}
+            <em className="ee-bubble" data-fine={geared}>
+              {numberAt(value, precision)}
+              <small>{geared ? "1/10" : unit}</small>
+            </em>
           </span>
           <input
             id={field}
@@ -434,26 +451,28 @@ export function Dial({
             onPointerDown={(e) => {
               down.current = e.clientX;
               stream.current = false;
+              fine.current = null;
             }}
             onPointerMove={(e) => {
               if (down.current != null && Math.abs(e.clientX - down.current) > 1)
                 stream.current = true;
+              if (down.current == null || e.shiftKey === geared) return;
+              fine.current = null;
+              gear(e.shiftKey);
             }}
-            onPointerUp={() => {
-              down.current = null;
-              stream.current = false;
-            }}
-            onPointerCancel={() => {
-              down.current = null;
-              stream.current = false;
-            }}
+            onPointerUp={release}
+            onPointerCancel={release}
             onKeyDown={() => {
               down.current = null;
               stream.current = false;
             }}
             onChange={(e) => {
               type(null);
-              changeTo(Number(e.currentTarget.value), stream.current);
+              const raw = Number(e.currentTarget.value);
+              if (geared && down.current != null) {
+                fine.current ??= { raw, base: value };
+                changeTo(fine.current.base + (raw - fine.current.raw) / 10, stream.current);
+              } else changeTo(raw, stream.current);
             }}
           />
         </div>

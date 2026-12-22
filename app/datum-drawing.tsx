@@ -16,9 +16,9 @@ interface Props {
   change: (key: DragKey, v: number) => void;
 }
 const aqua = "#5cebd5",
-  hot = "#ffaa71",
-  white = "#e4f1f8",
-  grey = "#8cacc1",
+  hot = "#ffa773",
+  white = "#edeff2",
+  grey = "#a4a7ac",
   red = "#ff948d";
 const tint = (a: number) => (a === 0 ? aqua : hot);
 function lead(x: number, y: number, dx: number, dy: number) {
@@ -26,7 +26,12 @@ function lead(x: number, y: number, dx: number, dy: number) {
 }
 const mm = (m: number) => numberAt(m * 1000, 1);
 function useDiagram({ g, offset, change }: Props) {
-  const active = useRef<{ id: number; key: DragKey; origin: number; value: number } | null>(null);
+  const active = useRef<{
+    id: number;
+    key: DragKey;
+    origin: number;
+    value: number;
+  } | null>(null);
   const ref = useRef<SVGSVGElement>(null);
   const [key, mark] = useState<DragKey | null>(null);
   function sample(e: PointerEvent, k: DragKey) {
@@ -114,10 +119,10 @@ function PlanGrid() {
 function Joint({ x = 0, y = 0, c, r = 13 }: { x?: number; y?: number; c: string; r?: number }) {
   return (
     <g transform={"translate(" + x + " " + y + ")"}>
-      <circle r={r + 4} stroke={c} strokeWidth={1} opacity=".52" fill="#122533" />
-      <circle r={r} stroke={c} strokeWidth={2} fill="#0a1a27" />
+      <circle r={r + 4} stroke={c} strokeWidth={1} opacity=".52" fill="#212428" />
+      <circle r={r} stroke={c} strokeWidth={2} fill="#171a1d" />
       <circle r={r * 0.51} fill={c} opacity=".82" />
-      <circle r={r * 0.2} fill="#101e28" />
+      <circle r={r * 0.2} fill="#1b1d21" />
     </g>
   );
 }
@@ -139,12 +144,12 @@ export function PlanDrawing(props: Props) {
       <defs>
         <linearGradient gradientUnits="userSpaceOnUse" x2="115" id={id}>
           <stop stopColor="#7fced6" />
-          <stop offset=".54" stopColor="#e1eff8" />
-          <stop offset="1" stopColor="#ffae76" />
+          <stop offset=".54" stopColor="#eaedf1" />
+          <stop offset="1" stopColor="#ffab78" />
         </linearGradient>
       </defs>
       <PlanGrid />
-      <g stroke="#668b9f" fill="none">
+      <g stroke="#82858a" fill="none">
         <circle r="245" strokeOpacity=".4" />
         <circle r="235" strokeOpacity=".5" />
         {Array.from({ length: 120 }, (_, i) => (
@@ -200,7 +205,7 @@ export function PlanDrawing(props: Props) {
           angle = Math.atan2(b - y, a - x) / DEG;
         return (
           <g key={i} transform={"translate(" + x + " " + y + ") rotate(" + angle + ")"}>
-            <path d={"M0 0H" + dist} stroke="#142736" strokeWidth="17" />
+            <path d={"M0 0H" + dist} stroke="#23262a" strokeWidth="17" />
             <path d={"M0 0H" + dist} stroke={"url(#" + id + ")"} strokeWidth="6" />
             <rect
               x="5"
@@ -210,7 +215,7 @@ export function PlanDrawing(props: Props) {
               rx="4"
               stroke={aqua}
               strokeWidth="1.5"
-              fill="#173842"
+              fill="#313337"
             />
             <path
               d={"M" + dist * 0.56 + " -9v18M" + (dist * 0.56 - 5) + " -9v18M16 -9v18"}
@@ -294,7 +299,7 @@ export function SectionDrawing(props: Props) {
           height="7"
           patternTransform="rotate(40)"
         >
-          <rect width="7" height="7" fill="#234351" />
+          <rect width="7" height="7" fill="#3c3e43" />
           <path d="M0 0V7" stroke="#84cdd6" strokeWidth="2" />
         </pattern>
       </defs>
@@ -317,7 +322,7 @@ export function SectionDrawing(props: Props) {
                 fill={"url(#" + hatch + ")"}
                 d={"M12 0v32H" + b * 0.76 + "v-7H" + b + "v-13H" + b * 0.74 + "v-6H33V0Z"}
               />
-              <path d={"M26 33v7H49V33M" + b * 0.7 + " 33v7h20v-7"} fill="#26374a" />
+              <path d={"M26 33v7H49V33M" + b * 0.7 + " 33v7h20v-7"} fill="#33363a" />
               <path d={"M" + (b - 10) + " 11V29h7V11z"} fill={hot} stroke={hot} />
             </g>
           ))}
@@ -326,7 +331,7 @@ export function SectionDrawing(props: Props) {
             fill="#513525"
             stroke={hot}
           />
-          <path d={"M" + (L - r + 10) + " -4H" + L} stroke="#ffcca8" />
+          <path d={"M" + (L - r + 10) + " -4H" + L} stroke="#ffcaaa" />
         </g>
         <Joint c={aqua} r={18} />
         <Joint c={hot} x={L} r={18} />
@@ -344,7 +349,7 @@ export function SectionDrawing(props: Props) {
           L · mm
         </text>
       </g>
-      <g stroke="#7195a5" pointerEvents="none" aria-hidden="true">
+      <g stroke="#8c8f94" pointerEvents="none" aria-hidden="true">
         {Array.from({ length: 86 }, (_, k) => (
           <path
             key={k}
@@ -354,7 +359,7 @@ export function SectionDrawing(props: Props) {
           />
         ))}
       </g>
-      <path d="M-301 160H300" stroke="#4d7282" strokeWidth="2" />
+      <path d="M-301 160H300" stroke="#696c71" strokeWidth="2" />
       <path d={"M" + ix + " 160H" + ax} stroke={d.issue ? red : aqua} strokeWidth="6" />
       <path d={"M" + (L + x0) + " 127v46"} stroke={white} strokeWidth="2" />
       {(["minLength", "maxLength"] as const).map((name, i) => {
@@ -375,9 +380,9 @@ export function SectionDrawing(props: Props) {
               rx="7"
               stroke={c}
               strokeWidth="2"
-              fill={key === name ? c : "#132731"}
+              fill={key === name ? c : "#222529"}
             />
-            <path d="M-4 -9v18M4 -9v18" stroke={key === name ? "#102431" : c} strokeWidth="3" />
+            <path d="M-4 -9v18M4 -9v18" stroke={key === name ? "#202226" : c} strokeWidth="3" />
             <rect x="-41" y="-45" width="82" height="90" fill="transparent" />
             <text
               x={i ? 14 : -14}
@@ -414,7 +419,7 @@ export function LoadDrawing(props: Props) {
       {...attrs}
     >
       <g stroke={grey} fill="none" strokeWidth="2">
-        <path d="M-203 -119h406l11 9v12h-428v-12Z" fill="#223a47" />
+        <path d="M-203 -119h406l11 9v12h-428v-12Z" fill="#34373b" />
         <path
           d="M-184 -97l-38 52h-17l35 -52m388 0 38 52h17l-35 -52M0 -225v189"
           strokeDasharray="5 4"
@@ -475,7 +480,7 @@ export function LoadDrawing(props: Props) {
           c = Math.abs(n) > g.maxForce ? red : n < 0 ? hot : aqua;
         return (
           <g key={i} transform={"translate(" + x + " 175)"}>
-            <rect x="-23" y="-115" width="46" height="115" fill="#233948" opacity=".69" rx="2" />
+            <rect x="-23" y="-115" width="46" height="115" fill="#34363b" opacity=".69" rx="2" />
             <rect x="-23" y={-h} width="46" height={h} fill={c} opacity=".23" rx="2" />
             <path d={"M-23 " + -h + "h46"} stroke={c} strokeWidth={3} />
             <text y={-131} fontSize="21" fill={c} textAnchor="middle">

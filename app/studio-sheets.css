@@ -32,21 +32,21 @@
   width: min(calc(100vw - 38px), var(--cs-width));
   height: min(calc(var(--cs-available) - 36px), var(--cs-height));
   border-radius: 19px;
-  border: 1px solid #42515e;
+  border: 1px solid #4c4f54;
   box-shadow:
-    0 20px 90px #010405b0,
+    0 20px 90px #040405b0,
     inset 0 1px #fff1;
   padding: 0;
-  background: radial-gradient(120% 86% at 10% 0%, #2332445e, transparent 80%), #111920;
+  background: radial-gradient(120% 86% at 10% 0%, #2f31355e, transparent 80%), #17191c;
   color: var(--v8-paper);
   font: 500 14px/1.44 var(--sans);
 }
 .studio .console-sheet > .sheet-heading {
   margin: 0;
   padding: 16px var(--cs-edge);
-  border-bottom: 1px solid #324252;
+  border-bottom: 1px solid #3e4045;
   color: var(--v8-paper);
-  background: linear-gradient(120deg, #1b2732c9, #111a22c2);
+  background: linear-gradient(120deg, #24262ac9, #181a1dc2);
 }
 .studio .console-sheet > .sheet-heading > div {
   min-width: 0;
@@ -54,7 +54,7 @@
 .studio .console-sheet .sheet-heading .eyebrow {
   font: 500 10px/1.3 var(--mono);
   letter-spacing: 0.15em;
-  color: #b2c4d6;
+  color: #bfc2c7;
 }
 .studio .console-sheet .sheet-heading h2 {
   font-size: 23px;
@@ -64,13 +64,13 @@
   margin: 3px 0 0;
 }
 .studio .console-sheet .sheet-heading .icon-btn {
-  background: linear-gradient(#2b3946, #202c37);
+  background: linear-gradient(#35373c, #292b2f);
   box-shadow: var(--v8-key);
-  border: 1px solid #374653;
+  border: 1px solid #424449;
   height: 43px;
   width: 43px;
   border-radius: 10px;
-  color: #d5e3ef;
+  color: #dee1e6;
   flex: none;
 }
 .studio .console-sheet > .sheet-body {
@@ -141,8 +141,8 @@
   --cs-space: clamp(8px, 1.55dvh, 19px);
 }
 .studio[data-compact="true"] .console-sheet > .mobile-dock {
-  background: #10171f;
-  border-top-color: #30404f;
+  background: #16171a;
+  border-top-color: #3c3e43;
   padding-inline: 7px;
 }
 @media (orientation: landscape) {
@@ -291,7 +291,7 @@
 }
 .cs-subhead {
   height: 30px;
-  color: #e5edf4;
+  color: #eaecef;
   font: 600 15px/1.2 var(--sans);
   white-space: nowrap;
 }
@@ -352,7 +352,7 @@
 .cs-tuning button,
 .cs-scene-lock button,
 .console-sheet button.cs-transport {
-  color: #d9e7f5;
+  color: #e2e5ea;
   font-size: 13px;
   line-height: 1.2;
   font-weight: 600;
@@ -360,14 +360,14 @@
   min-height: 40px;
   border-radius: 9px;
   box-shadow: var(--v8-key);
-  border: 1px solid #3c4d5c;
-  background: linear-gradient(#263541, #1b2731);
+  border: 1px solid #484b50;
+  background: linear-gradient(#313338, #24262a);
   white-space: nowrap;
 }
 .console-sheet button.cs-transport[data-hold="true"] {
   color: var(--v8-hot-text);
   background: #3b291e;
-  border-color: #855033;
+  border-color: #874f32;
 }
 .cs-face {
   display: grid;
@@ -376,10 +376,10 @@
   min-height: 0;
   min-width: 0;
   gap: 5px;
-  background: radial-gradient(ellipse at 50% 35%, #263845, transparent 70%), #0a1119;
+  background: radial-gradient(ellipse at 50% 35%, #33363a, transparent 70%), #101215;
   border-radius: 13px;
   padding: 6px;
-  border: 1px solid #344351;
+  border: 1px solid #3f4146;
   box-shadow: var(--v8-well);
 }
 .cs-face .ee-horizon {
@@ -408,15 +408,15 @@
   border-radius: 7px;
   padding: 0 9px;
   min-height: 0;
-  color: #c7d7e5;
+  color: #d2d5da;
   white-space: nowrap;
   font-family: var(--mono);
 }
 .cs-radials button[aria-pressed="true"] {
-  background: linear-gradient(145deg, #153538, #0d282c);
+  background: linear-gradient(145deg, #2d3034, #222428);
   color: var(--v8-aqua);
   border-color: #2e6362;
-  box-shadow: inset 0 1px #cbfffd0a;
+  box-shadow: inset 0 1px #f0f3f90a;
 }
 .cs-radials button > span {
   display: flex;
@@ -428,7 +428,7 @@
 }
 .cs-radials button em,
 .cs-rod-values em {
-  color: #96aabd;
+  color: #a4a7ad;
   font: 500 11px/1 var(--mono);
 }
 .cs-radials button b {
@@ -447,20 +447,20 @@
   gap: 14px;
   padding-inline: 10px;
   border-radius: 7px;
-  color: #aec2d4;
+  color: #bcbfc5;
   white-space: nowrap;
   font: 500 13px/1 var(--mono);
 }
 .cs-leg-bank button:nth-child(2n + 1) {
-  background: #1b2732;
+  background: #24262a;
 }
 .cs-leg-bank button svg {
-  color: #91a6b6;
+  color: #a0a3a8;
 }
 .cs-leg-bank b {
   font-size: 15px;
   letter-spacing: -0.02em;
-  color: #eff6fb;
+  color: #f4f5f7;
   font-weight: 500;
 }
 .cs-leg-bank button > i {
@@ -468,7 +468,7 @@
   flex: 1;
   height: 9px;
   min-width: 0;
-  background: #2c3c48;
+  background: #373a3e;
   box-shadow: inset 0 1px #0005;
   border-radius: 3px;
 }
@@ -487,7 +487,7 @@
   background: repeating-linear-gradient(
     to right,
     transparent 0 calc(3.125% - 1.5px),
-    #111b23 calc(3.125% - 1.5px) 3.125%
+    #191b1e calc(3.125% - 1.5px) 3.125%
   );
 }
 .cs-leg-bank button > i::before {
@@ -497,7 +497,7 @@
   width: 1.5px;
   top: -3px;
   bottom: -3px;
-  background: #ffa263;
+  background: #ff9e65;
   z-index: 1;
 }
 
@@ -510,7 +510,7 @@
   }
   .cs-leg-bank button:hover,
   .cs-radials button:where([aria-pressed="false"]):hover {
-    background: #233542;
+    background: #303337;
     color: #fff;
   }
 }
@@ -580,7 +580,7 @@
   .cs-leg-bank button {
     gap: 6px;
     box-shadow: inset 0 0 0 1px var(--v8-rule);
-    background: #192530;
+    background: #222428;
     padding-inline: 7px;
   }
   .cs-leg-bank b {
@@ -680,7 +680,7 @@
     box-shadow: inset 0 0 0 1px var(--v8-rule);
     padding-inline: clamp(6px, 3cqw, 12px);
     gap: 9px 4px;
-    background: linear-gradient(#1f2e3a, #17212a);
+    background: linear-gradient(#2a2c31, #1f2124);
   }
   .cs-leg-bank button > i {
     flex: none;
@@ -932,9 +932,9 @@
   grid-template-rows: repeat(2, minmax(0, 1fr));
   min-height: 0;
   min-width: 0;
-  background: linear-gradient(120deg, #0c141c, #0f1821);
+  background: linear-gradient(120deg, #131417, #16181b);
   box-shadow: var(--v8-well);
-  border: 1px solid #31424f;
+  border: 1px solid #3d4044;
   border-radius: 12px;
 }
 .cs-rod-values > div {
@@ -1025,7 +1025,7 @@
 }
 .cs-tuning > div,
 .cs-scene-lock p {
-  color: #afbecd;
+  color: #b9bcc2;
   font: 500 13px/1.55 var(--sans);
   text-wrap: pretty;
   overflow-wrap: anywhere;
@@ -1039,7 +1039,7 @@
   flex: none;
 }
 .cs-tuning > div[data-limit="true"] {
-  color: #ffb08b;
+  color: #ffaf88;
 }
 @container console-sheet (max-height:330px) or (max-width:677px) {
   .cs-rod-info .cs-subhead {
@@ -1297,10 +1297,10 @@
     grid-template-rows: 26px minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
     padding: 7px 13px 11px;
-    color: #c6dae9;
+    color: #d4d7dd;
     border-radius: 12px;
-    background: linear-gradient(142deg, #0d1822, #08121b);
-    border: 1px solid #304655;
+    background: linear-gradient(142deg, #16181c, #101216);
+    border: 1px solid #404348;
     text-align: left;
     box-shadow: var(--v8-well);
   }
@@ -1323,7 +1323,7 @@
     border-top: 2px solid #70eed5;
   }
   .cs-rod-legend span + span:before {
-    border-top: 2px dashed #ffa66b;
+    border-top: 2px dashed #ffa36d;
   }
   .cs-rod-legend span + span + span:before {
     border-top: 2px dotted #b6c8ff;
@@ -1334,14 +1334,14 @@
   .cs-rod-legend small {
     margin-left: auto;
     font: 500 11px/1 var(--mono);
-    color: #a3b6c6;
+    color: #b0b3b9;
   }
   .cs-rod-trace {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 44px;
     grid-template-rows: repeat(2, minmax(0, 1fr));
     font: 500 11px/1 var(--mono);
-    color: #a4b9c8;
+    color: #b3b6bb;
     text-align: right;
   }
   .cs-rod-trace svg {

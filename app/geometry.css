@@ -20,7 +20,7 @@
   gap: var(--lab-gap-y);
   padding: var(--lab-pad);
   border-right: 1px solid var(--lab-rule);
-  background: radial-gradient(ellipse at 50% 35%, #23465096, transparent 68%), #0f1c27;
+  background: radial-gradient(ellipse at 50% 35%, #3e404596, transparent 68%), #191c20;
 }
 .geo-board .geo-graticule {
   pointer-events: none;
@@ -56,28 +56,28 @@
 .geo-legend,
 .geo-limit {
   justify-content: space-between;
-  color: #a1bed0;
+  color: #b6b9bf;
   font: 500 12px/1.3 var(--mono);
   letter-spacing: 0.05em;
 }
 .geo-legend span {
-  color: #b9d4e4;
+  color: #cccfd5;
 }
 .geo-legend small {
   font-size: 12px;
-  color: #8fadc1;
+  color: #a5a8ae;
 }
 .geo-cue {
   justify-content: center;
   font-size: 13px;
-  color: #b6cad9;
+  color: #c4c7cc;
 }
 .geo-cue svg {
   color: var(--v8-hot-text);
 }
 .geo-metrics {
   flex: none;
-  border-top: 1px solid #87adc330;
+  border-top: 1px solid #a4a7ac30;
   padding-block: 19px 5px;
   text-align: center;
 }
@@ -89,7 +89,7 @@
   margin-bottom: 9px;
 }
 .geo-metrics strong[data-tone="limit"] {
-  color: #ffab9a;
+  color: #ffad8d;
 }
 .geo-metrics strong[data-tone="ok"] {
   color: var(--v8-aqua);
@@ -103,7 +103,7 @@
   min-height: 0;
 }
 .geo-edits {
-  background: linear-gradient(#182632, #141f29 70%);
+  background: linear-gradient(#232529, #1c1f22 70%);
 }
 .geo-edits .lab-shelf,
 .geo-faders {
@@ -120,7 +120,7 @@
 }
 .geo-edits .geo-description {
   line-height: 1.65;
-  color: #afc2cf;
+  color: #bcbfc4;
   text-wrap: pretty;
 }
 .geo-faders {
@@ -134,7 +134,7 @@
 }
 .ee-dialog .geo-faders label {
   font-size: 14px;
-  color: #eaf1f4;
+  color: #eff0f1;
 }
 .ee-dialog [data-tint="0"] label,
 .ee-dialog [data-tint="0"] .scrub-value input {
@@ -153,12 +153,12 @@
   flex: none;
   padding: 14px var(--lab-pad) var(--lab-pad);
   border-top: 1px solid var(--lab-rule);
-  background: #111b24;
+  background: #191b1e;
 }
 .geo-state {
   min-height: 32px;
   font-size: 13px;
-  color: #a8c3d1;
+  color: #bbbec4;
 }
 .geo-state svg {
   flex: none;
@@ -166,11 +166,11 @@
 }
 .geo-state[data-warn="true"],
 .geo-state[data-warn="true"] svg {
-  color: #ffb08c;
+  color: #ffaf88;
 }
 @media (hover: hover) {
   .geo-board [data-drag]:hover {
-    filter: drop-shadow(0 0 5px #ceffff68);
+    filter: drop-shadow(0 0 5px #f1f4fa68);
   }
 }
 @container lab-surface (min-width:719px) and (max-height:640px) {

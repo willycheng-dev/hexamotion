@@ -432,7 +432,7 @@ function RodSignal({ sim, i, open }: { sim: Simulation; i: number; open: () => v
         <svg viewBox="0 0 400 80" preserveAspectRatio="none">
           <path
             d="M0 1H400 M0 40H400 M0 79H400 M100 0V80 M200 0V80 M300 0V80"
-            stroke="#2e424f"
+            stroke="#3d3f44"
             vectorEffect="non-scaling-stroke"
           />
           <path
@@ -445,7 +445,7 @@ function RodSignal({ sim, i, open }: { sim: Simulation; i: number; open: () => v
           <path
             d={path("targets")}
             fill="none"
-            stroke="#ffa66b"
+            stroke="#ffa36d"
             strokeWidth={1.6}
             strokeDasharray="6 6"
             vectorEffect="non-scaling-stroke"

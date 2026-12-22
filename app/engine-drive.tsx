@@ -30,6 +30,7 @@ import { Dial, SectionTitle, Switch, Strip, Select } from "./engine-parts";
 import { Flyout } from "./console-elements";
 import { LaunchDesk } from "./engine-launch";
 import { Scrub } from "./bench";
+import { Glide } from "./v9/glide";
 
 export const driveTabs = [
   ["pose", "姿態", Move3D],
@@ -46,7 +47,7 @@ const tasks = [
   ["path", "循跡", Route],
 ] as const;
 export type TaskKey = (typeof tasks)[number][0];
-export const motorColors = ["#ff976d", "#74dfbd", "#93c4ff"];
+export const motorColors = ["#ff9765", "#74dfbd", "#93c4ff"];
 export function runTask(s: Simulation, name: TaskKey) {
   if (s.estop || s.replaying) return;
   const enable = s.activeTask !== name;
@@ -121,7 +122,7 @@ export function ProfileMenu({ b }: { b: Engine }) {
               }}
             >
               <svg width="55" height="34" viewBox="0 0 50 30">
-                <path d="M2 2V26H49" fill="none" stroke="#64798a" />
+                <path d="M2 2V26H49" fill="none" stroke="#73767b" />
                 <path d={profilePath(profile)} stroke="currentColor" fill="none" strokeWidth="2" />
               </svg>
               <span>
@@ -227,7 +228,7 @@ function Axes({ b, actuators }: { b: Engine; actuators: boolean }) {
           unit="mm"
           disabled={stop || leg.failed}
           actual={leg.length * 1000}
-          ink={leg.failed ? "#ff8089" : i === b.index ? "#ffab7a" : "#84dacd"}
+          ink={leg.failed ? "#ff8089" : i === b.index ? "#ffa97a" : "#84dacd"}
           reset={homes[i] * 1000}
           chosen={i === b.index}
           onFocus={() => select(i)}
@@ -574,6 +575,7 @@ export function Rack<T extends string>({
             <span>{name}</span>
           </button>
         ))}
+        <Glide />
       </nav>
       <div className="ee-scroll" key={active}>
         {children}

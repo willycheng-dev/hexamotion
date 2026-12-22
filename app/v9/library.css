@@ -1,0 +1,316 @@
+/* Scene library. The chosen scene owns the sheet; the index sits beside it. */
+.scene-browser {
+  --orange: var(--hot);
+}
+.scene-browser .reel {
+  background: var(--g-void);
+  border: 0;
+  border-radius: var(--r-4);
+  box-shadow: inset 0 0 0 1px #ffffff0f;
+}
+.reel-scene {
+  background: var(--g-void);
+}
+.reel-track .ghost-shot {
+  opacity: 0;
+  z-index: 1;
+}
+.reel-scene::after {
+  background: linear-gradient(
+    180deg,
+    #08090a8f 0%,
+    #08090a00 24%,
+    #08090a00 54%,
+    #08090ae0 88%,
+    #08090a 100%
+  );
+}
+.reel-corner {
+  background: none;
+}
+.reel-corner > span {
+  border-right-color: #ffffff3d;
+}
+.reel-corner b span {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0;
+}
+.reel-steps button::before,
+.reel-play::before {
+  background: #14161ab3;
+  border: 0;
+  box-shadow:
+    inset 0 0 0 1px #ffffff24,
+    inset 0 1px 0 #ffffff2b;
+}
+.reel-caption small {
+  color: var(--hot-ink);
+}
+.reel-caption strong,
+:lang(en) .reel-caption strong {
+  font-weight: 660;
+}
+.scene-browser button.reel-enter {
+  border: 0;
+  border-radius: 10px;
+  background: var(--face-hot);
+  color: #2a0f00;
+  font-weight: 680;
+  box-shadow:
+    inset 0 1px 0 #ffffff73,
+    0 1px 2px #0008,
+    0 10px 24px -10px #ff7a2f8c;
+  transition:
+    filter var(--t-hover) var(--ease-out),
+    scale var(--t-now) var(--ease-out);
+}
+@media (hover: hover) {
+  .scene-browser button.reel-enter:hover {
+    background: var(--face-hot);
+    filter: brightness(1.08);
+  }
+}
+.scene-browser .reel-transport {
+  background: none;
+  border-top: 1px solid var(--rule);
+}
+.reel-hint {
+  border-top: 0;
+  padding-top: 4px;
+  font: var(--type-label);
+  color: var(--ink-2);
+}
+.reel-hint b {
+  color: var(--ink-1);
+}
+.reel-scrub i {
+  background: var(--face-metal);
+  color: #5b6068;
+  transition: scale var(--t-micro) var(--ease-out);
+}
+.reel-scrub:has(input:active) i {
+  background: var(--face-metal);
+  scale: 1.35 1.1;
+  box-shadow:
+    0 0 0 4px #ffffff1f,
+    0 2px 8px #000c;
+}
+
+/* ---- Index -------------------------------------------------------------- */
+.studio-dialog .scene-index .catalog-search {
+  border: 0;
+  border-radius: var(--r-3);
+  background: #0a0b0c;
+  box-shadow: var(--well);
+  transition: box-shadow var(--t-hover) var(--ease-out);
+}
+.studio-dialog .catalog-search:focus-within {
+  box-shadow:
+    var(--well),
+    0 0 0 2px #ff80388c;
+}
+.studio-dialog .catalog-search:has(input:focus-visible) {
+  outline: 0;
+}
+.catalog-search > svg {
+  transition: color var(--t-hover) var(--ease-out);
+}
+.catalog-search:focus-within > svg {
+  color: var(--hot);
+}
+.scene-browser .scene-groups {
+  --glide-r: 8px;
+  --glide-face: #ffffff17;
+  --glide-lift: inset 0 1px 0 #ffffff17;
+  border: 0;
+}
+.scene-groups button {
+  color: var(--ink-3);
+  transition: color var(--t-select) var(--ease-out);
+}
+.scene-groups button::after {
+  content: none;
+}
+.scene-browser .scene-groups button:is([aria-pressed="true"], :hover) {
+  color: var(--ink-1);
+}
+.scene-queue {
+  --glide-r: 11px;
+  --glide-face: linear-gradient(#2a2d32, #212428);
+  --glide-lift: inset 0 0 0 1px #ffffff14, inset 0 1px 0 #ffffff21, 0 6px 16px -8px #000;
+  scrollbar-color: #4a4e55 transparent;
+}
+.scene-queue > .glide::before {
+  /* The orange tick is the operator's choice; it rides the same surface. */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 3px;
+  height: 26px;
+  border-radius: 0 3px 3px 0;
+  background: var(--hot);
+}
+.scene-queue .scene-entry {
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  box-shadow: none;
+  z-index: 1;
+}
+.scene-queue .scene-entry::before {
+  /* Local light: brightens the row under the pointer, nowhere else. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    #ffffff1c,
+    #ffffff08 70%
+  );
+  opacity: 0;
+  transition: opacity var(--t-hover) var(--ease-out);
+}
+@media (hover: hover) {
+  .scene-queue .scene-entry:hover {
+    background: transparent;
+  }
+  .scene-queue .scene-entry:hover::before {
+    opacity: 1;
+  }
+  .scene-entry:hover .scene-thumb img {
+    transform: scale(1.04);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .scene-entry .scene-preview svg {
+    opacity: 0;
+    transition: opacity var(--t-hover) var(--ease-out);
+  }
+  .scene-entry:is(:hover, :focus-within, [data-preview="true"]) .scene-preview svg {
+    opacity: 1;
+  }
+}
+.scene-browser .scene-entry .scene-thumb {
+  border-radius: 7px;
+  box-shadow:
+    0 0 0 1px #0006,
+    0 2px 6px #0006;
+}
+.scene-browser .scene-entry .scene-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px #ffffff1c,
+    inset 0 1px 0 #ffffff2e;
+}
+.scene-entry[data-preview="true"] .scene-thumb::after {
+  box-shadow:
+    inset 0 0 0 1px #ffffff40,
+    inset 0 1px 0 #ffffff66;
+}
+.scene-entry :is(.scene-number, .scene-copy small),
+.scene-entry[data-preview="true"] .scene-copy small {
+  color: var(--ink-3);
+}
+.scene-entry .scene-copy strong,
+.scene-entry[data-preview="true"] .scene-copy strong {
+  color: var(--ink-1);
+  font-weight: 600;
+}
+.scene-entry[data-preview="true"] :is(.scene-number, .scene-preview) {
+  color: var(--ink-1);
+}
+.scene-browser .index-note {
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+}
+.scene-browser.embedded {
+  background: linear-gradient(#17181b, #121316);
+  border: 0;
+  border-radius: var(--r-4);
+  box-shadow:
+    inset 0 0 0 1px #ffffff0d,
+    inset 0 1px 0 #ffffff14;
+}
+
+/* On a wide screen the picture reaches three edges of the sheet, and the
+   heading floats on it. */
+.studio[data-compact="false"] .studio-dialog.wide[open] {
+  width: min(1300px, calc(100% - 48px));
+  height: min(90dvh, 800px, 62vw);
+  > .sheet-heading {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 6;
+    padding: 14px 16px 14px 24px;
+    background: none;
+    border: 0;
+    pointer-events: none;
+  }
+  > .sheet-heading > * {
+    pointer-events: auto;
+  }
+  > .sheet-heading .eyebrow {
+    display: none;
+  }
+  > .sheet-heading h2 {
+    margin: 0;
+    font: var(--type-title);
+    text-shadow: 0 1px 6px #000c;
+  }
+  > .sheet-body {
+    grid-row: 1 / -1;
+    padding: 0;
+  }
+  .scene-browser {
+    gap: 0;
+    grid-template-columns: minmax(0, 1.72fr) minmax(348px, 1fr);
+  }
+  .reel {
+    border-radius: 0;
+    box-shadow:
+      1px 0 0 #000,
+      2px 0 0 #ffffff0d;
+    grid-template-rows: minmax(0, 1fr) 58px auto;
+  }
+  .reel-corner {
+    top: 70px;
+    left: 24px;
+  }
+  .reel-steps {
+    top: 60px;
+    right: 14px;
+  }
+  .reel-track {
+    top: 0;
+    margin: 0;
+    height: max(92%, 56cqw);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+  .reel-caption {
+    left: 24px;
+    right: 24px;
+    bottom: 18px;
+  }
+  .reel-transport {
+    margin-inline: 12px;
+    padding-inline: 0 12px;
+  }
+  .reel-hint {
+    padding-inline: 24px;
+  }
+  .scene-index {
+    padding: 74px 14px 0;
+  }
+  .index-note {
+    padding-inline: 8px;
+  }
+}

@@ -1,0 +1,357 @@
+/* The two viewports, their floating instruments and the console below them.
+   A viewport is a window: picture to the edge, controls floating on top. */
+.studio :is(.viewer, .world-view, .right-panel) {
+  background: var(--g-panel);
+  border-color: transparent;
+  box-shadow: var(--bevel), var(--lift-1);
+}
+.studio[data-compact="false"][data-focused="false"] .workspace {
+  /* The gap between the two windows is the only divider they need. */
+  > .viewer:not(.expanded),
+  > .world-view {
+    position: relative;
+    border: 0;
+    border-radius: var(--r-4);
+    background: var(--g-panel);
+    box-shadow:
+      0 0 0 1px #00000059,
+      0 18px 40px -24px #000;
+  }
+  > :is(.viewer:not(.expanded), .world-view)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1px #ffffff14,
+      inset 0 1px 0 #ffffff1f;
+    pointer-events: none;
+    z-index: 9;
+  }
+  > :is(.viewer:not(.expanded), .world-view) > .view-head {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    height: 50px;
+    min-height: 50px;
+    padding: 0 8px 0 16px;
+    border: 0;
+    background: none;
+    pointer-events: none;
+  }
+  :is(.world-window, .viewer:not(.expanded) > .stage)::before {
+    /* Shade for the title row, painted under every floating control. */
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 84px;
+    z-index: 2;
+    background: linear-gradient(#08090ab8, #08090a5c 45%, transparent);
+    pointer-events: none;
+  }
+  > :is(.viewer:not(.expanded), .world-view) > .view-head :is(button, a, input) {
+    pointer-events: auto;
+  }
+  > :is(.viewer:not(.expanded), .world-view) > .view-head h2 {
+    font: var(--type-panel);
+    text-shadow: 0 1px 3px #000a;
+  }
+  > :is(.viewer:not(.expanded), .world-view) > .view-head > div:first-child > svg {
+    color: var(--ink-1);
+    opacity: 0.8;
+  }
+  > :is(.viewer:not(.expanded), .world-view) > .view-head .label-en {
+    color: #d3d6dbc4;
+  }
+  .view-actions > i {
+    background: #fff3;
+  }
+  .world-channel {
+    top: 4px;
+    right: 90px;
+    z-index: 6;
+  }
+  .world-view .view-actions {
+    gap: 2px;
+  }
+  .world-view .view-actions button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 0;
+    gap: 0;
+  }
+  .world-view .view-actions button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .model-id {
+    top: 62px;
+    left: 24px;
+  }
+  .feed-selector {
+    top: 6px;
+  }
+  .world-cue {
+    top: 56px;
+    left: 16px;
+  }
+  .gesture-values {
+    top: 56px;
+    left: 16px;
+  }
+  > .viewer:not(.expanded) .stage .rig-tools {
+    top: 52px;
+    right: 10px;
+  }
+  .world-data,
+  > .viewer:not(.expanded) .view-foot {
+    background: var(--g-panel);
+    border-top: 1px solid var(--rule);
+  }
+}
+
+.studio .world-channel .shot-select::before,
+.station-app .studio .world-channel .world-broadcast,
+.rig-tools :is(.open-meter, .rig-inline) {
+  border: 0;
+  background: #121316d9;
+  backdrop-filter: none;
+  box-shadow:
+    inset 0 0 0 1px #ffffff1a,
+    inset 0 1px 0 #ffffff1f,
+    0 2px 8px #0005;
+}
+.studio .world-channel .shot-select:is(:hover, [aria-expanded="true"])::before {
+  background: #2b2e33f0;
+}
+.studio .world-cue {
+  border: 0;
+  border-radius: var(--r-3);
+  background: #121316d9;
+  color: var(--ink-1);
+  box-shadow:
+    inset 0 0 0 1px #ffffff14,
+    inset 0 1px 0 #ffffff1f,
+    0 4px 14px #0005;
+}
+
+/* ---- The contextual toolbar -------------------------------------------- */
+.station-app .view-toolbar.morph-bar {
+  padding: 4px;
+  gap: 0;
+  border: 0;
+  border-radius: 13px;
+  background: var(--face-float);
+  box-shadow:
+    inset 0 0 0 1px #ffffff17,
+    inset 0 1px 0 #ffffff2b,
+    var(--lift-2);
+  color: var(--ink-2);
+  overflow: clip;
+  white-space: nowrap;
+}
+.morph-content {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  min-width: 0;
+}
+.station-app .morph-bar button {
+  min-height: 34px;
+  gap: 6px;
+  border-radius: 9px;
+  color: var(--ink-2);
+  font: 540 12.5px/1 var(--sans);
+  background: transparent;
+  box-shadow: none;
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out),
+    scale var(--t-now) var(--ease-out);
+}
+.station-app .morph-bar button:active:not(:disabled) {
+  scale: 0.96;
+  transform: none;
+}
+@media (hover: hover) {
+  .station-app .morph-bar button:hover:not(:disabled, [aria-pressed="true"]) {
+    background: #ffffff14;
+    color: var(--ink-1);
+  }
+}
+.station-app .morph-bar button[aria-pressed="true"] {
+  color: var(--ink-1);
+}
+.station-app .morph-bar > .morph-content > button[aria-pressed="true"] {
+  background: linear-gradient(#ff80383d, #ff803829);
+  color: var(--hot-ink);
+  box-shadow: inset 0 0 0 1px #ff803859;
+}
+.station-app .morph-bar > .morph-content > button.respond[aria-pressed="true"] {
+  background: var(--aqua-wash);
+  color: var(--aqua);
+  box-shadow: inset 0 0 0 1px #6de6d052;
+}
+.station-app .morph-bar button:disabled {
+  opacity: 0.38;
+}
+.station-app .morph-bar em {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--rule);
+}
+.morph-bar .bar-more,
+.morph-bar .bar-set {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.morph-bar .bar-set {
+  padding: 0;
+  --glide-r: 9px;
+}
+.morph-bar .bar-back {
+  margin-right: 2px;
+}
+.station-app .morph-bar :is(.bar-more, .icons) button,
+.station-app .morph-bar .bar-back {
+  justify-content: center;
+  min-width: 34px;
+  padding: 0;
+}
+.morph-bar [data-bar] {
+  position: relative;
+}
+.morph-bar [data-lit="true"]::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--aqua);
+}
+.morph-bar .bar-hint {
+  padding: 0 10px 0 6px;
+  font: var(--type-note);
+  color: var(--ink-2);
+}
+.morph-bar .bar-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 92px;
+  justify-content: end;
+  padding: 0 8px;
+  color: var(--aqua);
+  font: 560 14px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.morph-bar .bar-value small {
+  color: var(--ink-3);
+  font: 500 11px/1 var(--sans);
+}
+.station-app .morph-bar .bar-leg {
+  font: 560 12.5px/1 var(--mono);
+  color: var(--aqua);
+}
+.morph-bar .bar-film svg {
+  color: var(--hot);
+}
+
+/* ---- Console ------------------------------------------------------------ */
+.studio[data-compact="false"][data-focused="false"] .workspace > .right-panel {
+  background: linear-gradient(#17181b, #121316);
+  border: 0;
+  border-radius: var(--r-4);
+  box-shadow:
+    inset 0 0 0 1px #ffffff0d,
+    inset 0 1px 0 #ffffff14,
+    0 0 0 1px #00000059;
+}
+.studio[data-compact="false"][data-focused="false"] .workspace .act-rows button {
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  box-shadow: none;
+}
+.studio[data-compact="false"][data-focused="false"] .workspace .act-rows button:hover {
+  background: #ffffff0d;
+}
+.studio .act-rows button > b {
+  color: var(--ink-1);
+}
+.studio :is(.sb-row, .feedback-head) button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: var(--r-2);
+  color: var(--ink-2);
+}
+.studio .feedback-head .precision-toggle,
+.studio .scene-feedback .feedback-reset {
+  background: var(--face-key);
+  border: 0;
+  box-shadow: var(--bevel), var(--lift-1);
+}
+@media (hover: hover) {
+  .studio :is(.sb-row, .feedback-head) button:hover {
+    background: #ffffff12;
+    color: var(--ink-1);
+  }
+  .studio .feedback-head .precision-toggle:hover,
+  .studio .scene-feedback .feedback-reset:hover {
+    background: var(--face-key-hover);
+  }
+}
+.studio .drive-tabs {
+  background: #0b0c0e;
+  border: 0;
+  border-radius: var(--r-3);
+  box-shadow: var(--well);
+  --glide-r: 7px;
+  --glide-face: linear-gradient(#383c42, #2c2f34);
+}
+.studio .drive-tabs button.on {
+  color: var(--ink-1);
+  background: none;
+  box-shadow: none;
+}
+
+@container rig (max-width: 620px) {
+  .station-app .workspace .viewer:not(.expanded) .morph-bar button {
+    min-height: 32px;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 11.5px;
+  }
+  .station-app .viewer:not(.expanded) .morph-bar :is(.bar-more, .icons) button,
+  .station-app .viewer:not(.expanded) .morph-bar .bar-back {
+    min-width: 30px;
+    padding: 0;
+  }
+  .station-app .morph-bar em {
+    margin: 0 2px;
+  }
+}
+@container rig (max-width: 476px) {
+  .station-app .viewer .morph-content > button:not(.bar-leg, .bar-film) {
+    font-size: 0;
+    gap: 0;
+    min-width: 36px;
+    justify-content: center;
+  }
+  .station-app .viewer .morph-content > button > b {
+    font-size: 12px;
+    margin-left: 4px;
+  }
+}

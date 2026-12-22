@@ -10,7 +10,7 @@
   gap: 7px;
   border-top: 1px solid var(--lab-rule);
   padding: 15px var(--lab-pad) 20px;
-  background: linear-gradient(#131e27, #0f1922);
+  background: linear-gradient(#1c1e21, #17191c);
   min-height: 0;
 }
 .cut-time,
@@ -23,14 +23,14 @@
   min-width: 0;
   gap: 9px;
   font: 550 13px/1.3 var(--mono);
-  color: #b1c8d7;
+  color: #c1c4ca;
 }
 .cut-time > svg,
 .cut-current svg {
   color: var(--v8-hot);
 }
 .cut-time b {
-  color: #f5fbff;
+  color: #f9fafc;
   font-weight: 600;
 }
 .cut-time span {
@@ -38,7 +38,7 @@
   color: var(--v8-aqua);
 }
 .cut-time span em {
-  color: #99afc0;
+  color: #a9acb1;
   font-style: normal;
 }
 .cut-legend {
@@ -50,8 +50,8 @@
   height: clamp(54px, 13cqh, 105px);
   flex: none;
   display: block;
-  border-block: 1px solid #284052;
-  background-image: linear-gradient(90deg, #deeeff0f 1px, transparent 1px);
+  border-block: 1px solid #3b3d42;
+  background-image: linear-gradient(90deg, #e9ecf20f 1px, transparent 1px);
   background-size: 10% 100%;
 }
 .cut-track .cut-wave + .cut-rail {
@@ -76,7 +76,7 @@
   display: block;
   top: 50%;
   transform: translateY(-50%);
-  background: #334958;
+  background: #43464b;
   border-radius: 2px;
   left: 0;
   height: 5px;
@@ -94,9 +94,9 @@
 .cut-wire b {
   width: 10px;
   height: 10px;
-  background: #879fae;
+  background: #989ba0;
   transform: translate(-50%, -50%) rotate(45deg);
-  border: 1px solid #08151b;
+  border: 1px solid #121417;
 }
 .cut-wire b[data-selected="true"] {
   background: var(--v8-hot-text);
@@ -113,7 +113,7 @@
   border: 2px solid #8efbe6;
   box-shadow:
     inset 0 1px 2px #fff4,
-    0 3px 8px #06141d9e;
+    0 3px 8px #1114179e;
 }
 .cut-wire em::before {
   content: "";
@@ -164,7 +164,7 @@
 .cut-step {
   padding: var(--lab-pad);
   gap: 8px;
-  background: #14212b;
+  background: #1e2024;
   border-bottom: 1px solid var(--lab-rule);
 }
 .cut-step .hx-key {
@@ -176,14 +176,14 @@
   min-height: 41px;
   border-radius: 7px;
   justify-content: center;
-  background: #101921;
-  border: 1px solid #2a4050;
+  background: #17191c;
+  border: 1px solid #3b3d42;
   font: 600 15px/1.2 var(--mono);
-  color: #f9fcff;
+  color: #fbfcfd;
 }
 .cut-current small {
   font-size: 12px;
-  color: #a6c2d2;
+  color: #babdc3;
 }
 .cut-editor :is(.cut-empty, .cut-bank),
 .cut-settings,
@@ -243,12 +243,12 @@
   justify-content: space-between;
   border-top: 1px solid var(--lab-rule);
   padding-block: 12px;
-  color: #9eb5c5;
+  color: #aeb1b7;
 }
 .cut-lower {
   flex: none;
   padding: var(--lab-pad);
-  border-top: 1px solid #344655;
+  border-top: 1px solid #414448;
   display: grid;
   gap: 9px;
 }

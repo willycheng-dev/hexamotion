@@ -6,15 +6,15 @@
   max-width: 470px;
   margin: 0 auto;
   align-self: center;
-  color: #dce6df;
-  border: 1px solid #4a5556;
+  color: #e1e3e6;
+  border: 1px solid #515355;
   border-radius: 8px;
   background:
-    radial-gradient(ellipse at 50% 0%, #33404459, transparent 70%),
-    linear-gradient(140deg, #273032 0%, #1c2427 47%, #222b2e);
+    radial-gradient(ellipse at 50% 0%, #3c3e4159, transparent 70%),
+    linear-gradient(140deg, #2d2e30 0%, #222325 47%, #282a2c);
   box-shadow:
     inset 0 1px #f6fff31a,
-    0 2px 6px #02080838;
+    0 2px 6px #07080938;
   overflow: hidden;
 }
 .instrument-header {
@@ -23,7 +23,7 @@
   justify-content: space-between;
   height: 28px;
   margin: 0 8px 0 11px;
-  border-bottom: 1px solid #afc1bb25;
+  border-bottom: 1px solid #babcc125;
   line-height: 1;
 }
 .instrument-header > span {
@@ -45,7 +45,7 @@
   place-items: center;
   background: transparent;
   border: 0;
-  color: #b7c5c2;
+  color: #c0c1c5;
   min-width: 31px;
   height: 25px;
   padding: 0;
@@ -54,7 +54,7 @@
 }
 .instrument-header > button:hover,
 .instrument-header > button:focus-visible {
-  background: #64736d30;
+  background: #6d6f7330;
   color: var(--instrument-color);
 }
 .instrument-header > button:disabled {

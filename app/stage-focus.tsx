@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import type { LabScene } from "../lib/scene";
 import { DEG } from "../lib/kinematics";
+import { Glide } from "./v9/glide";
+import { SwapIcon } from "./v9/swap-icon";
 import { pulse, quietMotion } from "../lib/render-profile";
 import { Flyout, useDisplay } from "./console-elements";
 import { DragSpeed, Release } from "./direct-motion";
@@ -140,6 +142,7 @@ export function LayoutSelector({ layout, choose, extra }: SelectorProps & { extr
             {label}
           </button>
         ))}
+        <Glide />
       </div>
     </div>
   );
@@ -314,7 +317,7 @@ export function FocusBar({
         onClick={onMute}
         data-sound-toggle
       >
-        {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+        <SwapIcon on={sound} yes={Volume2} no={VolumeX} size={18} />
       </button>
       <button
         type="button"
@@ -323,7 +326,7 @@ export function FocusBar({
         disabled={locked || braked}
         aria-label={paused ? "繼續模擬" : "暫停模擬"}
       >
-        {paused ? <Play size={17} /> : <Pause size={17} />}
+        <SwapIcon on={paused} yes={Play} no={Pause} size={17} />
       </button>
       <button
         type="button"
@@ -339,7 +342,13 @@ export function FocusBar({
   );
 }
 
-type Bounds = { left: number; right: number; top: number; bottom: number; limit: number };
+type Bounds = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  limit: number;
+};
 type Drag = {
   kind: "move" | "size";
   id: number;
@@ -393,7 +402,12 @@ export function FloatingRig({
   const frame = useRef<Box>({ left: 0, top: 0, width: 0, height: 0 });
   const token = useRef(0);
   const glide = useRef<Release | null>(null);
-  const tap = useRef<{ kind: Drag["kind"]; time: number; x: number; y: number } | null>(null);
+  const tap = useRef<{
+    kind: Drag["kind"];
+    time: number;
+    x: number;
+    y: number;
+  } | null>(null);
   function apply(dx = 0, dy = 0, kind?: Drag["kind"], start = frame.current) {
     const el = viewer.current;
     if (!el) return;

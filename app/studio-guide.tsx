@@ -177,8 +177,8 @@ function Gauge({ now, aim, mini = false }: { now: number; aim: number; mini?: bo
     >
       {!mini && (
         <svg viewBox="0 0 200 16" preserveAspectRatio="none" width="100%" height="100%" fill="none">
-          <path d="M0 8H200" stroke="#526a7d" vectorEffect="non-scaling-stroke" />
-          <path d={ticks} stroke="#8da5b9" opacity=".82" vectorEffect="non-scaling-stroke" />
+          <path d="M0 8H200" stroke="#64676c" vectorEffect="non-scaling-stroke" />
+          <path d={ticks} stroke="#9fa2a7" opacity=".82" vectorEffect="non-scaling-stroke" />
         </svg>
       )}
       <i />

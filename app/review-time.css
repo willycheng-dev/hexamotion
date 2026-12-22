@@ -21,8 +21,8 @@
   outline-offset: 1px;
 }
 .hx-review .hx-track.hx-rail-time[data-fine="true"] {
-  --ink-time: #ffb686;
-  background: #ff8a4512;
+  --ink-time: #ffb388;
+  background: #ff874112;
 }
 .hx-review .hx-track.hx-rail-time input[type="range"].hx-rail-input {
   appearance: none;
@@ -73,7 +73,7 @@
   font: 500 11px/1.05 var(--mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: #dce8f2;
+  color: #e4e6ea;
   letter-spacing: -0.02em;
   margin: 0;
 }
@@ -81,13 +81,13 @@
   pointer-events: none;
   position: absolute;
   inset: 15px 0 3px;
-  border-bottom: 1px solid #566778;
+  border-bottom: 1px solid #62656a;
   color: var(--ink-time);
   background:
     linear-gradient(90deg, #81ebdb0c var(--hx-progress), transparent var(--hx-progress)),
-    repeating-linear-gradient(90deg, #9bb3ca33 0 1px, transparent 1px 5%) left bottom / 100% 5px
+    repeating-linear-gradient(90deg, #adb0b533 0 1px, transparent 1px 5%) left bottom / 100% 5px
       no-repeat,
-    linear-gradient(#5b829018, #4e748418);
+    linear-gradient(#787b8018, #6b6e7318);
 }
 .hx-track.hx-rail-time > section > svg {
   position: absolute;
@@ -101,8 +101,8 @@
   position: absolute;
   inset: -1px auto -2px clamp(1px, var(--hx-progress), 100% - 2px);
   width: 2px;
-  background: #ffd5ab;
-  box-shadow: 0 0 5px #ff8e4475;
+  background: #ffd1af;
+  box-shadow: 0 0 5px #ff8b4475;
 }
 .hx-rail-time .hx-position::before {
   content: "";
@@ -111,7 +111,7 @@
   left: -3px;
   width: 8px;
   height: 5px;
-  background: #ff995e;
+  background: #ff975c;
   clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
 }
 .hx-rail-time[data-grab="true"] .hx-position {
@@ -126,7 +126,7 @@
   left: clamp(4px, var(--hx-landmark), 100% - 4px);
   width: 8px;
   height: 8px;
-  background: #ffb17e;
+  background: #ffae7f;
   border: 1px solid #442111;
   transform: translate(-50%, -50%) rotate(45deg);
 }
@@ -163,8 +163,8 @@
   min-height: 44px;
   gap: 8px;
   font-size: 13px;
-  color: #edf5f8;
-  border: 1px solid #8d6549;
+  color: #f2f3f5;
+  border: 1px solid #90634a;
   border-radius: 8px;
   background: linear-gradient(105deg, #36261e, #221f20);
   white-space: nowrap;
@@ -174,7 +174,7 @@
   background: #40291e;
 }
 .hx-recap .hx-peak svg {
-  color: #ffb17e;
+  color: #ffae7f;
   flex: none;
 }
 .hx-recap .hx-peak strong {
@@ -183,7 +183,7 @@
 .hx-recap .hx-peak b,
 .hx-recap .hx-peak time {
   font: 500 12px/1.1 var(--mono);
-  color: #ffbc88;
+  color: #ffb88c;
 }
 .hx-recap .hx-peak time {
   color: #efdfd2;
@@ -244,10 +244,10 @@
   background: #fff;
 }
 .hx-rail-time[data-pin="true"] .hx-position {
-  background: #ffc39b;
+  background: #ffc19d;
 }
 .hx-rail-time[data-pin="true"] .hx-position::before {
-  background: #ff9753;
+  background: #ff9454;
 }
 .hx-review .hx-track.hx-rail-time[data-pin="true"] > header b {
   color: #85f4dc;

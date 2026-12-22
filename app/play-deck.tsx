@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Flyout } from "./console-elements";
 import { RigTools } from "./rig-tools";
+import { Glide } from "./v9/glide";
 import {
   BenchActions,
   CameraMenu,
@@ -66,6 +67,7 @@ function GameNav({ panel, b }: { panel: Mode; b: Bench }) {
             {text}
           </button>
         ))}
+        <Glide />
       </nav>
       <Flyout
         name="hx-fly hx-choices"

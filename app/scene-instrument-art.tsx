@@ -4,8 +4,12 @@ import type { WorldFrame } from "../lib/worlds/types";
 
 type Props = { id: InstrumentId; value: Command; frame: WorldFrame };
 type Ink = "accent" | "white" | "muted";
-const ink = { accent: "var(--instrument-color)", white: "#e2ebe8", muted: "#8b9b9b" };
-const line = "#516363",
+const ink = {
+  accent: "var(--instrument-color)",
+  white: "#e7e9eb",
+  muted: "#95979b",
+};
+const line = "#5d5f63",
   accent = ink.accent;
 const clip = (n: number, min = -1, max = 1) => Math.min(max, Math.max(min, n));
 const pt = (cx: number, cy: number, r: number, a: number) => [
@@ -63,7 +67,7 @@ function Ticks({
         return (
           <path
             d={`M${p[0]} ${p[1]} L${q[0]} ${q[1]}`}
-            stroke={i % 3 === 0 ? "#a6b5af" : "#637371"}
+            stroke={i % 3 === 0 ? "#afb1b5" : "#6d6f73"}
             strokeWidth={i % 3 === 0 ? 1.4 : 1}
             key={i}
           />
@@ -76,46 +80,46 @@ function Definitions({ p }: { p: string }) {
   return (
     <defs>
       <linearGradient id={p + "cast"} x2="0" y2="1">
-        <stop stopColor="#899493" />
-        <stop offset=".10" stopColor="#536364" />
-        <stop offset=".39" stopColor="#354449" />
-        <stop offset=".62" stopColor="#243135" />
-        <stop offset="1" stopColor="#131a1b" />
+        <stop stopColor="#909194" />
+        <stop offset=".10" stopColor="#5d5f63" />
+        <stop offset=".39" stopColor="#3f4145" />
+        <stop offset=".62" stopColor="#2d2f32" />
+        <stop offset="1" stopColor="#19191b" />
       </linearGradient>
       <linearGradient id={p + "alum"} x2=".2" y2="1">
-        <stop stopColor="#849795" />
+        <stop stopColor="#909297" />
         <stop offset=".20" stopColor="#e2e8e2" />
-        <stop offset=".38" stopColor="#758786" />
-        <stop offset=".75" stopColor="#394e51" />
-        <stop offset="1" stopColor="#a6b3a9" />
+        <stop offset=".38" stopColor="#808387" />
+        <stop offset=".75" stopColor="#474a4e" />
+        <stop offset="1" stopColor="#adafb3" />
       </linearGradient>
       <linearGradient id={p + "rubber"} x2="0" y2="1">
-        <stop stopColor="#596568" />
-        <stop offset=".16" stopColor="#313d41" />
-        <stop offset=".58" stopColor="#1b2328" />
-        <stop offset=".9" stopColor="#11191d" />
-        <stop offset="1" stopColor="#3c4847" />
+        <stop stopColor="#616365" />
+        <stop offset=".16" stopColor="#393b3e" />
+        <stop offset=".58" stopColor="#212225" />
+        <stop offset=".9" stopColor="#17191b" />
+        <stop offset="1" stopColor="#444548" />
       </linearGradient>
       <linearGradient id={p + "film"} x2="1" y2=".3">
-        <stop stopColor="#244356" />
+        <stop stopColor="#3d3f44" />
         <stop offset=".55" stopColor="#b49ca3" />
-        <stop offset="1" stopColor="#e5b18b" />
+        <stop offset="1" stopColor="#e9ae8d" />
       </linearGradient>
       <radialGradient id={p + "lens"} cx=".4" cy=".37">
-        <stop stopColor="#2e4950" />
-        <stop offset=".5" stopColor="#20343b" />
-        <stop offset=".84" stopColor="#12232b" />
-        <stop offset="1" stopColor="#080e12" />
+        <stop stopColor="#424449" />
+        <stop offset=".5" stopColor="#2e3135" />
+        <stop offset=".84" stopColor="#1f2125" />
+        <stop offset="1" stopColor="#0d0e10" />
       </radialGradient>
       <radialGradient id={p + "knob"} cx=".32" cy=".18" r=".86">
-        <stop stopColor="#748683" />
-        <stop offset=".34" stopColor="#435352" />
-        <stop offset=".77" stopColor="#293735" />
-        <stop offset=".90" stopColor="#172424" />
-        <stop offset="1" stopColor="#798783" />
+        <stop stopColor="#7f8286" />
+        <stop offset=".34" stopColor="#4d4f53" />
+        <stop offset=".77" stopColor="#323437" />
+        <stop offset=".90" stopColor="#202225" />
+        <stop offset="1" stopColor="#818387" />
       </radialGradient>
       <pattern id={p + "grid"} width="12" height="12" patternUnits="userSpaceOnUse">
-        <path d="M12 0H0V12" fill="none" stroke="#648481" strokeWidth=".55" opacity=".5" />
+        <path d="M12 0H0V12" fill="none" stroke="#7a7d82" strokeWidth=".55" opacity=".5" />
       </pattern>
       <pattern
         id={p + "grip"}
@@ -124,10 +128,10 @@ function Definitions({ p }: { p: string }) {
         patternUnits="userSpaceOnUse"
         patternTransform="rotate(26)"
       >
-        <path d="M0 0V4" stroke="#b2c1bc" strokeWidth="1.3" opacity=".5" />
+        <path d="M0 0V4" stroke="#bbbdc1" strokeWidth="1.3" opacity=".5" />
       </pattern>
       <pattern id={p + "mesh"} width="5" height="5" patternUnits="userSpaceOnUse">
-        <circle cx="2" cy="2" r=".8" fill="#7e8f8b" opacity=".7" />
+        <circle cx="2" cy="2" r=".8" fill="#888b8f" opacity=".7" />
       </pattern>
       <clipPath id={p + "strip"}>
         <rect x="10" y="26" width="212" height="57" rx="3" />
@@ -138,15 +142,15 @@ function Definitions({ p }: { p: string }) {
 function Screw({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <circle r="2.1" fill="#384447" stroke="#758180" strokeWidth=".6" />
-      <path d="m-1 .75 2-1.5" stroke="#1a2124" />
+      <circle r="2.1" fill="#404244" stroke="#7d7e81" strokeWidth=".6" />
+      <path d="m-1 .75 2-1.5" stroke="#1f2022" />
     </g>
   );
 }
 function Field({ x, y, w, h, p }: { x: number; y: number; w: number; h: number; p: string }) {
   return (
     <>
-      <rect x={x} y={y} width={w} height={h} rx={4} fill="#102022" stroke="#506060" />
+      <rect x={x} y={y} width={w} height={h} rx={4} fill="#1c1e21" stroke="#5a5c60" />
       <rect x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx={4} fill={`url(#${p}grid)`} />
     </>
   );
@@ -191,13 +195,13 @@ function Dial({
       <circle cx={x} cy={y} r={r + 3} fill={partUrl(p, "rubber")} stroke={line} />
       <circle cx={x} cy={y} r={r} fill={partUrl(p, "lens")} />
       <Ticks cx={x} cy={y} r={r - 3} start={-150} end={150} n={30} />
-      <g stroke="#a9bdb6" opacity=".36" strokeWidth=".7">
+      <g stroke="#b5b8bd" opacity=".36" strokeWidth=".7">
         <path d={`M${x - r * 0.65} ${y}h${r * 1.3} M${x} ${y - r * 0.65}v${r * 1.3}`} />
         <circle cx={x} cy={y} r={r * 0.55} fill="none" strokeDasharray="2 3" />
       </g>
       <g transform={`translate(${x} ${y}) rotate(${angle})`}>
         <path d={`M0 ${-r + 8}l5 ${r - 12} -5 5 -5-5Z`} fill={accent} />
-        <path d={`M0 ${r - 9}l4 ${-r + 13} -4-4 -4 4Z`} fill="#9caeaa" />
+        <path d={`M0 ${r - 9}l4 ${-r + 13} -4-4 -4 4Z`} fill="#a7a9ae" />
         <circle r="4.8" fill={partUrl(p, "knob")} stroke="#cad4cb" strokeWidth=".65" />
       </g>
       {degrees && (
@@ -232,10 +236,10 @@ function Flight({ p, v, f }: ArtProps) {
       />
       <rect x="112" y="48" width="15" height="48" rx="5" fill={partUrl(p, "alum")} />
       <g transform={`translate(120,${62 + 7 * v.y}) rotate(${v.x * 25})`}>
-        <path d={grip} fill={partUrl(p, "cast")} stroke="#879993" strokeWidth="1.4" />
+        <path d={grip} fill={partUrl(p, "cast")} stroke="#929499" strokeWidth="1.4" />
         <path
           d="M-64 -31 -48 -3M64 -31 48 -3"
-          stroke="#141d20"
+          stroke="#1b1c1e"
           strokeWidth="14"
           strokeLinecap="round"
         />
@@ -260,7 +264,7 @@ function Flight({ p, v, f }: ArtProps) {
       </g>
       <g transform="translate(276 53)">
         <circle r="37" fill={partUrl(p, "cast")} stroke={line} />
-        <circle r="32" fill="#415864" />
+        <circle r="32" fill="#525459" />
         <clipPath id={p + "horizon"}>
           <circle r="31" />
         </clipPath>
@@ -293,14 +297,14 @@ function Driving({ p, v }: ArtProps) {
     <>
       <Ticks cx={84} cy={55} r={51} start={-105} end={105} n={14} />
       <g transform={`translate(84 55) rotate(${118 * v.x})`}>
-        <circle r="36" fill="#101619" />
+        <circle r="36" fill="#151618" />
         <path
           d="M-39 -12 -29 6 -10 11 -4 36 4 36 10 11 29 6 39 -12 12 -3 -12 -3Z"
           fill={partUrl(p, "alum")}
-          stroke="#8c9894"
+          stroke="#939598"
           strokeWidth=".55"
         />
-        <circle r="42" fill="none" stroke="#11181b" strokeWidth="12" />
+        <circle r="42" fill="none" stroke="#17181a" strokeWidth="12" />
         <circle r="42" fill="none" stroke={partUrl(p, "rubber")} strokeWidth="10" />
         <circle
           r="42"
@@ -318,8 +322,8 @@ function Driving({ p, v }: ArtProps) {
         { x: 292, n: "油門", v: Math.max(0, v.y), gas: true },
       ].map((q) => (
         <g key={q.n}>
-          <rect x={q.x - 26} y="11" width="52" height="87" rx="7" fill="#121a1d" stroke={line} />
-          <path d={`M${q.x - 3} 25v49`} stroke="#657571" strokeWidth="8" />
+          <rect x={q.x - 26} y="11" width="52" height="87" rx="7" fill="#181a1b" stroke={line} />
+          <path d={`M${q.x - 3} 25v49`} stroke="#6f7175" strokeWidth="8" />
           <g transform={`translate(${q.x} ${q.v * 9})`}>
             <rect
               x={q.gas ? -14 : -20}
@@ -328,7 +332,7 @@ function Driving({ p, v }: ArtProps) {
               height={q.gas ? 56 : 39}
               rx="5"
               fill={partUrl(p, "alum")}
-              stroke="#a1aca7"
+              stroke="#a7a9ac"
             />
             {Array.from({ length: q.gas ? 5 : 4 }, (_, i) => (
               <rect
@@ -338,11 +342,11 @@ function Driving({ p, v }: ArtProps) {
                 width={q.gas ? 18 : 30}
                 height="3"
                 rx="1.5"
-                fill="#303c40"
+                fill="#383a3d"
               />
             ))}
           </g>
-          <rect x={q.x - 19} y="90" width="38" height="3" rx="1" fill="#344144" />
+          <rect x={q.x - 19} y="90" width="38" height="3" rx="1" fill="#3d3e41" />
           <rect x={q.x - 19} y="90" width={q.v * 38} height="3" fill={accent} />
           <Text x={q.x} y={116} color="white">
             {q.n}
@@ -387,7 +391,7 @@ function Marine({ p, v }: ArtProps) {
         cy={Number(points(0, 1).split(" ")[9].split(",")[1])}
         r="4"
         fill={accent}
-        stroke="#b7e9df"
+        stroke="#dadde3"
       />
       <Text x={240} y={117} color="white">
         上下拉動浪峰
@@ -404,7 +408,7 @@ function Seismic({ p, v }: ArtProps) {
   return (
     <>
       <Field x={8} y={12} w={206} h={84} p={p} />
-      <path d="M16 60h190" stroke="#647773" strokeDasharray="2 4" />
+      <path d="M16 60h190" stroke="#707277" strokeDasharray="2 4" />
       <polyline points={points} stroke={accent} strokeWidth="1.8" fill="none" />
       <path d={`M17 ${60 - amp}h189`} stroke={accent} opacity=".65" strokeDasharray="4 4" />
       <circle cx={187} cy={60 - amp} r="4" fill={accent} />
@@ -443,9 +447,9 @@ function Drum({
         height="45"
         rx="6"
         fill={partUrl(p, "alum")}
-        stroke="#92a39f"
+        stroke="#9c9fa3"
       />
-      <g stroke="#263636" strokeWidth="2">
+      <g stroke="#313336" strokeWidth="2">
         {Array.from({ length: Math.floor((w - 27) / 6) }, (_, i) => (
           <path key={i} d={`M${15 + i * 6 + off} 5v35`} />
         ))}
@@ -465,11 +469,11 @@ function Optics({ p, v, f }: ArtProps) {
         <circle r="44" fill={partUrl(p, "cast")} stroke={line} />
         <circle r="40" fill={partUrl(p, "lens")} />
         {[10, 20, 30].map((r) => (
-          <circle key={r} r={r} fill="none" stroke="#698087" opacity=".65" strokeWidth=".65" />
+          <circle key={r} r={r} fill="none" stroke="#797c81" opacity=".65" strokeWidth=".65" />
         ))}
-        <path d="M-34 0h68M0 -34v68" stroke="#b4c8cb" strokeWidth=".8" />
+        <path d="M-34 0h68M0 -34v68" stroke="#c1c4c8" strokeWidth=".8" />
         <circle cx={px} cy={-py} r="6.3" fill={accent} opacity=".14" />
-        <circle cx={px} cy={-py} r="2.8" fill="#eef9ff" />
+        <circle cx={px} cy={-py} r="2.8" fill="#f5f7fa" />
       </g>
       <Text x={52} y={115} color="white">
         X 微調
@@ -495,7 +499,7 @@ function Docking({ p, v, f }: ArtProps) {
       <Field x={11} y={4} w={321} h={101} p={p} />
       <path
         d="M19 27v-15h17M325 27v-15h-17M19 82v15h17M325 82v15h-17"
-        stroke="#82aaa8"
+        stroke="#9ea1a6"
         strokeWidth="1.3"
         fill="none"
       />
@@ -506,7 +510,7 @@ function Docking({ p, v, f }: ArtProps) {
       <g
         transform={`translate(${actualX} ${actualY})`}
         fill="none"
-        stroke="#d8e5df"
+        stroke="#dfe1e5"
         strokeWidth=".9"
         opacity=".8"
       >
@@ -528,11 +532,11 @@ function Docking({ p, v, f }: ArtProps) {
 function Rail({ p, v }: ArtProps) {
   return (
     <>
-      <path d="M13 86h167" stroke="#71847d" strokeDasharray="3 3" />
+      <path d="M13 86h167" stroke="#7c7f84" strokeDasharray="3 3" />
       <g transform={`translate(102 72) rotate(${-v.x * 13})`}>
-        <path d="M-77 5h154l-4 7H-73Z" fill={partUrl(p, "cast")} stroke="#8b9991" />
+        <path d="M-77 5h154l-4 7H-73Z" fill={partUrl(p, "cast")} stroke="#939599" />
         <path d="M-48 -1v8m96-8v8" stroke={partUrl(p, "alum")} strokeWidth="12" />
-        <path d="M-61 -6h23m76 0h23" stroke="#c2cec5" strokeWidth="4" />
+        <path d="M-61 -6h23m76 0h23" stroke="#c8cace" strokeWidth="4" />
         <g fill={partUrl(p, "rubber")} stroke={line}>
           <circle cx="-42" cy="-12" r="7" />
           <circle cx="42" cy="-12" r="7" />
@@ -540,18 +544,18 @@ function Rail({ p, v }: ArtProps) {
         <path
           d="M-50 -17v-22q0-12 12-13h76q12 1 12 13v22Z"
           fill={partUrl(p, "alum")}
-          stroke="#a7b6ae"
+          stroke="#afb2b6"
         />
-        <path d="M-43 -27v-12q0-5 5-5h32v17Zm49 0v-17h32q5 0 5 5v12Z" fill="#273a42" />
+        <path d="M-43 -27v-12q0-5 5-5h32v17Zm49 0v-17h32q5 0 5 5v12Z" fill="#34373b" />
         <path d="M-48 -21h96" stroke={accent} strokeWidth="2.5" />
       </g>
       <rect x="220" y="12" width="92" height="84" rx="8" fill={partUrl(p, "cast")} stroke={line} />
-      <path d="M266 22v66" stroke="#0c1517" strokeWidth="16" strokeLinecap="round" />
+      <path d="M266 22v66" stroke="#131416" strokeWidth="16" strokeLinecap="round" />
       {Array.from({ length: 7 }, (_, i) => (
         <path
           key={i}
           d={`M281 ${24 + 10 * i}h${i % 3 === 0 ? 9 : 6}`}
-          stroke={i % 3 === 0 ? accent : "#8f9c94"}
+          stroke={i % 3 === 0 ? accent : "#96989c"}
         />
       ))}
       <g transform={`translate(264 ${57 - v.y * 33})`}>
@@ -572,27 +576,27 @@ function Cinema({ p, v, f }: ArtProps) {
   return (
     <>
       <g clipPath={partUrl(p, "strip")}>
-        <rect x="8" y="25" width="216" height="59" fill="#091013" />
+        <rect x="8" y="25" width="216" height="59" fill="#0f1012" />
         {Array.from({ length: 7 }, (_, i) => {
           const x = -60 + i * 55 + shift;
           return (
             <g key={i}>
               <rect x={x + 3} y="36" width="50" height="37" rx="1" fill={partUrl(p, "film")} />
-              <path d={`M${x + 3} 67q12 -19 20 -19q3 2 8 9q9 -7 22 -8v24h-50Z`} fill="#3f574f" />
-              <path d={`M${x + 15} 73q12 -8 14 -17q3 8 15 17Z`} fill="#9ba6a1" />
+              <path d={`M${x + 3} 67q12 -19 20 -19q3 2 8 9q9 -7 22 -8v24h-50Z`} fill="#4e5156" />
+              <path d={`M${x + 15} 73q12 -8 14 -17q3 8 15 17Z`} fill="#a1a3a6" />
               <circle cx={x + 13 + (i % 3) * 7} cy={43} r="3" fill="#f5d5a0" />
             </g>
           );
         })}
         {Array.from({ length: 32 }, (_, i) => (
-          <g key={i} fill="#899296">
+          <g key={i} fill="#8f9093">
             <rect x={-27 + i * 11 + (shift % 11)} y="27" width="5" height="4" rx="1" />
             <rect x={-27 + i * 11 + (shift % 11)} y="77" width="5" height="4" rx="1" />
           </g>
         ))}
       </g>
       <path d="M110 19h12l-6 7Z" fill={accent} />
-      <rect x="46" y="91" width="141" height="3" fill="#364547" />
+      <rect x="46" y="91" width="141" height="3" fill="#404245" />
       <rect
         x="46"
         y="91"
@@ -609,12 +613,12 @@ function Cinema({ p, v, f }: ArtProps) {
         stroke={line}
         fill={partUrl(p, "rubber")}
       />
-      <path d="M283 23v65" stroke="#071215" strokeWidth="8" />
+      <path d="M283 23v65" stroke="#101114" strokeWidth="8" />
       {Array.from({ length: 9 }, (_, i) => (
         <path
           key={i}
           d={`M260 ${23 + i * 8}h${i % 4 === 0 ? 12 : 7} M302 ${23 + i * 8}h6`}
-          stroke="#82938b"
+          stroke="#8c8e93"
           strokeWidth=".8"
         />
       ))}
@@ -626,7 +630,7 @@ function Cinema({ p, v, f }: ArtProps) {
           height="12"
           rx="2"
           fill={partUrl(p, "alum")}
-          stroke="#a3ada5"
+          stroke="#a8aaad"
         />
         <path d="M-13 0h26" stroke="#634e62" strokeWidth="2" />
       </g>
@@ -645,7 +649,7 @@ function Camera({ p, v }: ArtProps) {
       <path
         d="M22 39q5 -9 14-10l26 1v-9h202l21 5 22 1 13 9v39l-14 12-30 1-16 7H61v-8H35q-12-2-13-14Z"
         fill={partUrl(p, "rubber")}
-        stroke="#81918e"
+        stroke="#8b8d91"
         strokeWidth="1.4"
       />
       <path d="M23 40h20v39H24M311 36l8 4v31l-8 9" fill={partUrl(p, "alum")} />
@@ -661,13 +665,13 @@ function Camera({ p, v }: ArtProps) {
             height="61"
             rx="6"
             fill={partUrl(p, "cast")}
-            stroke="#728681"
+            stroke="#7e8186"
           />
           {Array.from({ length: 14 }, (_, i) => (
             <path
               key={i}
               d={`M${q.x + 8 + 6 * i + ((q.v * 20) % 5)} 29v53`}
-              stroke="#243133"
+              stroke="#2d2f31"
               strokeWidth="2.7"
             />
           ))}
@@ -677,8 +681,8 @@ function Camera({ p, v }: ArtProps) {
             width={q.w - 30}
             height="17"
             rx="2"
-            fill="#162322"
-            stroke="#52665f"
+            fill="#1f2124"
+            stroke="#5e6166"
           />
           <Text x={q.x + q.w / 2} y={58} color="accent">
             {q.read}
@@ -701,12 +705,12 @@ function Balance({ p, v }: ArtProps) {
   const shoe = "M-3 -21c5 -4 11 0 12 7l1 12q0 6-4 11l-1 8q-1 5-6 5q-5-1-6-7l-1-17q-3-11 5-19Z";
   return (
     <>
-      <path d="M171 101 97.4 58.5A85 85 0 0 1 244.6 58.5Z" fill="#263b30" stroke="#698873" />
+      <path d="M171 101 97.4 58.5A85 85 0 0 1 244.6 58.5Z" fill="#33363a" stroke="#7c7f84" />
       {[26, 49, 72].map((R) => (
         <path
           key={R}
           d={`M${171 - 0.866 * R} ${101 - 0.5 * R} A${R} ${R} 0 0 1 ${171 + 0.866 * R} ${101 - 0.5 * R}`}
-          stroke="#66836f"
+          stroke="#787b80"
           opacity=".68"
           fill="none"
           strokeDasharray="3 3"
@@ -714,7 +718,7 @@ function Balance({ p, v }: ArtProps) {
       ))}
       {[-60, -30, 0, 30, 60].map((n) => {
         const q = pt(171, 101, 84, n);
-        return <path key={n} d={`M171 101L${q[0]} ${q[1]}`} stroke="#719079" strokeWidth=".6" />;
+        return <path key={n} d={`M171 101L${q[0]} ${q[1]}`} stroke="#84878c" strokeWidth=".6" />;
       })}
       <path
         d={shoe}
@@ -762,7 +766,7 @@ function Machining({ p, v, f }: ArtProps) {
       <Ticks cx={78} cy={57} r={45} start={-138} end={138} n={30} />
       <circle cx="78" cy="57" r="36" fill={partUrl(p, "knob")} stroke="#9ea99f" />
       <g transform={`translate(78 57) rotate(${v.x * 104})`}>
-        <circle r="27" fill={partUrl(p, "rubber")} stroke="#778880" />
+        <circle r="27" fill={partUrl(p, "rubber")} stroke="#818388" />
         {[0, 120, 240].map((n) => (
           <path
             key={n}
@@ -772,13 +776,13 @@ function Machining({ p, v, f }: ArtProps) {
           />
         ))}
         <circle r="12" fill={partUrl(p, "alum")} />
-        <circle r="5" fill="#54615d" stroke={line} />
+        <circle r="5" fill="#5c5e61" stroke={line} />
         <path d="M0 -35v7" stroke={accent} strokeWidth="2.6" />
       </g>
-      <circle cx={q[0]} cy={q[1] + 2} r="6" fill="#121819" />
-      <circle cx={q[0]} cy={q[1]} r="6" fill={partUrl(p, "knob")} stroke="#86958d" />
+      <circle cx={q[0]} cy={q[1] + 2} r="6" fill="#171819" />
+      <circle cx={q[0]} cy={q[1]} r="6" fill={partUrl(p, "knob")} stroke="#8e9195" />
       <Field x={159} y={5} w={179} h={99} p={p} />
-      <path d="M175 57h146M250 12v87" stroke="#7c8a81" strokeWidth=".7" strokeDasharray="2 3" />
+      <path d="M175 57h146M250 12v87" stroke="#84868a" strokeWidth=".7" strokeDasharray="2 3" />
       <circle
         cx={250}
         cy={57}
@@ -841,7 +845,7 @@ function Vibration({ p, v, f }: ArtProps) {
   return (
     <>
       <Field x={9} y={9} w={217} h={89} p={p} />
-      <path d="M24 26v56h184" fill="none" stroke="#85978d" />
+      <path d="M24 26v56h184" fill="none" stroke="#8f9297" />
       {samples.map((s) => (
         <rect
           x={25 + s.x * 3.64 - 1.5}
@@ -870,7 +874,7 @@ function Vibration({ p, v, f }: ArtProps) {
           height="9"
           rx="3"
           fill={partUrl(p, "alum")}
-          stroke="#a5b2ab"
+          stroke="#acaeb2"
         />
         <rect
           x="277"
@@ -882,7 +886,7 @@ function Vibration({ p, v, f }: ArtProps) {
           stroke={line}
         />
       </g>
-      <path d="M287 44v39" stroke="#8b9a9b" strokeWidth="4" />
+      <path d="M287 44v39" stroke="#95979a" strokeWidth="4" />
       <polyline
         points={spring}
         fill="none"
@@ -925,7 +929,7 @@ function Photonics({ p, v, f }: ArtProps) {
         stroke="#f5f9ec"
         strokeWidth="1"
       />
-      <circle cx={posX} cy={posY} r="5" stroke="#e6f8ef" fill="none" />
+      <circle cx={posX} cy={posY} r="5" stroke="#f0f3f8" fill="none" />
       <Text x={281} y={31}>
         實測光功率
       </Text>
@@ -938,7 +942,7 @@ function Photonics({ p, v, f }: ArtProps) {
           y={72 - (i / 15) * 9}
           width="3.5"
           height={4 + (i / 15) * 9}
-          fill={i / 16 < cur ? accent : "#36494b"}
+          fill={i / 16 < cur ? accent : "#434549"}
           key={i}
         />
       ))}

@@ -23,6 +23,7 @@ import {
   Video,
   Waypoints,
 } from "lucide-react";
+import { Glide } from "./v9/glide";
 import type { LucideIcon } from "lucide-react";
 import { opticsMenu } from "./world-shot";
 import { viewFrame } from "./take-picker";
@@ -56,6 +57,7 @@ function Options<T extends string>({
           {name}
         </button>
       ))}
+      <Glide />
     </div>
   );
 }
@@ -783,6 +785,7 @@ export function Controls({ m }: { m: Movie }) {
             {k === "takes" && !!m.props.shelf.shelf.length && <i />}
           </button>
         ))}
+        <Glide />
       </nav>
       <div key={tab} className="film-scroll">
         <fieldset disabled={m.running}>

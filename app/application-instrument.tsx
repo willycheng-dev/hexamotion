@@ -18,20 +18,20 @@ function Reticle({ plane }: { plane: ApplicationPlane }) {
       viewBox="0 0 120 64"
       aria-label={"測點 X " + plane.x.toFixed(2) + "、Y " + plane.y.toFixed(2) + " " + plane.unit}
     >
-      <rect x=".5" y=".5" width="119" height="63" rx="8" fill="#09151f" stroke="#2a3d4c" />
-      <path d="M14 7h6m-6 0v6m86-6h6v6m-92 39v5h6m80 0h6v-5" fill="none" stroke="#85928e" />
+      <rect x=".5" y=".5" width="119" height="63" rx="8" fill="#131519" stroke="#383b3f" />
+      <path d="M14 7h6m-6 0v6m86-6h6v6m-92 39v5h6m80 0h6v-5" fill="none" stroke="#8d8f92" />
       <g transform="translate(60 32)" fill="none">
         {Array.from({ length: 36 }, (_, i) => (
           <path
             key={i}
             d={i % 3 ? "M0 -27v1.6" : "M0 -29v4"}
-            stroke={i % 3 ? "#476e85" : "#a2c8dd"}
+            stroke={i % 3 ? "#476e85" : "#bfc2c7"}
             transform={"rotate(" + i * 10 + ")"}
           />
         ))}
         <path d="M-45 0h90M0 -25v50" stroke="#8db7d8" strokeWidth=".85" strokeDasharray="2.2 3" />
-        <circle r="12.5" stroke="#345568" strokeWidth=".75" />
-        <circle r="25" stroke="#9da8a4" strokeWidth=".75" />
+        <circle r="12.5" stroke="#4e5055" strokeWidth=".75" />
+        <circle r="25" stroke="#a3a5a8" strokeWidth=".75" />
         {plane.radius !== undefined && (
           <circle
             r={plane.radius * scale}
@@ -40,13 +40,13 @@ function Reticle({ plane }: { plane: ApplicationPlane }) {
             strokeDasharray="3 2"
           />
         )}
-        <path d={"M0 0L" + x + " " + y} stroke="#ff9b65" strokeWidth="1" opacity=".75" />
-        <circle cx={x} cy={y} r="6.4" fill="#ff7f4828" stroke="#ffa47b" strokeWidth=".55" />
+        <path d={"M0 0L" + x + " " + y} stroke="#ff9962" strokeWidth="1" opacity=".75" />
+        <circle cx={x} cy={y} r="6.4" fill="#ff7e3a28" stroke="#ffa376" strokeWidth=".55" />
         <circle
           cx={x}
           cy={y}
           r="3.6"
-          fill={offScale ? "#ff6456" : "#fe995a"}
+          fill={offScale ? "#ff6727" : "#ff965a"}
           stroke="#ffe3cf"
           strokeWidth="1.3"
         />
@@ -84,14 +84,14 @@ function Signal({ sim, apps }: { sim: Simulation; apps: ApplicationSession }) {
     .join(" ");
   return (
     <svg viewBox="0 0 120 64" aria-label="最近六個模擬秒的量測變化">
-      <rect x=".5" y=".5" width="119" height="63" rx="8" fill="#09151f" stroke="#2a3d4c" />
+      <rect x=".5" y=".5" width="119" height="63" rx="8" fill="#131519" stroke="#383b3f" />
       <path
         d="M12 8v46h98M12 31h98M36 8v46m24-46v46m24-46v46m24-46v46"
-        stroke="#365065"
+        stroke="#4a4d52"
         fill="none"
         strokeWidth=".65"
       />
-      <path d={"M12 " + y(0) + "h98"} stroke="#618599" strokeWidth=".8" />
+      <path d={"M12 " + y(0) + "h98"} stroke="#7d7f85" strokeWidth=".8" />
       <polyline
         points={points}
         fill="none"
@@ -100,7 +100,7 @@ function Signal({ sim, apps }: { sim: Simulation; apps: ApplicationSession }) {
         strokeLinejoin="round"
       />
       {samples.length > 0 && (
-        <circle cx="109" cy={y(samples[samples.length - 1].value)} r="2.3" fill="#ffa371" />
+        <circle cx="109" cy={y(samples[samples.length - 1].value)} r="2.3" fill="#ffa16f" />
       )}
     </svg>
   );

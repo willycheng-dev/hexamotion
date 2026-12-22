@@ -19,7 +19,7 @@
   height: 34px;
   padding: 0 9px;
   border-radius: 9px;
-  background: #07121ddc;
+  background: #101216dc;
   font: 550 11px var(--mono);
   letter-spacing: 0.04em;
   gap: 5px;
@@ -44,11 +44,11 @@
   z-index: -1;
   inset: 1px 0;
   border-radius: 10px;
-  background: #081521e3;
+  background: #131519e3;
   backdrop-filter: blur(12px);
-  border: 1px solid #b4c9e14d;
+  border: 1px solid #c4c7cc4d;
   box-shadow:
-    0 3px 8px #08132038,
+    0 3px 8px #11141738,
     inset 0 1px #ffffff09;
   transition:
     background 0.21s,
@@ -56,16 +56,16 @@
 }
 .studio .world-channel .shot-select b {
   font: 500 12px var(--sans);
-  color: #bad4da;
-  border-left: 1px solid #c1d7df4d;
+  color: #cbcfd4;
+  border-left: 1px solid #d0d3d84d;
   margin-left: 3px;
   padding-left: 9px;
 }
 .studio .world-channel .shot-select svg:last-child {
-  color: #c2d9e4;
+  color: #d2d5da;
 }
 .studio .world-channel .shot-select:is(:hover, [aria-expanded="true"]):before {
-  background: #1a3444f2;
+  background: #2e3135f2;
   border-color: var(--v8-aqua);
 }
 .station-app .studio[data-layout="immerse"] .world-channel {
@@ -103,13 +103,13 @@
     width: 6px;
     height: 6px;
     background: var(--v8-aqua);
-    box-shadow: 0 0 0 2px #0d1720;
+    box-shadow: 0 0 0 2px #15171a;
     border-radius: 50%;
     left: 7px;
     top: 8px;
   }
   .studio .world-channel[data-status="HOLD"] .shot-select:after {
-    background: #ffb768;
+    background: #ffaf71;
   }
   .studio .world-channel .shot-select {
     font-size: 12px;
@@ -180,7 +180,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
-  border: 1px solid #45525f;
+  border: 1px solid #4e5155;
   border-radius: 10px;
   background: var(--v8-port);
   box-shadow: var(--v8-key);
@@ -200,7 +200,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(transparent 39%, #070f16e8);
+  background: linear-gradient(transparent 39%, #0e0f12e8);
 }
 .shot-tile i {
   position: absolute;
@@ -210,7 +210,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  color: #0b1e1d;
+  color: #191b1f;
   background: var(--v8-aqua);
   border-radius: 50%;
   box-shadow: 0 1px 6px #0005;
@@ -221,7 +221,7 @@
   font-weight: 630;
   line-height: 1.18;
   text-align: left;
-  text-shadow: 0 1px 5px #0a1118;
+  text-shadow: 0 1px 5px #101214;
 }
 .take-menu .shot-tile[aria-pressed="true"] {
   box-shadow: inset 0 0 0 1px var(--v8-aqua);
@@ -231,7 +231,7 @@
   color: var(--v8-aqua);
 }
 .take-menu .shot-tile:hover {
-  border-color: #83adba;
+  border-color: #a2a5ab;
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .take-menu .shot-tile:hover img {
@@ -293,7 +293,7 @@
   justify-content: center;
   padding: 8px;
   align-items: center;
-  background-color: #101b27;
+  background-color: #191b1f;
   text-wrap: balance;
   container: loader / size;
   z-index: 6;
@@ -303,7 +303,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, #02081254, #06132042 39%, #06111ec9 76%, #020710f8 100%);
+  background: linear-gradient(180deg, #07090c54, #11131742 39%, #101215c9 76%, #06080bf8 100%);
 }
 .studio .world-window .world-loading .take-wait {
   display: flex;
@@ -311,7 +311,7 @@
   justify-content: center;
   gap: 11px;
   align-items: center;
-  color: #eef4fa;
+  color: #f2f3f5;
   font-size: clamp(13px, 2.25cqw, 16px);
   font-weight: 570;
   margin-block: auto clamp(12px, 9cqh, 66px);
@@ -330,7 +330,7 @@
   border: 0;
   overflow: hidden;
   border-radius: 3px;
-  background: #a7b9c44d;
+  background: #b3b6bb4d;
   color: var(--v8-aqua);
 }
 .take-wait progress::-webkit-progress-bar {
@@ -359,7 +359,7 @@
   }
 }
 .studio .world-window .world-loading[data-error="true"]::before {
-  background: #07101cd4;
+  background: #0f1115d4;
   backdrop-filter: blur(4px);
 }
 .studio .world-window .scene-retry {
@@ -367,7 +367,7 @@
   justify-items: center;
   gap: 12px;
   font-weight: 600;
-  color: #f2f7fe;
+  color: #f5f7f9;
 }
 .studio .world-window .scene-retry button {
   display: inline-flex;
@@ -376,9 +376,9 @@
   min-height: 44px;
   font-size: 14px;
   gap: 8px;
-  background: #ffab77;
+  background: #ffa878;
   color: #201510;
-  border: 1px solid #ffc093;
+  border: 1px solid #ffbd95;
   border-radius: 9px;
   padding: 6px 13px;
   font-weight: 680;
@@ -543,7 +543,7 @@
 }
 .take-menu .take-board .shot-tile[aria-pressed="true"]:not([data-hot="true"]) {
   box-shadow: none;
-  border-color: #456667;
+  border-color: #5c5f64;
 }
 .take-menu .take-board .shot-tile[aria-pressed="true"]:not([data-hot="true"]) span {
   color: #fff;
@@ -565,12 +565,12 @@
   user-select: none;
 }
 .take-board .take-options button:not([data-hot="true"]) {
-  color: #b4c1cd;
+  color: #bdbfc4;
   background: transparent;
   box-shadow: none;
 }
 .take-board .take-options [data-hot="true"] {
-  background: #2d3d49;
+  background: #383b3f;
   box-shadow: var(--v8-key);
   color: white;
 }
@@ -592,7 +592,7 @@
   color: #9bdcfe;
 }
 .take-board [data-count="4"] :nth-child(3) svg {
-  color: #ffae7f;
+  color: #ffac7f;
 }
 .take-board [data-count="4"] :nth-child(4) svg {
   color: #c3c7ff;
@@ -606,7 +606,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #a6d8d6;
+  color: #cacdd2;
   font: 570 12px/1.35 var(--sans);
   min-height: 19px;
 }
@@ -753,22 +753,22 @@
 
 /* The gauge is output only. Swipes continue to reach the world beneath. */
 .studio .workspace .world-window .seismic-trace[data-trace="stress"] {
-  background: linear-gradient(115deg, #0c1c2cf5, #071322e6);
-  border-color: #cde7ff44;
+  background: linear-gradient(115deg, #1a1c20f5, #121418e6);
+  border-color: #e0e3e944;
   border-radius: 8px;
   padding: 6px 9px;
   width: min(158px, calc(100% - 14px));
   min-width: 0;
   box-shadow:
-    0 3px 12px #05152838,
-    inset 0 1px #e9fcff0e;
+    0 3px 12px #14161a38,
+    inset 0 1px #f5f8fc0e;
 }
 .studio .workspace .world-window .seismic-trace[data-trace="stress"] :is(.trace-scale, canvas),
 .seismic-trace:not([data-trace="stress"]) .trace-braces {
   display: none;
 }
 .trace-braces {
-  --pull: #ffb073;
+  --pull: #ffac77;
   --push: #80d7ff;
   display: grid;
   gap: 4px;
@@ -782,14 +782,14 @@
 }
 .trace-braces header {
   font: 600 11px/1.2 var(--mono);
-  color: #f3fbff;
+  color: #f8f9fc;
 }
 .trace-braces header i {
   font: 560 10px/1.1 var(--sans);
 }
 .trace-braces header em {
   font: 500 10px/1.05 var(--mono);
-  color: #c7dce7;
+  color: #d5d8de;
 }
 .trace-braces i:first-of-type,
 .trace-braces [data-axial="+"] {

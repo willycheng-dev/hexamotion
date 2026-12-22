@@ -182,29 +182,29 @@ export function GestureDisc({ value, measured, disabled, axes, onMove, onTwist, 
     >
       <defs>
         <radialGradient id="pad">
-          <stop stopColor="#253641" />
-          <stop offset=".78" stopColor="#17232b" />
-          <stop offset="1" stopColor="#0a1015" />
+          <stop stopColor="#313438" />
+          <stop offset=".78" stopColor="#202226" />
+          <stop offset="1" stopColor="#0f1012" />
         </radialGradient>
         <linearGradient id="bezel" x2=".62" y2="1">
-          <stop stopColor="#9cabba" />
-          <stop offset=".22" stopColor="#36444f" />
-          <stop offset=".58" stopColor="#151e26" />
-          <stop offset="1" stopColor="#536370" />
+          <stop stopColor="#a6a9af" />
+          <stop offset=".22" stopColor="#404247" />
+          <stop offset=".58" stopColor="#1c1e21" />
+          <stop offset="1" stopColor="#5e6166" />
         </linearGradient>
         <radialGradient id="puck" cx=".35" cy=".24" r=".85">
-          <stop stopColor="#ffad72" />
-          <stop offset=".54" stopColor="#ff703b" />
-          <stop offset="1" stopColor="#cd4c20" />
+          <stop stopColor="#ffa975" />
+          <stop offset=".54" stopColor="#ff701f" />
+          <stop offset="1" stopColor="#ce4c00" />
         </radialGradient>
         <pattern id="discGrid" width="12" height="12" patternUnits="userSpaceOnUse">
-          <circle cx="6" cy="6" r=".7" fill="#849096" opacity=".45" />
+          <circle cx="6" cy="6" r=".7" fill="#8c8e91" opacity=".45" />
         </pattern>
       </defs>
-      <circle cx="100" cy="100" r="94" fill="#080d12" stroke="#3c4853" />
+      <circle cx="100" cy="100" r="94" fill="#0d0e10" stroke="#44474b" />
       <circle cx="100" cy="100" r="91" fill="url(#bezel)" />
-      <circle cx="100" cy="100" r="87" fill="url(#pad)" stroke="#0a1219" strokeWidth="1" />
-      <circle cx="100" cy="100" r="78" fill="url(#discGrid)" stroke="#3e4346" />
+      <circle cx="100" cy="100" r="87" fill="url(#pad)" stroke="#111215" strokeWidth="1" />
+      <circle cx="100" cy="100" r="78" fill="url(#discGrid)" stroke="#414244" />
       {ticks.map((i) => {
         const a = polar(i % 6 === 0 ? 80 : 83, i * 5),
           b = polar(86, i * 5);
@@ -215,7 +215,7 @@ export function GestureDisc({ value, measured, disabled, axes, onMove, onTwist, 
             y1={a[1]}
             x2={b[0]}
             y2={b[1]}
-            stroke={i % 6 === 0 ? "#c0c3c1" : "#666b6c"}
+            stroke={i % 6 === 0 ? "#c2c2c3" : "#696a6b"}
             strokeWidth={i % 6 === 0 ? 1.1 : 0.7}
           />
         );
@@ -227,13 +227,13 @@ export function GestureDisc({ value, measured, disabled, axes, onMove, onTwist, 
           cy="100"
           r={r}
           fill="none"
-          stroke="#476170"
+          stroke="#5a5d62"
           strokeWidth=".75"
           strokeDasharray={r === 51 ? "2 3" : undefined}
         />
       ))}
-      <path d="M21 100h158 M100 21v158" stroke="#697171" strokeWidth=".7" strokeDasharray="3 3" />
-      <g fill="#c2d0d9" fontFamily="monospace" fontSize="8" textAnchor="middle">
+      <path d="M21 100h158 M100 21v158" stroke="#6e6f71" strokeWidth=".7" strokeDasharray="3 3" />
+      <g fill="#cbced2" fontFamily="monospace" fontSize="8" textAnchor="middle">
         <text x="100" y="38">
           {axes[1]}
         </text>
@@ -244,14 +244,14 @@ export function GestureDisc({ value, measured, disabled, axes, onMove, onTwist, 
       <path
         d="M28 46 A90 90 0 0 1 74 14 M126 186 A90 90 0 0 0 172 154"
         fill="none"
-        stroke="#e57a4b"
+        stroke="#e77942"
         strokeWidth="2"
       />
       <g
         className="disc-motion"
         transform={"rotate(" + (Math.atan2(value.x, value.y) * 180) / Math.PI + " 100 100)"}
       >
-        <path d="M69 17 A89 89 0 0 1 131 17" stroke="#ffb487" fill="none" strokeWidth="3" />
+        <path d="M69 17 A89 89 0 0 1 131 17" stroke="#ffb287" fill="none" strokeWidth="3" />
         <path d="M54 174 A87 87 0 0 0 146 174" stroke="#6de8d5" fill="none" strokeWidth="2" />
       </g>
       <path
@@ -261,12 +261,12 @@ export function GestureDisc({ value, measured, disabled, axes, onMove, onTwist, 
         strokeWidth="1"
         strokeDasharray="2 2"
       />
-      <path d={"M100 100L" + x + " " + y} stroke="#ff7845" strokeWidth="2" />
+      <path d={"M100 100L" + x + " " + y} stroke="#ff7831" strokeWidth="2" />
       <g transform={"translate(" + x + " " + y + ")"}>
-        <circle className="disc-halo" r="22" fill="#ff99682c" stroke="#ffbe93" strokeWidth="1" />
+        <circle className="disc-halo" r="22" fill="#ff98632c" stroke="#ffbc95" strokeWidth="1" />
         <circle cy="2" r="16" fill="#0a0c0d" opacity=".65" />
-        <circle r="17" fill="url(#bezel)" stroke="#161c20" />
-        <circle r="14" fill="#101519" stroke="#ff8b55" />
+        <circle r="17" fill="url(#bezel)" stroke="#1b1c1e" />
+        <circle r="14" fill="#141517" stroke="#ff8a4d" />
         <circle r="11.5" fill="url(#puck)" />
         <path d="M-4 0h8M0-4v8" stroke="#6b391f" strokeWidth="1.4" />
       </g>
@@ -285,8 +285,8 @@ export function GestureDisc({ value, measured, disabled, axes, onMove, onTwist, 
       <g ref={pinchMark} className="disc-pinch" fill="none" stroke="#8affe6" strokeWidth="2">
         <circle strokeWidth="1.5" fill="#67dfb611" />
         <path strokeDasharray="4 4" />
-        <circle r="7.5" fill="#103631" />
-        <circle r="7.5" fill="#103631" />
+        <circle r="7.5" fill="#2d2f33" />
+        <circle r="7.5" fill="#2d2f33" />
       </g>
     </svg>
   );

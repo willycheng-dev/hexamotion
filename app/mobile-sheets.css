@@ -1,7 +1,8 @@
 .mobile-readback {
   display: none;
 }
-@media (orientation: portrait), (max-width: 760px),
+@media (orientation: portrait),
+  (max-width: 760px),
   (max-height: 650px) and (max-width: 1400px) and (pointer: coarse),
   (max-height: 600px) and (max-width: 1300px) {
   .mobile-readback {
@@ -13,7 +14,7 @@
     gap: 4px;
     border-radius: 5px;
     padding: 4px 7px;
-    background: #10191aca;
+    background: #17181aca;
     color: #f0f1ed;
     font: 11px/1 var(--mono);
     pointer-events: none;
@@ -35,19 +36,19 @@
     height: min(var(--sheet-height), var(--visible-height, 100dvh));
     padding: 0;
     box-sizing: border-box;
-    border: 1px solid #55605e;
+    border: 1px solid #5c5d60;
     border-bottom: 0;
     border-radius: 22px 22px 0 0;
-    background: #191e20;
+    background: #1d1e1f;
     color: #f0f1eb;
-    box-shadow: 0 -10px 60px #06090980;
+    box-shadow: 0 -10px 60px #090a0a80;
     display: grid;
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     overflow: hidden;
     overscroll-behavior: contain;
   }
   .studio-dialog::backdrop {
-    background: #070a0b99;
+    background: #0a0b0c99;
     backdrop-filter: blur(2px);
   }
   .studio-dialog > .sheet-heading {
@@ -55,7 +56,7 @@
     padding: 19px var(--edge) 10px;
     margin: 0;
     gap: 8px;
-    border-bottom: 1px solid #35403f;
+    border-bottom: 1px solid #3c3d40;
     touch-action: none;
   }
   .sheet-heading::before {
@@ -64,7 +65,7 @@
     inset: 6px auto auto 50%;
     width: 34px;
     height: 4px;
-    background: #78847e;
+    background: #7f8184;
     border-radius: 5px;
     transform: translateX(-50%);
   }
@@ -81,12 +82,12 @@
     width: 44px;
     height: 44px;
     flex: none;
-    background: #2b3335;
+    background: #303133;
     border-radius: 50%;
   }
   .sheet-heading .sheet-stop {
     margin-left: auto;
-    color: #ffad9d;
+    color: #ffaf90;
     font-size: 14px;
     display: flex;
     align-items: center;
@@ -95,7 +96,7 @@
     min-width: 60px;
     height: 44px;
     border-radius: 9px;
-    border: 1px solid #754a42;
+    border: 1px solid #754b3b;
     background: #332726;
   }
   .sheet-heading .sheet-stop[aria-pressed="true"] {
@@ -123,11 +124,11 @@
     height: auto;
     min-width: 0;
     border: 0;
-    border-top: 1px solid #384140;
+    border-top: 1px solid #3e3f41;
     padding: 5px max(8px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom))
       max(8px, env(safe-area-inset-left));
     margin: 0;
-    background: #151a1c;
+    background: #191a1b;
   }
   .studio-dialog > .mobile-dock button {
     display: flex;
@@ -157,7 +158,7 @@
   }
   .sheet-legs small {
     font: 12px var(--mono);
-    color: #aebbb4;
+    color: #b5b7bb;
   }
   .sheet-legs h3 small {
     margin-left: 0.35em;
@@ -174,13 +175,13 @@
     justify-content: space-between;
     min-height: 44px;
     padding: 6px 8px;
-    border: 1px solid #47524f;
-    background: #232a2b;
+    border: 1px solid #4e4f52;
+    background: #28292a;
     border-radius: 7px;
   }
   .sheet-legs b {
     font: 600 14px var(--mono);
-    color: #f2c3a6;
+    color: #f5c2a7;
   }
   .sheet-tools,
   .sheet-section-heading {
@@ -198,18 +199,18 @@
     justify-content: center;
     gap: 3px;
     min-height: 55px;
-    color: #d6dfd8;
+    color: #dbdcdf;
     padding: 3px 0;
-    background: #262e2f;
-    border: 1px solid #404b49;
+    background: #2b2d2e;
+    border: 1px solid #47484b;
     border-radius: 8px;
     font-size: 13px;
   }
   .machine-choices button[aria-pressed="true"],
   .mobile-command-list button[aria-pressed="true"] {
     background: #352a25;
-    border-color: #a5745d;
-    color: #ffac85;
+    border-color: #a6745b;
+    color: #ffab81;
   }
   .mobile-command-list {
     display: grid;
@@ -224,10 +225,10 @@
     gap: 7px;
     min-height: 46px;
     padding: 5px 9px;
-    border: 1px solid #3d4844;
+    border: 1px solid #444548;
     border-radius: 7px;
-    background: #22292a;
-    color: #dce3de;
+    background: #27282a;
+    color: #e0e1e3;
     font-size: 14px;
   }
   .mobile-command-list label {
@@ -241,14 +242,14 @@
     background: transparent;
     text-align: end;
     padding-right: 7px;
-    color: #ffb18d;
+    color: #ffb08a;
     font-size: 16px;
   }
   .mobile-command-list svg {
     width: 18px;
     height: 18px;
     flex: none;
-    color: #98b5a9;
+    color: #aaadb3;
   }
   .sheet-links {
     display: flex;
@@ -259,7 +260,7 @@
   }
   .sheet-links a {
     padding: 13px 8px;
-    color: #ffb18e;
+    color: #ffb08a;
     font-size: 14px;
   }
   .sheet-body .tools-list a,

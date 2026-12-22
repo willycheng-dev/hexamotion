@@ -5,6 +5,7 @@ import {
   type PointerEvent as HandEvent,
   type CSSProperties,
 } from "react";
+import { Glide } from "./v9/glide";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, Hand, Move3D, Orbit, PenLine, Undo2 } from "lucide-react";
 import { Vector3 } from "three";
@@ -360,6 +361,7 @@ export function usePlayHands({ b, panel, sphere, height, pick, begin, notice }: 
             <Undo2 size={16} />
           </button>
         )}
+        <Glide />
       </div>
     );
   const overlay = (

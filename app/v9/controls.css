@@ -1,0 +1,129 @@
+/* Shared parts: the travelling selection, icon pairs, tips, focus, press. */
+.glide {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 0;
+  border-radius: var(--glide-r, var(--r-2));
+  background: var(--glide-face, var(--g-titanium));
+  box-shadow: var(--glide-lift, var(--bevel), 0 1px 2px #0006);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t-select) var(--ease-out);
+}
+.glide[data-on="true"] {
+  opacity: 1;
+}
+[data-glide="true"] {
+  position: relative;
+  isolation: isolate;
+}
+[data-glide="true"] :is(a, button) {
+  position: relative;
+  z-index: 1;
+}
+[data-glide="true"]
+  > :is([aria-pressed="true"], [aria-current="page"], [aria-selected="true"]):not(#_) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glide {
+    transition: none;
+  }
+}
+
+.swap-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.swap-icon > svg {
+  grid-area: 1/1;
+  transition:
+    opacity var(--t-micro) var(--ease-out),
+    scale var(--t-select) var(--ease-out),
+    rotate var(--t-select) var(--ease-out);
+}
+.swap-icon[data-on="false"] > svg:last-child,
+.swap-icon[data-on="true"] > svg:first-child {
+  opacity: 0;
+  scale: 0.72;
+}
+.swap-icon[data-turn="true"][data-on="false"] > svg:last-child {
+  rotate: -60deg;
+}
+.swap-icon[data-turn="true"][data-on="true"] > svg:first-child {
+  rotate: 60deg;
+}
+
+.roll {
+  display: inline-grid;
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+.roll > span {
+  grid-area: 1/1;
+  white-space: pre;
+}
+
+.hover-tip {
+  position: fixed;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 6px 9px;
+  border-radius: var(--r-2);
+  background: #2c2f34;
+  color: var(--ink-1);
+  font: 520 12px/1.35 var(--sans);
+  box-shadow: var(--bevel), var(--lift-2);
+  pointer-events: none;
+}
+.hover-tip kbd,
+.key {
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: var(--r-1);
+  background: #ffffff1a;
+  color: var(--ink-2);
+  font: 500 11px/1.4 var(--mono);
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hover-tip:not([data-warm]) {
+    animation: tip-in var(--t-micro) var(--ease-out);
+  }
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}
+
+.scene-flight {
+  position: fixed;
+  z-index: 90;
+  background: center / cover no-repeat;
+  pointer-events: none;
+  will-change: transform, clip-path;
+}
+
+/* One focus ring everywhere. Two tones, so it survives sky, sea and paper. */
+:is(#root, dialog, .console-fly, .director-portal, .lab-select-menu)
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--hot-ink);
+  outline-offset: 2px;
+}
+:is(.view-toolbar, .station-tabs, .drive-tabs, .scene-groups, .view-actions, .shelves)
+  :is(a, button):focus-visible {
+  outline-offset: -2px;
+}
+
+:is(#root, dialog, .console-fly, .director-portal) :is(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}

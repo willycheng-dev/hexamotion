@@ -7,7 +7,7 @@
 }
 @font-face {
   font-family: HXNumber;
-  src: url("$BASEtype/ibm-plex-mono.woff2") format("woff2");
+  src: url("$BASEtype/geist-mono.woff2") format("woff2");
   font-weight: 500;
   font-display: swap;
 }
@@ -16,8 +16,8 @@
   display: none;
 }
 #launch-preview {
-  --warm: #ff9154;
-  --hx-fg: #eef4f9;
+  --warm: #ff8f50;
+  --hx-fg: #f2f3f5;
   position: fixed;
   inset: 0;
   isolation: isolate;
@@ -30,7 +30,7 @@
   padding: max(20px, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right))
     max(20px, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
   color-scheme: dark;
-  background: #06080b;
+  background: #09090a;
   color: var(--hx-fg);
   -webkit-tap-highlight-color: transparent;
   font:
@@ -46,8 +46,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(65% 70% at 17% 42%, #18233077, transparent 96%),
-    linear-gradient(100deg, #06080a 8%, #050608 70%);
+    radial-gradient(65% 70% at 17% 42%, #20232777, transparent 96%),
+    linear-gradient(100deg, #09090a 8%, #070708 70%);
 }
 #launch-preview *,
 #launch-preview *::before,
@@ -59,7 +59,7 @@
   cursor: pointer;
 }
 #launch-preview :is(button, a, select, summary):focus-visible {
-  outline: 2px solid #ffaf81;
+  outline: 2px solid #ffad80;
   outline-offset: 2px;
 }
 #launch-preview .launch-sr {
@@ -113,7 +113,7 @@
   font-weight: 560;
   margin: 0.53em 0 1.9em;
   line-height: 1.26;
-  color: #d0ddea;
+  color: #d9dbe0;
 }
 #launch-preview h1:lang(zh-Hant) {
   letter-spacing: 0.12em;
@@ -126,7 +126,7 @@
   line-height: 1.67;
   max-width: 43ch;
   text-wrap: pretty;
-  color: #b4c4d6;
+  color: #bfc2c8;
 }
 #launch-preview .launch-status {
   margin: 0;
@@ -168,9 +168,9 @@
   justify-content: center;
   gap: 0.4em;
   text-decoration: none;
-  border: 1px solid #405160;
+  border: 1px solid #4c4f54;
   color: var(--hx-fg);
-  background: #19242e;
+  background: #212327;
   border-radius: 8px;
   padding: 9px clamp(12px, 1.2vw, 20px);
   font:
@@ -178,12 +178,12 @@
     system-ui,
     sans-serif;
   box-shadow:
-    inset 0 1px #e0efff0d,
-    0 2px 4px #0205095e;
+    inset 0 1px #eaedf30d,
+    0 2px 4px #0506075e;
 }
 #launch-preview .launch-git {
   font-weight: 510;
-  color: #b8c5d1;
+  color: #c1c3c8;
   font-size: 0.86rem;
   padding-inline: 1px;
   border: 0;
@@ -198,8 +198,8 @@
 #launch-preview[data-enhanced] .launch-retry {
   display: inline-flex;
   color: #191614;
-  background: linear-gradient(#ffab79, #ff8b4d);
-  border-color: #fca274;
+  background: linear-gradient(#ffa979, #ff8947);
+  border-color: #fea171;
 }
 #launch-preview :is(button, a, select):hover {
   filter: brightness(1.24);
@@ -233,16 +233,16 @@
   font:
     500 clamp(11px, 0.79vw, 14px)/1.1 HXNumber,
     monospace;
-  color: #8297ac;
+  color: #91949a;
   letter-spacing: 0.15em;
 }
 #launch-preview figcaption span {
-  color: #cedfe8;
+  color: #d9dce1;
 }
 #launch-preview figcaption i {
   width: 36px;
   height: 1px;
-  background: #df824d;
+  background: #e2804b;
 }
 #launch-preview[data-state="loading"] .launch-links {
   display: none;
@@ -258,7 +258,7 @@
 #launch-preview .launch-indicator i {
   position: relative;
   flex: 1;
-  background: #364351;
+  background: #3f4246;
   border-radius: 1px;
   overflow: hidden;
 }
@@ -309,13 +309,13 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
-  color: #aabbcd;
+  color: #b6b9be;
   font-size: 0.81rem;
   flex-wrap: wrap;
 }
 #launch-preview .launch-topline b {
   font-weight: 640;
-  color: #edfaf9;
+  color: #f5f7fa;
   font-size: 1.07rem;
 }
 #launch-preview .launch-count {
@@ -329,11 +329,11 @@
   display: grid;
   place-items: center;
   position: relative;
-  background: #02070c;
+  background: #06070a;
   border-radius: 11px;
   box-shadow:
     0 19px 34px #0007,
-    0 0 0 1px #344354;
+    0 0 0 1px #3f4246;
   overflow: hidden;
   isolation: isolate;
 }
@@ -380,7 +380,7 @@
 }
 #launch-preview .launch-static summary {
   min-height: 44px;
-  color: #ffa770;
+  color: #ffa471;
 }
 #launch-preview .launch-static a {
   margin: 0 4px 6px 0;
@@ -530,9 +530,9 @@ html:lang(zh-Hant) #launch-preview [lang="en"] {
 #launch-preview .launch-picker {
   display: flex;
   position: relative;
-  border: 1px solid #415663;
-  background: #141e27;
-  color: #f6fbfe;
+  border: 1px solid #505358;
+  background: #1c1e21;
+  color: #f9fafc;
   min-width: 0;
   padding: 0 10px;
   border-radius: 8px;
@@ -544,14 +544,14 @@ html:lang(zh-Hant) #launch-preview [lang="en"] {
   line-height: 1.3;
 }
 #launch-preview .launch-picker:focus-within {
-  outline: 2px solid #ffaf81;
+  outline: 2px solid #ffad80;
   outline-offset: 2px;
 }
 #launch-preview .launch-picker svg {
   width: 16px;
   height: 16px;
   flex: none;
-  color: #abbcca;
+  color: #b6babf;
 }
 #launch-preview .launch-film .launch-watch {
   position: absolute;
@@ -573,14 +573,14 @@ html:lang(zh-Hant) #launch-preview [lang="en"] {
   position: absolute;
   inset: auto 0 0;
   height: 4px;
-  background: linear-gradient(90deg, #ff9f66 var(--progress, 0%), #10182273 var(--progress, 0%));
+  background: linear-gradient(90deg, #ff9c65 var(--progress, 0%), #17181c73 var(--progress, 0%));
 }
 #launch-preview .launch-watch svg {
   border-radius: 50%;
-  background: #09131ec7;
+  background: #111317c7;
   box-shadow:
     inset 0 0 0 1px #ffffff54,
-    0 2px 8px #0105106b;
+    0 2px 8px #0506096b;
 }
 #launch-preview .launch-watch[aria-pressed="true"] svg {
   opacity: 0;
@@ -628,8 +628,8 @@ html:lang(zh-Hant) #launch-preview [lang="en"] {
   }
   #launch-preview .launch-links .launch-git {
     width: 38px;
-    background: #19242e;
-    border: 1px solid #405160;
+    background: #212327;
+    border: 1px solid #4c4f54;
     padding: 0;
     flex: none;
   }
@@ -761,8 +761,8 @@ html:lang(zh-Hant) #launch-preview [lang="en"] {
   }
   #launch-preview:not([data-state="loading"]) .launch-links .launch-git {
     width: 38px;
-    background: #19242e;
-    border: 1px solid #405160;
+    background: #212327;
+    border: 1px solid #4c4f54;
     flex: none;
   }
   #launch-preview[data-state="waiting"] .launch-portrait {
@@ -822,11 +822,11 @@ html:lang(zh-Hant) #launch-preview [lang="en"] {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse farthest-corner at 50% 50%, transparent 51%, #040b1463 100%);
-  box-shadow: inset 0 0 0 1px #f4f9ff29;
+  background: radial-gradient(ellipse farthest-corner at 50% 50%, transparent 51%, #0a0c0f63 100%);
+  box-shadow: inset 0 0 0 1px #f7f8fb29;
 }
 #launch-preview[data-state="loading"][data-drag] .launch-still::after {
-  --mark: linear-gradient(#ffad73, #ffad73);
+  --mark: linear-gradient(#ffa976, #ffa976);
   --s: clamp(7px, 1.1vw, 16px);
   content: "";
   position: absolute;
@@ -866,7 +866,7 @@ html:lang(zh-Hant) #launch-preview [lang="en"] {
   display: flex;
   gap: 0.7em;
   letter-spacing: 0.02em;
-  color: #d8e5f2;
+  color: #e1e3e8;
   font:
     500 clamp(14px, 1.26vw, 18px)/1.42 system-ui,
     "Microsoft JhengHei",

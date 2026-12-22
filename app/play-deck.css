@@ -25,10 +25,10 @@
   gap: 4px;
   align-self: center;
   padding: 4px;
-  border: 1px solid #293642;
+  border: 1px solid #323539;
   border-radius: 12px;
   box-shadow: var(--v8-well);
-  background: #0d141b;
+  background: #131417;
 }
 .hx-activities button {
   white-space: nowrap;
@@ -40,11 +40,11 @@
 }
 .hx-bench :is(.hx-activities, .hx-hand-modes) button[aria-pressed="true"],
 .hx-bench .hx-mode-menu {
-  color: #ffae80;
+  color: #ffac7f;
   background: linear-gradient(148deg, #4d3022, #32211c);
   box-shadow:
-    inset 0 1px #ffcbaa28,
-    inset 0 0 0 1px #ac5e385e,
+    inset 0 1px #ffc9ab28,
+    inset 0 0 0 1px #ae5d335e,
     0 2px 4px #0004;
 }
 .hx-activities svg {
@@ -76,10 +76,10 @@
   flex-shrink: 0;
   gap: 3px;
   padding: 2px;
-  background: #091016;
+  background: #0f1013;
   border-radius: 9px;
   box-shadow: var(--v8-well);
-  border: 1px solid #8296aa2e;
+  border: 1px solid #9194992e;
 }
 .hx-hand-modes button {
   min-height: 36px;
@@ -89,12 +89,12 @@
   font-weight: 650;
   gap: 7px;
   white-space: nowrap;
-  color: #adc1d1;
+  color: #bbbec4;
   border-radius: 7px;
 }
 .hx-hand-modes button[data-hand="orbit"][aria-pressed="true"] {
-  background: #283946;
-  color: #edf6fa;
+  background: #34373b;
+  color: #f3f4f7;
   box-shadow: var(--v8-key);
 }
 .hx-legend {
@@ -104,12 +104,12 @@
   z-index: 3;
   display: grid;
   gap: 5px;
-  color: #f4f7f9;
+  color: #f6f6f7;
   pointer-events: none;
   text-shadow: 0 1px 6px #0004;
 }
 .station-app[data-inspection="true"] .hx-legend {
-  color: #161e26;
+  color: #1c1e21;
   text-shadow: 0 1px 5px #fff5;
 }
 .hx-legend small {
@@ -133,7 +133,7 @@
   content: "";
   width: 13px;
   height: 2px;
-  background: #ff8044;
+  background: #ff7f38;
 }
 .hx-quick {
   position: absolute;
@@ -142,8 +142,8 @@
   gap: 3px;
   z-index: 5;
   padding: 2px;
-  background: #111920df;
-  border: 1px solid #889db83d;
+  background: #17191cdf;
+  border: 1px solid #989ba03d;
   border-radius: 11px;
   backdrop-filter: blur(12px);
 }
@@ -183,10 +183,10 @@
 .hx-ink {
   pointer-events: none;
   z-index: 4;
-  stroke: #ffd1a7;
-  fill: #ff914420;
+  stroke: #ffcdab;
+  fill: #ff8d4620;
   stroke-width: 1.5;
-  filter: drop-shadow(0 1px 5px #061121bb);
+  filter: drop-shadow(0 1px 5px #101216bb);
 }
 .hx-ink line {
   stroke-width: 3;
@@ -194,7 +194,7 @@
   stroke-dasharray: 2 6;
 }
 .hx-ink circle.hx-touch {
-  fill: #ff894dee;
+  fill: #ff8746ee;
   stroke: #fff3df;
   stroke-width: 2;
 }
@@ -205,12 +205,12 @@
   width: 52px;
   height: 52px;
   pointer-events: none;
-  background: #15202b var(--swatch) center/115% auto no-repeat;
-  border: 2px solid #f3a56b;
+  background: #1d2024 var(--swatch) center/115% auto no-repeat;
+  border: 2px solid #f8a16e;
   z-index: 150;
   box-shadow:
     0 6px 12px #0006,
-    0 0 0 6px #ff88493f;
+    0 0 0 6px #ff86423f;
   transition: transform 0.15s var(--v8-ease);
 }
 .hx-carry[data-ok="true"] {
@@ -226,11 +226,11 @@
   container: tray / size;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid #374654;
+  border: 1px solid #424449;
   background:
-    radial-gradient(ellipse 110% 320px at 80% -96px, #324d5d52, transparent), var(--v8-panel);
+    radial-gradient(ellipse 110% 320px at 80% -96px, #47494e52, transparent), var(--v8-panel);
   box-shadow:
-    inset 0 1px #d4e9ff0d,
+    inset 0 1px #e3e6ec0d,
     0 10px 24px #0002;
   border-radius: 14px;
 }
@@ -241,7 +241,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #53647780 transparent;
+  scrollbar-color: #60626780 transparent;
 }
 .hx-tray-body {
   display: flex;
@@ -280,7 +280,7 @@
 .hx-plate-label .hx-capacity {
   padding: 6px 9px;
   border-radius: 6px;
-  background: #0c151c;
+  background: #131518;
   color: var(--v8-label);
   font: 550 12px var(--mono);
   border: 1px solid var(--v8-rule);
@@ -327,12 +327,12 @@
   aspect-ratio: 1;
   width: 100%;
   border-radius: 50%;
-  border: 1px solid #58697999;
+  border: 1px solid #64676c99;
   padding: 8%;
-  background: radial-gradient(circle, #07121b, #080d12 69%, #374551);
+  background: radial-gradient(circle, #101216, #0d0e10 69%, #414348);
   box-shadow:
-    inset 0 3px 6px #020304de,
-    0 1px #d3ebff12;
+    inset 0 3px 6px #030303de,
+    0 1px #e4e7ed12;
   outline-offset: 2px;
   cursor: grab;
 }
@@ -341,8 +341,8 @@
   aspect-ratio: 1;
   width: 100%;
   border-radius: 50%;
-  background: #111c25 var(--swatch) center/115% auto;
-  box-shadow: 0 3px 6px #01050b;
+  background: #1a1c1f var(--swatch) center/115% auto;
+  box-shadow: 0 3px 6px #050608;
   transition: transform 0.28s var(--v8-ease);
 }
 .hx-materials button i {
@@ -354,9 +354,9 @@
   width: 17px;
   height: 17px;
   background: var(--chip);
-  color: #091a20;
+  color: #16181c;
   border-radius: 50%;
-  border: 1.5px solid #15232a;
+  border: 1.5px solid #202225;
   opacity: 0;
   transform: scale(0.2);
   transition:
@@ -383,11 +383,11 @@
 .hx-bench .hx-grab-note {
   gap: 7px;
   margin-top: 16px;
-  color: #b1c1cd;
+  color: #bcbfc4;
   font-size: 13px;
 }
 .hx-grab-note svg {
-  color: #ff9e67;
+  color: #ff9c65;
 }
 .hx-specimen-data,
 .hx-game-facts,
@@ -432,7 +432,7 @@
 }
 .hx-little-title {
   font-size: 13px;
-  color: #dbe7ef;
+  color: #e3e5e9;
   justify-content: space-between;
 }
 .hx-little-title span + span {
@@ -523,7 +523,7 @@
 }
 :is(.hx-fly, .ee-ball) .hx-select-ball button[aria-pressed="true"] {
   border-color: #3c9384;
-  background: #133937;
+  background: #303237;
   color: #9df6e1;
 }
 .hx-fly .hx-read-ball {
@@ -539,7 +539,7 @@
 .hx-bench .hx-play-advice {
   font-size: 14px;
   line-height: 1.7;
-  color: #bed0de;
+  color: #cacdd3;
   text-wrap: pretty;
 }
 .hx-presets,
@@ -558,19 +558,19 @@
   justify-content: flex-start;
   padding: 5px;
   gap: 7px;
-  background: linear-gradient(#111921, #1d2934);
-  border: 1px solid #3a4958;
+  background: linear-gradient(#17191c, #26282c);
+  border: 1px solid #45474c;
   border-radius: 10px;
   box-shadow: var(--v8-key);
 }
 .hx-presets button {
   padding: 10px 4px 6px;
-  background: linear-gradient(#141824, #202332);
+  background: linear-gradient(#171a1d, #222529);
   color: #cfb2ff;
 }
 .hx-presets button[aria-pressed="true"] {
   border-color: #ae89f5;
-  background: linear-gradient(#493658, #2c253f);
+  background: linear-gradient(#493658, #282a2f);
   color: #e4c9ff;
 }
 .hx-presets svg {
@@ -582,8 +582,8 @@
 }
 .hx-levels button[aria-pressed="true"] {
   background: linear-gradient(#492e20, #362720);
-  color: #ffb98a;
-  border-color: #e8925d;
+  color: #ffb68c;
+  border-color: #ec8f5d;
 }
 .hx-levels img {
   display: block;
@@ -656,16 +656,16 @@
 }
 .hx-rule-card b {
   font-size: 13px;
-  color: #f2f7fc;
+  color: #f5f6f8;
   font-weight: 650;
 }
 .hx-rule-card svg {
-  color: #ff9b65;
+  color: #ff9962;
   width: 16px;
   height: 16px;
 }
 .hx-rule-card span {
-  color: #a7bac9;
+  color: #b4b7bd;
   margin-left: auto;
   font-size: 13px;
 }
@@ -681,7 +681,7 @@
 .hx-time small,
 .hx-prize small {
   font-size: 14px;
-  color: #b0c0d0;
+  color: #bbbec3;
 }
 .hx-time strong {
   display: block;
@@ -691,7 +691,7 @@
   color: var(--v8-aqua);
 }
 .hx-time strong[data-final="true"] {
-  color: #ff9c78;
+  color: #ff9c6f;
 }
 .hx-time em {
   margin: 0;
@@ -707,7 +707,7 @@
   width: clamp(76px, 24cqw, 113px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: conic-gradient(var(--v8-aqua) var(--done), #32424f var(--done));
+  background: conic-gradient(var(--v8-aqua) var(--done), #3d4045 var(--done));
   box-shadow: 0 6px 18px #0002;
 }
 .hx-progress:before {
@@ -717,7 +717,7 @@
   inset: 4px;
   border-radius: 100%;
   background: var(--v8-port);
-  box-shadow: inset 0 1px 6px #0103069e;
+  box-shadow: inset 0 1px 6px #0203049e;
 }
 .hx-progress b {
   font: 600 15px var(--mono);
@@ -732,15 +732,15 @@
   display: grid;
   place-items: center;
   flex: 1;
-  background: #0b131a;
+  background: #121316;
   font: 600 13px var(--mono);
   padding: 8px 0;
   border-radius: 6px;
-  color: #93a3b2;
+  color: #9ea1a6;
   border: 1px solid var(--v8-rule);
 }
 .hx-checkpoints span[data-next="true"] {
-  background: #214d48;
+  background: #424449;
   color: #abffeb;
   border-color: #56c1ab;
 }
@@ -753,10 +753,10 @@
   left: 16px;
   display: grid;
   gap: 2px;
-  border: 1px solid #b3cfe435;
-  background: #0a121ad6;
+  border: 1px solid #c8cbd035;
+  background: #111215d6;
   border-radius: 9px;
-  color: #d0f9ef;
+  color: #ebeff4;
   box-shadow: 0 3px 9px #0002;
   padding: 9px 11px;
   pointer-events: none;
@@ -772,7 +772,7 @@
   gap: 13px;
 }
 .hx-prize svg {
-  color: #ffb584;
+  color: #ffb286;
 }
 .hx-prize strong {
   display: block;
@@ -805,12 +805,12 @@
   font-size: 21px;
 }
 .hx-recap .sensor-switch button[aria-pressed="true"] {
-  color: #ffbb97;
+  color: #ffba96;
   background: #402b21;
 }
 .hx-instruction {
   margin: 0 0 13px;
-  color: #dce8ef;
+  color: #e4e6e9;
   line-height: 1.65;
 }
 .hx-instruction span {
@@ -826,9 +826,9 @@
   .hx-hand-modes button:not(:disabled):hover,
   .hx-presets button:not(:disabled):hover,
   .hx-levels button:not(:disabled):hover {
-    background-color: #2c3e4f;
+    background-color: #3a3c41;
     color: #fff;
-    border-color: #687a89;
+    border-color: #75787d;
   }
   .hx-bench .hx-materials button:not(:disabled):hover {
     border-color: var(--chip);
@@ -837,7 +837,7 @@
     transform: translateY(-4px);
   }
   .hx-select-ball button:not(:disabled):hover {
-    background: #263642;
+    background: #313438;
   }
 }
 
@@ -1676,9 +1676,9 @@
   display: none;
 }
 .hx-game:is([data-state="ready"], [data-state="running"]) .hx-run-actions .hx-primary {
-  background: #182631;
-  border-color: #3a4c5b;
-  color: #ccdbe6;
+  background: #232529;
+  border-color: #474a4e;
+  color: #d6d9dd;
   box-shadow: var(--v8-key);
   font-weight: 600;
 }
@@ -1764,7 +1764,7 @@
   padding: 9px 12px;
   color: var(--v8-label);
   font: 510 12px/1.3 var(--sans);
-  background: linear-gradient(120deg, #0b161e, #0c131a);
+  background: linear-gradient(120deg, #141619, #121316);
   border: 1px solid var(--v8-rule);
   border-radius: 8px;
 }
@@ -1775,7 +1775,7 @@
   gap: 3px;
 }
 .hx-orbit-values > span + span {
-  border-left: 1px solid #263846;
+  border-left: 1px solid #33363a;
   padding-inline-start: 12px;
 }
 .hx-orbit-values b {
@@ -1787,7 +1787,7 @@
 .hx-orbit-values small {
   font: 500 11px/1 var(--mono);
   letter-spacing: 0;
-  color: #b7c8d8;
+  color: #c3c6cb;
 }
 .hx-orbit-values[data-limited="true"] span:first-child b {
   color: var(--v8-hot-text);

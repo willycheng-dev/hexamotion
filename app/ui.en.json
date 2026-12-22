@@ -2139,5 +2139,14 @@
   "固定 A，再拖曳時間尺移動 B。": "Pin A, then scrub to move B.",
   "按住 Shift 拖曳，或用第二指移動 A。": "Shift-drag or use a second finger to move A.",
   "比對": "Compare",
-  "比對面板": "Comparison panel"
+  "比對面板": "Comparison panel",
+  "返回平台工具": "Back to rig tools",
+  "平台靜照": "Rig still",
+  "場景與平台": "Scene + rig",
+  "在台面拖出力向量": "Drag a force on the deck",
+  "量測圖層": "Measurement layers",
+  "切換平台視角": "Change rig camera",
+  "拍照與錄影": "Capture",
+  "下一支致動器": "Next actuator",
+  "平台工具": "Rig tools"
 }

@@ -6,8 +6,13 @@ import {
   useState,
   useSyncExternalStore,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, useIsPresent } from "motion/react";
+import * as m from "motion/react-m";
+import { Glide } from "./v9/glide";
+import { spring, tween } from "./v9/motion";
 import {
   CircleStop,
   Check,
@@ -32,6 +37,40 @@ import {
 
 export function useDisplay() {
   return useSyncExternalStore(subscribeDisplay, displaySettings, displaySettings);
+}
+function FlyPanel({
+  title,
+  name,
+  id,
+  ref,
+  children,
+}: {
+  title: string;
+  name: string;
+  id: string;
+  ref: RefObject<HTMLDivElement | null>;
+  children: ReactNode;
+}) {
+  // A closing panel is only a picture: out of the tab order and the hit test.
+  const present = useIsPresent();
+  return (
+    <m.div
+      role="dialog"
+      aria-label={title}
+      className={"console-fly " + name}
+      ref={ref}
+      tabIndex={-1}
+      id={id}
+      inert={!present}
+      data-leaving={present ? undefined : ""}
+      initial={{ opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.98, transition: tween.leave }}
+      transition={{ ...spring.responsive, opacity: tween.micro }}
+    >
+      {children}
+    </m.div>
+  );
 }
 /** Non-modal instrument flyout. Scene input and the emergency stop stay reachable. */
 export function Flyout({
@@ -190,46 +229,42 @@ export function Flyout({
       >
         {trigger}
       </button>
-      {shown &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-label={title}
-            className={"console-fly " + name}
-            ref={panel}
-            tabIndex={-1}
-            id={id}
-          >
-            <header>
-              <strong>{title}</strong>
-              {emergency && (
-                <button
-                  type="button"
-                  className="fly-stop"
-                  aria-label="緊急停止"
-                  onClick={() => {
-                    if (
-                      !emergency.classList.contains("engaged") &&
-                      emergency.getAttribute("aria-pressed") !== "true"
-                    )
-                      emergency.click();
-                    close(false);
-                  }}
-                >
-                  <CircleStop size={16} />
-                  急停
+      {createPortal(
+        <AnimatePresence>
+          {shown && (
+            <FlyPanel key="panel" title={title} name={name} ref={panel} id={id}>
+              <header>
+                <strong>{title}</strong>
+                {emergency && (
+                  <button
+                    type="button"
+                    className="fly-stop"
+                    aria-label="緊急停止"
+                    onClick={() => {
+                      if (
+                        !emergency.classList.contains("engaged") &&
+                        emergency.getAttribute("aria-pressed") !== "true"
+                      )
+                        emergency.click();
+                      close(false);
+                    }}
+                  >
+                    <CircleStop size={16} />
+                    急停
+                  </button>
+                )}
+                <button type="button" aria-label="關閉" onClick={() => close()}>
+                  <X size={17} />
                 </button>
-              )}
-              <button type="button" aria-label="關閉" onClick={() => close()}>
-                <X size={17} />
-              </button>
-            </header>
-            <div className="fly-body">
-              {typeof children === "function" ? children(() => close()) : children}
-            </div>
-          </div>,
-          source.current?.closest("dialog[open]") || document.fullscreenElement || document.body,
-        )}
+              </header>
+              <div className="fly-body">
+                {typeof children === "function" ? children(() => close()) : children}
+              </div>
+            </FlyPanel>
+          )}
+        </AnimatePresence>,
+        source.current?.closest("dialog[open]") || document.fullscreenElement || document.body,
+      )}
     </>
   );
 }
@@ -328,6 +363,7 @@ export function LightControls() {
               {s}
             </button>
           ))}
+          <Glide />
         </div>
         <p className="console-note">
           {quality === "auto"

@@ -24,6 +24,7 @@ import {
   Trophy,
   Waypoints,
 } from "lucide-react";
+import { Glide } from "./v9/glide";
 import { pulse } from "../lib/render-profile";
 import { RigCameras, stagePhoto } from "./rig-cameras";
 
@@ -186,6 +187,7 @@ export function StudioToolkit(p: ToolkitState) {
             {word}
           </button>
         ))}
+        <Glide />
       </div>
       <div className="cs-tool-panels">
         <div className="cs-rig-panel">

@@ -33,7 +33,7 @@
 }
 .ai-reading > span {
   font: 540 13px/1.24 var(--sans);
-  color: #c6d6e3;
+  color: #d1d4d9;
 }
 .ai-reading > strong {
   font: 560 23px/1.25 var(--mono);
@@ -48,7 +48,7 @@
 }
 .application-instrument .ai-aux {
   font: 500 12px/1.3 var(--mono);
-  color: #b8ccdc;
+  color: #c6c9cf;
 }
 .scene-brief {
   display: flex;
@@ -100,13 +100,13 @@
 @media (hover: hover) {
   .sb-row button:hover,
   .sb-row button[aria-expanded="true"] {
-    background: #273948;
-    color: #e1ecf6;
+    background: #34373b;
+    color: #e8eaee;
   }
   .sb-row button.sb-leave:hover {
     color: var(--v8-hot-text);
     background: #382723;
-    border-color: #c47e5466;
+    border-color: #c77c5466;
   }
 }
 @container scene-summary (max-width:290px) {
@@ -167,11 +167,11 @@
   gap: 9px;
   width: 154px;
   pointer-events: none;
-  border: 1px solid #849db847;
+  border: 1px solid #979aa047;
   box-shadow:
     0 8px 19px #0002,
     inset 0 1px #fff1;
-  background: linear-gradient(145deg, #20303de8, #0e151eee);
+  background: linear-gradient(145deg, #2c2e33e8, #141619ee);
   backdrop-filter: blur(8px);
   border-radius: 12px;
   text-shadow: none;
@@ -301,7 +301,7 @@
 }
 .mobile-identity .sb-phone svg:last-child {
   flex: none;
-  color: #aac1d4;
+  color: #bbbec3;
   transition: transform 0.18s ease-out;
 }
 .mobile-identity .sb-phone[aria-expanded="true"] svg:last-child {
@@ -332,14 +332,14 @@
 .console-fly.sb-description p {
   margin: 0 0 0.7em;
   line-height: 1.54;
-  color: #e9f2fa;
+  color: #eff1f4;
 }
 .console-fly.sb-description p + p {
-  color: #adc2d4;
+  color: #bcbfc5;
 }
 .console-fly.sb-description .sb-detail {
   color: #83e9d8;
-  background: #0a151f;
+  background: #131519;
   border-radius: 8px;
   padding: 8px 10px;
   margin-bottom: 10px;
@@ -368,15 +368,15 @@
   margin: 0;
 }
 .sb-description .sb-sources .sb-credits {
-  color: #c1d3e3;
+  color: #cdd0d6;
 }
 .console-fly.sb-description .sb-exit {
   width: 100%;
   min-height: 44px;
   border-radius: 9px;
-  border: 1px solid #945737;
+  border: 1px solid #965635;
   background: #442b1c;
-  color: #ffb080;
+  color: #ffae80;
 }
 @media (max-height: 450px) and (min-width: 555px) {
   .console-fly.sb-description {

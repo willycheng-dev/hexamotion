@@ -25,7 +25,7 @@ import { levelEnvelope } from "../lib/reach";
 import { pulse } from "../lib/render-profile";
 import type { LabScene, VisualState } from "../lib/scene";
 
-const panes = {
+export const panes = {
   off: [Scan, "量測", "選一個量測項目，再移動平台觀察變化。"],
   force: [Move3D, "軸向力", "綠色箭頭向外推，橘色向內拉。箭頭長度依推力比例的平方根顯示。"],
   stress: [Gauge, "負載比例", "以推力絕對值除以額定推力。顏色採對數刻度，藍色最低，紅色最高。"],
@@ -45,7 +45,7 @@ const sign = (x: number, u: string) => (x > 0 ? "+" : "") + x.toFixed(1) + u;
 const angle = (x: number) => x.toFixed(1) + "°";
 const vector = (x: number[]) => new Vector3(x[0], x[1], x[2]);
 type Row = [string, string];
-const metricLeg = (mode: Diagnostic) =>
+export const metricLeg = (mode: Diagnostic) =>
   ["force", "stress", "joint", "solve", "target"].includes(mode);
 export function readouts(s: VisualState, mode: Diagnostic, index: number): Row[] {
   const actual = vector(s.pose);
@@ -330,45 +330,45 @@ export function LegDrawing({ rig, i, focus }: { rig: LabScene; i: number; focus:
       <svg viewBox="0 0 350 91" aria-label="即時行程">
         <defs>
           <linearGradient id={uid + "coat"} x2="0" y2="1">
-            <stop stopColor="#607284" />
-            <stop stopColor="#c1d4df" offset=".1" />
-            <stop stopColor="#f8fcff" offset=".22" />
-            <stop stopColor="#9cabb7" offset=".32" />
-            <stop stopColor="#667787" offset=".52" />
-            <stop stopColor="#303c47" offset=".58" />
-            <stop stopColor="#121b24" offset=".81" />
-            <stop stopColor="#98a8b4" offset="1" />
+            <stop stopColor="#6d7075" />
+            <stop stopColor="#ced1d6" offset=".1" />
+            <stop stopColor="#fbfbfd" offset=".22" />
+            <stop stopColor="#a6a9ae" offset=".32" />
+            <stop stopColor="#72757a" offset=".52" />
+            <stop stopColor="#383b3f" offset=".58" />
+            <stop stopColor="#191b1e" offset=".81" />
+            <stop stopColor="#a3a6ab" offset="1" />
           </linearGradient>
           <linearGradient id={uid + "ring"} x2="0" y2="1">
-            <stop stopColor="#19232a" />
-            <stop stopColor="#72808b" offset=".12" />
-            <stop stopColor="#32404b" offset=".37" />
-            <stop stopColor="#101923" offset=".76" />
-            <stop stopColor="#263441" offset=".96" />
-            <stop stopColor="#768290" offset="1" />
+            <stop stopColor="#212225" />
+            <stop stopColor="#7b7e82" offset=".12" />
+            <stop stopColor="#3c3e43" offset=".37" />
+            <stop stopColor="#17191d" offset=".76" />
+            <stop stopColor="#303237" offset=".96" />
+            <stop stopColor="#7e8186" offset="1" />
           </linearGradient>
           <radialGradient id={uid + "joint"} fx=".32" fy=".26">
-            <stop stopColor="#bcc9d4" />
-            <stop offset=".45" stopColor="#516577" />
-            <stop offset=".8" stopColor="#263847" />
-            <stop offset="1" stopColor="#0e1820" />
+            <stop stopColor="#c5c7cb" />
+            <stop offset=".45" stopColor="#606367" />
+            <stop offset=".8" stopColor="#33363a" />
+            <stop offset="1" stopColor="#16181b" />
           </radialGradient>
         </defs>
-        <path d="M3 43H347" stroke="#859baf" strokeDasharray="6 3 1 3" opacity=".6" fill="none" />
-        <path d={"M" + x0 + " 20H333"} stroke="#839db4" opacity=".45" />
+        <path d="M3 43H347" stroke="#95989d" strokeDasharray="6 3 1 3" opacity=".6" fill="none" />
+        <path d={"M" + x0 + " 20H333"} stroke="#979a9f" opacity=".45" />
         {Array.from({ length: 31 }, (_, k) => {
           const px = x0 + ((333 - x0) * k) / 30;
           return (
             <path
               key={k}
               d={"M" + px + " 19v" + (k % 5 === 0 ? -10 : -4)}
-              stroke={px < x ? "#6bd4c9" : "#8196a7"}
+              stroke={px < x ? "#6bd4c9" : "#909398"}
               strokeWidth={k % 5 ? ".65" : "1.2"}
             />
           );
         })}
         <path d={"M" + x0 + " 20H" + x} stroke="#65f0d8" strokeWidth="1.5" />
-        <path d={"M" + goal + " 6l-4 -5h8Z"} fill="#ff995c" />
+        <path d={"M" + goal + " 6l-4 -5h8Z"} fill="#ff965b" />
         <path d={"M" + x + " 9V64"} stroke="#65f0d8" opacity=".93" />
         <rect x="17" y="37" width={x - 17} height="12" rx="2" fill={coat} />
         <rect x="44" y="28" width="121" height="30" rx="2" fill={coat} />
@@ -379,7 +379,7 @@ export function LegDrawing({ rig, i, focus }: { rig: LabScene; i: number; focus:
           height="36"
           rx="2"
           fill={ring}
-          stroke="#778797"
+          stroke="#82858a"
           strokeWidth=".6"
         />
         <rect
@@ -389,7 +389,7 @@ export function LegDrawing({ rig, i, focus }: { rig: LabScene; i: number; focus:
           height="38"
           rx="2"
           fill={ring}
-          stroke="#748597"
+          stroke="#808388"
           strokeWidth=".6"
         />
         <rect x="164" y="28" width="8" height="30" rx="1" fill={ring} />
@@ -403,8 +403,8 @@ export function LegDrawing({ rig, i, focus }: { rig: LabScene; i: number; focus:
             width={k === 3 ? 2 : 4}
             rx=".7"
             height={k === 0 || k === 4 ? 16 : 32}
-            fill={k === 0 || k === 4 ? ring : "#fd8243"}
-            stroke="#202d39"
+            fill={k === 0 || k === 4 ? ring : "#ff803a"}
+            stroke="#292c30"
             strokeWidth=".6"
           />
         ))}
@@ -412,39 +412,39 @@ export function LegDrawing({ rig, i, focus }: { rig: LabScene; i: number; focus:
           <g key={k}>
             <circle cx={cx} cy="43" r="12" fill={joint} stroke={coat} strokeWidth="2" />
             <circle cx={cx} cy="43" r="7" fill={coat} />
-            <circle cx={cx} cy="43" r="4.6" fill="#0a131b" stroke={ring} strokeWidth="1.5" />
+            <circle cx={cx} cy="43" r="4.6" fill="#111316" stroke={ring} strokeWidth="1.5" />
             <path
               d={
                 "M" + cx + " 36V28 M" + cx + " 50V58 M" + (cx - 15) + " 43h8 M" + (cx + 7) + " 43h8"
               }
-              stroke="#bccbd7"
+              stroke="#c6c9ce"
               strokeWidth=".55"
             />
           </g>
         ))}
         {[38, 53, 152, 159].map((px) => (
-          <g key={px} fill={coat} stroke="#0e1b25" strokeWidth=".6">
+          <g key={px} fill={coat} stroke="#181a1e" strokeWidth=".6">
             <circle cx={px} cy="29" r="1.8" />
             <circle cx={px} cy="57" r="1.8" />
           </g>
         ))}
         {Array.from({ length: 6 }, (_, k) => (
-          <rect key={k} x={37 + k * 3.2} y="36" width="1.6" height="13" rx=".8" fill="#101822" />
+          <rect key={k} x={37 + k * 3.2} y="36" width="1.6" height="13" rx=".8" fill="#17181c" />
         ))}
-        <path d="M65 35H142 M65 50H142" stroke="#10212f" strokeWidth=".6" />
-        <rect x="74" y="38" width="42" height="9" fill="#17212c" rx="1" />
-        <path d="M77 42h5m2 0h1m2 0h1m2 0h4m4 0h2m3 0h2m2 0h5" stroke="#dbe4ee" strokeWidth="4" />
-        <path d="M124 45l3 -6h10l-3 6Z" fill="#fd7436" />
-        <path d="M124 64H67Q49 64 48 60" stroke="#0a1723" strokeWidth="4" fill="none" />
-        <path d="M124 64H67Q49 64 48 60" stroke="#ea7e44" strokeWidth="1.5" fill="none" />
+        <path d="M65 35H142 M65 50H142" stroke="#1e2024" strokeWidth=".6" />
+        <rect x="74" y="38" width="42" height="9" fill="#1f2125" rx="1" />
+        <path d="M77 42h5m2 0h1m2 0h1m2 0h4m4 0h2m3 0h2m2 0h5" stroke="#e1e3e6" strokeWidth="4" />
+        <path d="M124 45l3 -6h10l-3 6Z" fill="#ff7321" />
+        <path d="M124 64H67Q49 64 48 60" stroke="#15171b" strokeWidth="4" fill="none" />
+        <path d="M124 64H67Q49 64 48 60" stroke="#ed7c3f" strokeWidth="1.5" fill="none" />
         <rect x="120" y="61" width="12" height="6" rx="1" fill={coat} />
         <path
           d={force >= 0 ? "M103 14h46l-6-4m6 4l-6 4" : "M149 14h-46l6-4m-6 4l6 4"}
-          stroke={force >= 0 ? "#6ee7cd" : "#ff8e4d"}
+          stroke={force >= 0 ? "#6ee7cd" : "#ff8c4a"}
           strokeWidth="2"
           fill="none"
         />
-        <g fill="#cfdeeb" fontSize="12" fontFamily="var(--mono,monospace)">
+        <g fill="#d9dce1" fontSize="12" fontFamily="var(--mono,monospace)">
           <text x="3" y="86">
             {angle(baseAngle)}
           </text>

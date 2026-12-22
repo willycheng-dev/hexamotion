@@ -144,26 +144,26 @@ function TaskDiagram({ run }: { run: Runner }) {
     <svg className="study-diagram" viewBox="0 0 460 220" role="img" aria-label="共同初始條件">
       <defs>
         <radialGradient id={id}>
-          <stop stopColor="#284854" stopOpacity=".69" />
-          <stop offset="1" stopColor="#0d1925" />
+          <stop stopColor="#404348" stopOpacity=".69" />
+          <stop offset="1" stopColor="#17191d" />
         </radialGradient>
         <radialGradient id={id + "ball"} cx=".32" cy=".24" r=".76">
           <stop stopColor="#fff7eb" />
-          <stop offset=".54" stopColor="#c4d3d3" />
-          <stop offset="1" stopColor="#678493" />
+          <stop offset=".54" stopColor="#cecfd3" />
+          <stop offset="1" stopColor="#7c7f84" />
         </radialGradient>
       </defs>
       <g transform="translate(140 110)">
-        <circle r="98" fill={"url(#" + id + ")"} stroke="#516775" />
+        <circle r="98" fill={"url(#" + id + ")"} stroke="#616469" />
         {[25, 50, 75].map((r) => (
-          <circle key={r} r={r} fill="none" stroke="#4c6776" opacity=".65" />
+          <circle key={r} r={r} fill="none" stroke="#606368" opacity=".65" />
         ))}
-        <path d="M-111 0H113M0 -108V107" stroke="#7797a6" strokeDasharray="3 4" />
+        <path d="M-111 0H113M0 -108V107" stroke="#8f9197" strokeDasharray="3 4" />
         {Array.from({ length: 72 }, (_, j) => (
           <path
             d={j % 6 ? "M0 94v4" : "M0 90v8"}
             key={j}
-            stroke="#87a5b1"
+            stroke="#9ca0a5"
             transform={"rotate(" + 5 * j + ")"}
           />
         ))}
@@ -174,14 +174,14 @@ function TaskDiagram({ run }: { run: Runner }) {
           <circle r="12.8" fill={"url(#" + id + "ball)"} />
           <path
             d="M15 -9l27 -16 -3 7 M42 -25l-8 -1"
-            stroke="#ff9859"
+            stroke="#ff9558"
             strokeWidth="2.5"
             fill="none"
           />
         </g>
-        <path d="M78 43h28l26 -20h103" fill="none" stroke="#98b7c2" opacity=".7" />
+        <path d="M78 43h28l26 -20h103" fill="none" stroke="#aeb1b7" opacity=".7" />
       </g>
-      <g fill="#a8beca" fontFamily="monospace" fontSize="13">
+      <g fill="#b7bac0" fontFamily="monospace" fontSize="13">
         <text x="20" y="102">
           −X
         </text>
@@ -191,13 +191,13 @@ function TaskDiagram({ run }: { run: Runner }) {
         <text x="278" y="54">
           V₀ · mm/s
         </text>
-        <text x="278" y="80" fill="#ffb887" fontSize="21">
+        <text x="278" y="80" fill="#ffb589" fontSize="21">
           +25, +15
         </text>
         <text x="278" y="126">
           XY · mm
         </text>
-        <text x="278" y="160" fill="#edf5f8" fontSize="21">
+        <text x="278" y="160" fill="#f2f3f5" fontSize="21">
           +100, −65
         </text>
         <text x="278" y="191" fill="#77e7d7">
@@ -320,7 +320,7 @@ function TrialRoutes({
         role="img"
         aria-label="球心軌跡"
       >
-        <g fill="none" stroke="#475864" strokeWidth={extent * 0.005}>
+        <g fill="none" stroke="#53565a" strokeWidth={extent * 0.005}>
           {[20, 40, 60, 80, 100, 120].map((x) => (
             <circle key={x} r={x} opacity={x % 40 ? 0.45 : 0.88} />
           ))}
@@ -342,11 +342,11 @@ function TrialRoutes({
             strokeLinecap="round"
           />
         </g>
-        <circle cx="100" cy="65" r="5" fill="#ffbb81" stroke="#ffd6b4" />
+        <circle cx="100" cy="65" r="5" fill="#ffb686" stroke="#ffd3b7" />
         {last && Number.isFinite(last.x) && Number.isFinite(last.y) && (
           <circle cx={last.x} cy={-last.y} r="4" fill={studyColors[index] ?? studyColors[0]} />
         )}
-        <g fontSize={extent * 0.075} fontFamily="monospace" fill="#95afc4">
+        <g fontSize={extent * 0.075} fontFamily="monospace" fill="#a8abb1">
           <text x="5" y={-extent * 0.67}>
             +Y
           </text>
@@ -597,27 +597,27 @@ function Spectrum({ amp }: { amp: number }) {
   });
   return (
     <svg className="study-diagram" viewBox="0 0 495 202" role="img" aria-label="正弦波測試頻率">
-      <path stroke="#566776" d="M22 95H473" />
+      <path stroke="#62656a" d="M22 95H473" />
       {path.map((line, j) => (
         <g key={j}>
-          <path d={"M" + (23 + j * 64) + " 36v112"} stroke="#55697a" strokeDasharray="2 4" />
-          <path d={line} fill="none" stroke={j > 3 ? "#ff985f" : "#66e6c9"} strokeWidth="2" />
+          <path d={"M" + (23 + j * 64) + " 36v112"} stroke="#64666b" strokeDasharray="2 4" />
+          <path d={line} fill="none" stroke={j > 3 ? "#ff965c" : "#66e6c9"} strokeWidth="2" />
           <text
             textAnchor="middle"
             x={55 + j * 64}
             y={174}
             fontFamily="monospace"
             fontSize="15"
-            fill="#a9c1d4"
+            fill="#babdc3"
           >
             {frequencies[j]}
           </text>
         </g>
       ))}
-      <text x={22} y={24} fill="#b5cbdb" fontSize="14" fontFamily="monospace">
+      <text x={22} y={24} fill="#c4c8cd" fontSize="14" fontFamily="monospace">
         PITCH · ±{numberAt(amp, 1)}°
       </text>
-      <text x={470} textAnchor="end" y={24} fill="#b5cbdb" fontSize="14" fontFamily="monospace">
+      <text x={470} textAnchor="end" y={24} fill="#c4c8cd" fontSize="14" fontFamily="monospace">
         f / Hz
       </text>
     </svg>

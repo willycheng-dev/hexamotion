@@ -148,7 +148,7 @@ function PathTrace({
   );
   return (
     <svg className="cut-wave" aria-hidden="true" viewBox="0 0 480 90" preserveAspectRatio="none">
-      <path stroke="#3d5b71" strokeDasharray="4 3" d="M0 45H480" />
+      <path stroke="#55575c" strokeDasharray="4 3" d="M0 45H480" />
       {bank.map((i, k) => (
         <polyline
           key={i}
@@ -166,7 +166,7 @@ function PathTrace({
             .join(" ")}
         />
       ))}
-      <path stroke="#fbffff" d={"M" + (time / duration) * 480 + " 0v90"} />
+      <path stroke="#fefeff" d={"M" + (time / duration) * 480 + " 0v90"} />
     </svg>
   );
 }

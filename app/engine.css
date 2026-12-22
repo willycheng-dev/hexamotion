@@ -53,11 +53,11 @@
 }
 .ee-grip > span {
   position: relative;
-  background: #637a89;
+  background: #74767c;
   border-radius: 7px;
   box-shadow:
-    0 0 0 1px #02070a,
-    inset 0 1px #aacde22b;
+    0 0 0 1px #060709,
+    inset 0 1px #c4c7cd2b;
   transition:
     background 0.18s,
     box-shadow 0.18s;
@@ -81,7 +81,7 @@
 }
 .ee-grip:is(:focus-visible, :hover, :active) > span {
   background: var(--v8-hot);
-  box-shadow: 0 0 9px #ff884451;
+  box-shadow: 0 0 9px #ff863f51;
 }
 /* Leave the centre of the bottom edge to the 32px splitter grip.
    The tightest layout has only 8px between the two instruments. */
@@ -124,20 +124,20 @@
 }
 .ee-nav .ee-switcher,
 .ee-panel-tabs {
-  background: linear-gradient(#202e39, #18232c);
-  border: 1px solid #374958;
+  background: linear-gradient(#2a2d31, #202226);
+  border: 1px solid #44474b;
   box-shadow: var(--v8-key);
   border-radius: 10px;
 }
 .ee-nav .ee-switcher {
-  color: #e1eaf4;
+  color: #e7e9ec;
   padding-inline: 13px;
 }
 .ee-nav .ee-switcher svg:first-child {
   color: var(--v8-hot-text);
 }
 .ee-nav .ee-switcher svg:last-child {
-  color: #a7b7c3;
+  color: #b2b5ba;
 }
 .ee-nav .ee-space-current {
   display: none;
@@ -149,17 +149,17 @@
   flex: none;
 }
 .ee-nav .ee-pref-buttons button svg {
-  color: #98aabb;
+  color: #a5a8ad;
 }
 .ee-nav .ee-pref-buttons button[aria-pressed="true"] {
-  background: #233444;
+  background: #303237;
   color: #9beee1;
 }
 .ee-panel-tabs {
   padding: 2px;
   gap: 2px;
   box-shadow: var(--v8-well);
-  background: #0b131b;
+  background: #121316;
 }
 .ee-panel-tabs button {
   padding: 0 13px;
@@ -170,9 +170,9 @@
 .ee-docks button[aria-pressed="true"],
 .ee-gestures button[aria-pressed="true"],
 .ee-gestures button.active {
-  color: #ffb489;
+  color: #ffb289;
   background: linear-gradient(130deg, #573725, #38251e);
-  box-shadow: inset 0 0 0 1px #915733;
+  box-shadow: inset 0 0 0 1px #935533;
 }
 .ee-layout-settings .ee-docks,
 .ee-layout-settings .ee-pref-buttons {
@@ -187,7 +187,7 @@
   padding: 9px 5px;
   min-height: 46px;
   font-size: 13px;
-  background-color: #1a2835;
+  background-color: #25272b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -210,7 +210,7 @@
 }
 .ee-watch {
   font: 550 12px var(--mono);
-  color: #bdcdd9;
+  color: #c8cbd0;
   white-space: nowrap;
   border-left: 1px solid var(--v8-rule);
   padding-left: 12px;
@@ -230,13 +230,13 @@
   white-space: nowrap;
 }
 .ee-gestures button {
-  color: #c8d6df;
+  color: #d1d4d8;
 }
 .ee-quick {
   min-height: 54px;
-  background: linear-gradient(#17212a, #131c24);
+  background: linear-gradient(#1f2124, #1a1c1f);
   padding: 5px 8px;
-  border-top: 1px solid #313f49;
+  border-top: 1px solid #3b3d41;
   gap: 4px;
 }
 .ee-quick button {
@@ -246,17 +246,17 @@
   padding-inline: 10px;
 }
 .ee-quick [data-op="drop"] {
-  color: #ffb78b;
+  color: #ffb58c;
   background: #38271e;
-  border: 1px solid #805037;
+  border: 1px solid #814f36;
 }
 .ee-quick [data-op="auto"] {
   color: #9af0df;
-  background: #153434;
+  background: #2c2e33;
   border: 1px solid #275b54;
 }
 .ee-quick [data-op="auto"][aria-pressed="true"] {
-  color: #0d2a28;
+  color: #232529;
   background: var(--v8-aqua);
   border-color: #a7fff1;
 }
@@ -311,7 +311,7 @@
   margin-bottom: 9px;
   border: 1px solid var(--v8-rule);
   box-shadow: var(--v8-well);
-  background: #0e171f;
+  background: #15171a;
   border-radius: 9px;
   justify-content: space-between;
   font: 500 13px var(--mono);
@@ -332,7 +332,7 @@
   pointer-events: none;
   display: grid;
   gap: 2px;
-  color: #f4f8ff;
+  color: #f6f8fa;
   filter: drop-shadow(0 1px 3px #0006);
 }
 .hx-bench .ee-serial strong {
@@ -353,20 +353,20 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 6px 11px;
-  background: #0e181fdd;
-  border: 1px solid #5970806e;
+  background: #16181bdd;
+  border: 1px solid #6a6d726e;
   border-radius: 7px;
   gap: 7px;
-  color: #cad7e0;
+  color: #d3d5d9;
   font-size: 12px;
   line-height: 1.45;
   white-space: nowrap;
   pointer-events: none;
 }
 .ee-region-tip[data-priority="true"] {
-  color: #ffbb90;
+  color: #ffb991;
   background: #2a1d15ed;
-  border-color: #8a5132;
+  border-color: #8c5030;
 }
 .ee-suspended {
   position: absolute;
@@ -375,8 +375,8 @@
   width: max-content;
   max-width: calc(100% - 18px);
   gap: 9px;
-  background: #0e1922ed;
-  border: 1px solid #3f525e;
+  background: #17191ced;
+  border: 1px solid #4c4f54;
   box-shadow: var(--v8-key);
   padding: 10px;
   border-radius: 10px;
@@ -401,7 +401,7 @@
   display: grid;
   place-items: end center;
   z-index: 21;
-  background: #02050947;
+  background: #05060747;
 }
 .ee-terminal {
   position: relative;
@@ -410,8 +410,8 @@
   max-height: 100%;
   display: flex;
   flex-direction: column;
-  border: 1px solid #536575;
-  background: linear-gradient(160deg, #15212bef, #101922fc);
+  border: 1px solid #606368;
+  background: linear-gradient(160deg, #1e2024ef, #17191cfc);
   backdrop-filter: blur(20px);
   box-shadow: 0 13px 48px #000b;
   border-radius: 12px;
@@ -429,7 +429,7 @@
 }
 .ee-terminal small {
   font: 500 12px var(--mono);
-  color: #8cabc0;
+  color: #a3a6ac;
 }
 .ee-terminal header button {
   margin-left: auto;
@@ -444,23 +444,23 @@
   padding: 6px 15px;
   overflow: auto;
   overscroll-behavior: contain;
-  background: #071016a8;
+  background: #0f1013a8;
   touch-action: pan-y;
 }
 .ee-transcript p {
   align-items: baseline;
   gap: 10px;
   padding-block: 4px;
-  color: #c5d2de;
+  color: #ced0d5;
   font-size: 13px;
   line-height: 1.5;
 }
 .ee-transcript time {
   font: 500 12px var(--mono);
-  color: #91a6b7;
+  color: #a0a3a8;
 }
 .ee-transcript .warning {
-  color: #ffc28f;
+  color: #ffbe93;
 }
 .ee-transcript .critical {
   color: #ff9198;
@@ -478,12 +478,12 @@
   font: 500 12px var(--mono);
   min-height: 36px;
   padding: 0 9px;
-  color: #bdcede;
+  color: #c9ccd1;
   white-space: nowrap;
   flex-shrink: 0;
-  background: #1d2c38;
+  background: #282b2f;
   border-radius: 7px;
-  border: 1px solid #33495a;
+  border: 1px solid #44464b;
 }
 .ee-terminal form {
   padding: 5px 10px 12px;
@@ -496,9 +496,9 @@
   color: var(--v8-aqua);
 }
 .ee-terminal form input {
-  background: #0a131b;
+  background: #111316;
   padding: 8px 11px 8px 30px;
-  border: 1px solid #415769;
+  border: 1px solid #525459;
   flex: 1;
   min-width: 0;
   border-radius: 9px;
@@ -512,7 +512,7 @@
 }
 .ee-terminal .ee-echo {
   font: 500 13px var(--mono);
-  color: #ffae85;
+  color: #ffad83;
   gap: 8px;
   padding: 2px 14px;
   overflow-wrap: anywhere;
@@ -528,8 +528,8 @@
   .ee-quick button:hover:not(:disabled),
   .ee-history button:hover {
     color: white;
-    background-color: #283b48;
-    box-shadow: inset 0 0 0 1px #557287;
+    background-color: #36383d;
+    box-shadow: inset 0 0 0 1px #6b6e73;
   }
 }
 @media (max-width: 1095px), (max-height: 680px) {
@@ -818,14 +818,14 @@
   padding-inline: 16px;
   white-space: nowrap;
   border: 1px solid #66c7b990;
-  background: #142928f2;
+  background: #23252af2;
   color: var(--v8-aqua);
   box-shadow: var(--v8-key);
   font-size: 13px;
 }
 .hx-bench .ee-resume:where(:hover, :focus-visible) {
   color: #fff;
-  background: #20443f;
+  background: #3a3d41;
 }
 @container render-space (max-height:185px) {
   .hx-bench .ee-resume {
@@ -864,7 +864,7 @@
     gap: 0;
     pointer-events: auto;
     justify-content: flex-start;
-    background: #121d26fa;
+    background: #1b1d20fa;
     border-radius: 6px;
     width: 40px;
   }
@@ -951,7 +951,7 @@
 /* Returning to the paired readout must remain possible even with the
    input tray collapsed. Avoid showing a redundant absolute session clock. */
 .ee-view .ab-offset {
-  color: #c9dae7;
+  color: #d4d7dd;
   white-space: nowrap;
   font: 500 12px/1.25 var(--mono);
 }
@@ -962,7 +962,7 @@
   border-radius: 6px;
   font-size: 13px;
   padding: 0 7px;
-  background: #19302f;
+  background: #292c30;
   pointer-events: auto;
 }
 @container hx-top (max-width:292px) {
@@ -1038,12 +1038,12 @@
     width: 39px;
     height: min(44px, 49cqh);
     padding: 0;
-    background: #192633;
+    background: #232529;
     border-radius: 7px;
     pointer-events: auto;
   }
   .ee-view[data-stage="replay"] .hx-visor :is(.ab-access, .open-meter[aria-expanded="true"]) {
-    background: #18342f;
+    background: #2c2e33;
     color: var(--v8-aqua);
   }
   .ee-view[data-stage="replay"] > .hx-visor :is(.ab-offset, .hx-shot, .hx-led, .ab-access span),

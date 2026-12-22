@@ -19,12 +19,12 @@ export type PlotOptions = {
   empty: string;
 };
 
-const paper = "#ebf5ff",
-  dim = "#9eafc0",
-  guide = "#233340",
+const paper = "#f3f4f6",
+  dim = "#9a9ea6",
+  guide = "#25282d",
   mint = "#62e7ce",
   tangerine = "#ffaa73";
-const mono = 'Plex, "IBM Plex Mono", monospace';
+const mono = "HexaMono, ui-monospace, monospace";
 const num = (v: number, step: number) => {
   const d =
     step >= 1 && step % 1 === 0
@@ -98,8 +98,8 @@ export function drawPlot(
   ctx.save();
   ctx.clearRect(0, 0, w, h);
   const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, "#0d1721");
-  bg.addColorStop(1, "#0a121a");
+  bg.addColorStop(0, "#111215");
+  bg.addColorStop(1, "#0c0d0f");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
   const xstep = usefulStep(end - start, Math.floor(plotW / (w < 420 ? 61 : 78)));
@@ -122,7 +122,7 @@ export function drawPlot(
     const f = low + k * step,
       py = Math.round(y(f)) + 0.5;
     const main = Math.abs(f) < step / 1000;
-    stroke(left, py, right, py, main ? "#486370" : guide, main ? 1.2 : 1);
+    stroke(left, py, right, py, main ? "#565b63" : guide, main ? 1.2 : 1);
     if (lastY - py > size + 3) {
       text(num(f, step), main ? paper : dim, left - 8, py, "right", left - 11);
       lastY = py;
@@ -133,7 +133,7 @@ export function drawPlot(
   if (cursor && all[cursor.a] && all[cursor.b]) {
     const a = clipped(all[cursor.a].t),
       b = clipped(all[cursor.b].t);
-    ctx.fillStyle = "#71c4e00c";
+    ctx.fillStyle = "#ffffff0a";
     ctx.fillRect(a, top, b - a, plotH);
   }
   ctx.save();
@@ -159,7 +159,7 @@ export function drawPlot(
           q = y(value);
         if (drawing) line.lineTo(p, q);
         else line.moveTo(p, q);
-        if (short) dot(p, q, 2.5, "#09141d", color);
+        if (short) dot(p, q, 2.5, "#0f1012", color);
         drawing = true;
         last = { p, q };
       }
@@ -176,7 +176,7 @@ export function drawPlot(
       ctx.stroke(line);
       ctx.shadowBlur = 0;
       ctx.setLineDash([]);
-      if (last && !cursor && !short) dot(last.p, last.q, 2.8, color, "#101821");
+      if (last && !cursor && !short) dot(last.p, last.q, 2.8, color, "#121316");
     }
   ctx.restore();
   if (!has) text(opts.empty, dim, (left + right) / 2, (top + bottom) / 2, "center", plotW - 10);
@@ -198,14 +198,14 @@ export function drawPlot(
       ctx.roundRect(cx - 14, cy - 8, 28, 16, 4);
       ctx.fillStyle = col;
       ctx.fill();
-      text(before ? "‹ " + id : id + " ›", "#0b131d", cx, cy);
+      text(before ? "‹ " + id : id + " ›", "#0f1012", cx, cy);
       return;
     }
     stroke(px, top, px, bottom, col, active ? 1.6 : 1);
     for (let j = 0; j < s.names.length; j++) {
       const v = row.values[j];
       if (hidden.includes(j) || !Number.isFinite(v)) continue;
-      dot(px, y(v), 3.5, s.color[j], "#0c151f");
+      dot(px, y(v), 3.5, s.color[j], "#0f1012");
     }
     const cy = under ? bottom - 7 : top + 8;
     const bx = Math.max(left + 6, Math.min(px, right - 5));
@@ -213,16 +213,16 @@ export function drawPlot(
     ctx.roundRect(bx - 9, cy - 9, 18, 18, 4);
     ctx.fillStyle = col;
     ctx.fill();
-    text(id, "#0a151c", bx, cy + 0.5);
+    text(id, "#0f1012", bx, cy + 0.5);
   }
   if (cursor) {
     const a = all[cursor.a],
       b = all[cursor.b];
     if (opts.window && all.length > s.samples.length) {
       const unit = plotW / Math.max(1, all.length - 1);
-      ctx.fillStyle = "#385069";
+      ctx.fillStyle = "#3a3e45";
       ctx.fillRect(left, 1, plotW, 2);
-      ctx.fillStyle = "#92c3da";
+      ctx.fillStyle = "#bbbec5";
       const span = Math.max(3, (s.samples.length - 1) * unit);
       ctx.fillRect(Math.min(right - span, left + opts.window.first * unit), 1, span, 2);
     }
@@ -239,12 +239,12 @@ export function drawPlot(
       px = x(row.t);
     stroke(px, top, px, bottom, "#9ebdcd");
     for (const [j, v] of row.values.entries())
-      if (!hidden.includes(j) && Number.isFinite(v)) dot(px, y(v), 3.5, s.color[j], "#0a141d");
+      if (!hidden.includes(j) && Number.isFinite(v)) dot(px, y(v), 3.5, s.color[j], "#0f1012");
     const id = numberAt(row.t, 3) + " " + s.xUnit;
     ctx.font = font;
     const tag = ctx.measureText(id).width + 14;
     const lx = Math.min(right - tag, Math.max(left, px - tag / 2));
-    ctx.fillStyle = "#344d60";
+    ctx.fillStyle = "#3a3e45";
     ctx.beginPath();
     ctx.roundRect(lx, top - 4, tag, 19, 4);
     ctx.fill();
@@ -270,10 +270,11 @@ export async function saveScope(o: PlotOptions) {
   const split = 950 / Math.max(1, visible.length);
   await Promise.allSettled([
     document.fonts.load("italic 700 28px BarlowCond"),
-    document.fonts.load("500 14px Plex"),
+    document.fonts.load("500 14px HexaMono"),
+    document.fonts.load("600 14px HexaSans"),
   ]);
   ctx.scale(1.8, 1.8);
-  ctx.fillStyle = "#0e1721";
+  ctx.fillStyle = "#111215";
   ctx.fillRect(0, 0, 1000, 512);
   ctx.fillStyle = tangerine;
   ctx.fillRect(0, 0, 1000, 4);
@@ -296,9 +297,16 @@ export async function saveScope(o: PlotOptions) {
   const brand = "italic 700 28px BarlowCond, Impact, sans-serif";
   ink("HEXA", 25, 34, brand, paper, 58);
   ink("MOTION", 25 + Math.min(ctx.measureText("HEXA").width, 58), 34, brand, tangerine, 92);
-  ctx.fillStyle = "#425364";
+  ctx.fillStyle = "#3a3e45";
   ctx.fillRect(191, 22, 1, 26);
-  ink(s.key + (s.unit ? "  /  " + s.unit : ""), 211, 36, "600 18px system-ui", paper, 339);
+  ink(
+    s.key + (s.unit ? "  /  " + s.unit : ""),
+    211,
+    36,
+    "600 18px HexaSans, system-ui, sans-serif",
+    paper,
+    339,
+  );
   if (a && b) {
     const rightLabel = (tag: string, t: number, x: number, tone: string, span: number) => {
       ink(tag + " " + numberAt(t, 3) + " " + s.xUnit, x, 36, numbers, tone, span, true);
@@ -330,7 +338,7 @@ export async function saveScope(o: PlotOptions) {
     }
     ctx.fillStyle = tone;
     ctx.fillRect(x, 427, 14, 2);
-    ink(s.names[j], x + 21, 428, "600 14px system-ui", tone, split - 44);
+    ink(s.names[j], x + 21, 428, "600 14px HexaSans, system-ui, sans-serif", tone, split - 44);
     if (a && b) {
       const row = (tag: string, value: number, y: number, color: string) => {
         ink(tag, x, y, numbers, color, 15);

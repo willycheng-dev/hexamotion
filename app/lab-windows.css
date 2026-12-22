@@ -7,11 +7,11 @@ dialog.ee-dialog {
   --lab-gap: 18px;
   --lab-pad: 22px;
   --lab-gap-y: 15px;
-  --lab-rule: #30404d;
-  --lab-pane: #131d25;
-  --lab-elev: #1a2631;
+  --lab-rule: #3b3e43;
+  --lab-pane: #1b1d20;
+  --lab-elev: #232529;
   color: var(--v8-paper);
-  background: #10181f;
+  background: #17181b;
   font: 500 14px/1.45 var(--sans);
   isolation: isolate;
   margin: 0 auto;
@@ -24,9 +24,9 @@ dialog.ee-dialog {
   max-height: none;
   box-shadow:
     0 35px 100px #000b,
-    inset 0 1px #c5eeff0a;
+    inset 0 1px #e3e6ec0a;
   overflow: visible;
-  border: 1px solid #415363;
+  border: 1px solid #4e5156;
   border-radius: 18px;
   container: lab / size;
   overscroll-behavior: contain;
@@ -36,7 +36,7 @@ dialog.ee-dialog {
   -webkit-touch-callout: none;
 }
 .ee-dialog::backdrop {
-  background: rgba(1, 6, 10, 0.77);
+  background: rgba(5, 6, 8, 0.77);
   backdrop-filter: blur(7px) saturate(0.72);
 }
 .ee-dialog[open] {
@@ -71,7 +71,7 @@ dialog.ee-dialog {
   overscroll-behavior: contain;
   min-height: 0;
   min-width: 0;
-  scrollbar-color: #52697b transparent;
+  scrollbar-color: #63666b transparent;
   scrollbar-width: thin;
   scroll-padding-block: 14px;
   touch-action: pan-y pinch-zoom;
@@ -94,7 +94,7 @@ dialog.ee-dialog {
 .ee-dialog .lab-crown {
   flex-shrink: 0;
   gap: 12px;
-  background: linear-gradient(#1a2530, #16202a);
+  background: linear-gradient(#222429, #1e2023);
   padding: 12px 17px 12px 22px;
   border-radius: inherit;
   border-bottom-left-radius: 0;
@@ -113,7 +113,7 @@ dialog.ee-dialog {
   outline: none;
 }
 .ee-dialog .lab-crown > span {
-  color: #8ea5b8;
+  color: #9fa2a7;
   font: 550 11px/1.1 var(--mono);
   letter-spacing: 0.11em;
   white-space: nowrap;
@@ -133,18 +133,18 @@ dialog.ee-dialog {
   min-height: 42px;
   min-width: 42px;
   border-radius: 9px;
-  background: #22313c;
-  border: 1px solid #364755;
-  color: #d7e3eb;
+  background: #2d2f34;
+  border: 1px solid #424549;
+  color: #dfe1e5;
   box-shadow: var(--v8-key);
 }
 .ee-dialog .lab-info {
   min-height: 36px;
   min-width: 36px;
   box-shadow: none;
-  background: #22334269;
-  border-color: #3b4f5d;
-  color: #c4d7e3;
+  background: #2f313669;
+  border-color: #4a4c51;
+  color: #d1d4d9;
 }
 .lab-info-text {
   display: grid;
@@ -153,11 +153,11 @@ dialog.ee-dialog {
 .lab-info-text p {
   font-size: 14px;
   line-height: 1.7;
-  color: #c9d6e1;
+  color: #d2d4d8;
 }
 .ee-dialog .lab-nav {
-  box-shadow: inset 0 -1px #334451;
-  background: #131d26;
+  box-shadow: inset 0 -1px #3f4246;
+  background: #1b1d20;
   flex-shrink: 0;
   padding-inline: 14px;
   align-items: stretch;
@@ -191,12 +191,12 @@ dialog.ee-dialog {
 }
 .ee-dialog .lab-nav button[aria-pressed="true"] {
   color: var(--v8-hot-text);
-  background: linear-gradient(transparent 3%, #ff874618);
+  background: linear-gradient(transparent 3%, #ff853f18);
 }
 .ee-dialog .lab-nav button[aria-pressed="true"]::after {
   opacity: 1;
   transform: none;
-  box-shadow: 0 0 10px #ff8c524a;
+  box-shadow: 0 0 10px #ff8a4b4a;
 }
 .ee-dialog .lab-surface {
   flex: 1;
@@ -204,7 +204,7 @@ dialog.ee-dialog {
   border-radius: inherit;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
-  background: linear-gradient(151deg, #111c25, #0d151c 70%);
+  background: linear-gradient(151deg, #1a1c1f, #141518 70%);
   overflow: hidden;
   position: relative;
   container: lab-surface / size;
@@ -227,7 +227,7 @@ dialog.ee-dialog {
 }
 .ee-dialog .lab-title {
   gap: 9px;
-  color: #edf5f9;
+  color: #f2f3f6;
   min-height: 27px;
 }
 .ee-dialog .lab-title h3 {
@@ -241,7 +241,7 @@ dialog.ee-dialog {
 .ee-dialog .lab-title small {
   font: 500 11px/1.3 var(--mono);
   letter-spacing: 0.03em;
-  color: #97abba;
+  color: #a5a8ad;
   margin-left: auto;
   text-align: right;
 }
@@ -273,11 +273,11 @@ dialog.ee-dialog {
   padding: 11px 13px;
   font-weight: 600;
   gap: 12px;
-  border: 1px solid #334350;
+  border: 1px solid #3e4146;
   border-radius: 9px;
-  color: #e0eaf2;
+  color: #e7e8ec;
   box-shadow: var(--v8-key);
-  background: linear-gradient(#1c2934, #182430);
+  background: linear-gradient(#26282c, #212328);
   min-height: 51px;
 }
 .ee-dialog .lab-link > svg:first-child {
@@ -285,13 +285,13 @@ dialog.ee-dialog {
 }
 .ee-dialog .lab-link > svg:last-child {
   margin-left: auto;
-  color: #8ca8b7;
+  color: #a0a3a9;
 }
 .ee-dialog .lab-link small {
   display: block;
   font-size: 12px;
   font-weight: 450;
-  color: #9eb0c1;
+  color: #abaeb3;
   margin-top: 4px;
 }
 .ee-dialog .lab-warning,
@@ -299,14 +299,14 @@ dialog.ee-dialog {
   font-size: 12.5px;
   line-height: 1.55;
   overflow-wrap: anywhere;
-  color: #ffb281;
+  color: #ffaf82;
   padding: 6px 9px;
   background: #281e18;
   border-left: 2px solid var(--v8-hot);
 }
 .ee-dialog .lab-note {
-  color: #b8e4df;
-  background: #102423;
+  color: #d6dadf;
+  background: #1e2125;
   border-color: var(--v8-aqua);
 }
 .ee-dialog .lab-warning small {
@@ -337,17 +337,17 @@ dialog.ee-dialog {
 }
 .ee-dialog .bench-scrub label {
   font-weight: 550;
-  color: #c1d1dd;
+  color: #cccfd4;
 }
 .ee-dialog .scrub-value input {
-  color: #ffd0b1;
-  background: #0b151e;
+  color: #ffceb2;
+  background: #131519;
   font-size: 14px;
   min-height: 33px;
   max-width: 80px;
 }
 .ee-dialog .scrub-value small {
-  color: #9aaebd;
+  color: #a8abb0;
   font: 500 12px var(--mono);
 }
 .ee-dialog .bench-scrub input.hx-range[type="range"] {
@@ -370,12 +370,12 @@ dialog.ee-dialog {
       .ee-switch,
       .ee-choose
     ):hover:not(:disabled) {
-    background: #283a49;
+    background: #35383c;
     color: white;
-    border-color: #57788d;
+    border-color: #707378;
   }
   .ee-dialog .lab-nav button:hover:not([aria-pressed="true"]) {
-    background: #1b2833;
+    background: #25272b;
     color: white;
   }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Activity, Gamepad2, LayoutGrid, SlidersHorizontal } from "lucide-react";
+import { Glide } from "./v9/glide";
 import type { StudioSheet } from "../lib/workspace-route";
 
 import { compactViewport } from "../lib/compact-screen";
@@ -32,6 +33,7 @@ export function MobileDock({
           <span>{label}</span>
         </button>
       ))}
+      <Glide />
     </nav>
   );
 }

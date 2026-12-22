@@ -44,7 +44,7 @@
 .studio[data-compact="false"][data-focused="false"] .workspace > .viewer:not(.expanded),
 .studio[data-compact="false"][data-focused="false"] .workspace > .world-view {
   border-radius: 14px;
-  border-color: #364653;
+  border-color: #414449;
   min-width: 0;
   min-height: 0;
 }
@@ -57,7 +57,7 @@
   > .view-head {
   min-height: var(--desk-head);
   height: var(--desk-head);
-  background: linear-gradient(105deg, #1e2934, #131c25 85%);
+  background: linear-gradient(105deg, #26282c, #1a1c1f 85%);
   padding: 0 10px 0 14px;
 }
 .studio[data-compact="false"][data-focused="false"] .workspace .world-window {
@@ -73,7 +73,7 @@
   min-height: var(--desk-foot);
   height: var(--desk-foot);
   padding-block: 0;
-  background: linear-gradient(120deg, #17232d, #101921);
+  background: linear-gradient(120deg, #202226, #17191c);
   flex: none;
 }
 .studio[data-compact="false"][data-focused="false"] .workspace.has-world > .right-panel {
@@ -85,8 +85,8 @@
   padding: clamp(8px, 1.3dvh, 17px) var(--desk-pad);
   gap: var(--desk-pad);
   align-items: stretch;
-  background: radial-gradient(90% 210% at 0% 20%, #20314354, transparent 87%), var(--v8-panel);
-  border: 1px solid #344453;
+  background: radial-gradient(90% 210% at 0% 20%, #2d303454, transparent 87%), var(--v8-panel);
+  border: 1px solid #404247;
   border-radius: 14px;
 }
 .studio[data-compact="false"] .workspace.has-world > .right-panel .scene-brief {
@@ -120,7 +120,7 @@
   height: var(--pilot-tools);
 }
 .studio[data-compact="false"] .workspace.has-world .scene-feedback .feedback-icon {
-  color: #c2ddd9;
+  color: #d3d6dc;
 }
 .studio[data-compact="false"] .workspace.has-world .scene-feedback .control-content {
   display: grid;
@@ -144,12 +144,12 @@
   place-items: center;
   height: 100%;
   min-height: 0;
-  background: linear-gradient(160deg, #1c2934, #0a1117);
+  background: linear-gradient(160deg, #26282c, #101114);
   border-radius: 9px;
-  border: 1px solid #3b4f5a;
+  border: 1px solid #494c51;
   box-shadow:
-    0 1px 0 #bed6f311,
-    0 1px 7px #03060888 inset;
+    0 1px 0 #d0d4d911,
+    0 1px 7px #06070888 inset;
   padding: 3px;
 }
 .studio[data-compact="false"] .workspace.has-world .scene-feedback .instrument-header {
@@ -180,13 +180,13 @@
   border-radius: 9px;
   padding: 4px 7px;
   gap: 4px;
-  border: 1px solid #364a5b;
+  border: 1px solid #45484c;
   box-shadow: var(--v8-key);
   font-size: 12px;
-  background: #1c2934;
+  background: #26282c;
 }
 .studio[data-compact="false"] .scene-feedback .feedback-reset:hover {
-  background: #2b3a48;
+  background: #36383d;
 }
 .studio[data-compact="false"] .scene-feedback .command-reading {
   padding: 0;
@@ -204,8 +204,8 @@
 .studio[data-compact="false"] .scene-feedback .command-track {
   height: 9px;
   margin-top: 13px;
-  background: linear-gradient(90deg, #273747, #405566, #273747);
-  box-shadow: 0 0 0 1px #738fa01d;
+  background: linear-gradient(90deg, #33353a, #505257, #33353a);
+  box-shadow: 0 0 0 1px #888b901d;
   overflow: visible;
 }
 .studio[data-compact="false"] .scene-feedback .command-track i {
@@ -227,7 +227,7 @@
   background: repeating-linear-gradient(
     90deg,
     transparent 0 calc(5% - 1px),
-    #0a131ea6 calc(5% - 1px) 5%
+    #121417a6 calc(5% - 1px) 5%
   );
 }
 .studio[data-compact="false"] .scene-feedback .command-limits {
@@ -235,7 +235,7 @@
   align-items: center;
   justify-content: space-between;
   margin-top: 9px;
-  color: #9eb1c1;
+  color: #abaeb4;
   font: 500 12px/1.05 var(--mono);
 }
 .studio .feedback-head .precision-zero {
@@ -257,7 +257,7 @@
     margin: 0;
     font: 500 13px/1.45 var(--sans);
     max-width: 26%;
-    color: #c8d9e6;
+    color: #d3d6dc;
   }
 }
 @container pilot (max-width:428px) {
@@ -339,11 +339,11 @@
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  color: #b4c8d9;
+  color: #c2c5cb;
   font: 500 11px/1.2 var(--sans);
 }
 .act-head .stroke-key i {
-  background: #ff985a;
+  background: #ff9559;
   height: 10px;
   width: 2px;
   flex: none;
@@ -354,10 +354,10 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: #ff9f66;
+  background: #ff9c65;
   border-radius: 1px;
   transform: translateX(-50%);
-  box-shadow: 0 0 4px #ff7849a2;
+  box-shadow: 0 0 4px #ff7834a2;
 }
 .studio[data-compact="false"][data-focused="false"] .has-world > .right-panel .act-rows {
   height: calc(100% - 35px);
@@ -387,14 +387,14 @@
   min-height: 0;
   height: 100%;
   padding: 2px 10px;
-  border: 1px solid #33404d8a;
+  border: 1px solid #3c3f438a;
   border-radius: 7px;
-  background: linear-gradient(140deg, #22313e88, #131d25);
-  box-shadow: 0 1px 3px #02050a2e;
+  background: linear-gradient(140deg, #2d2f3488, #1b1d20);
+  box-shadow: 0 1px 3px #0506082e;
 }
 .studio[data-compact="false"][data-focused="false"] .workspace .act-rows button > span:first-child {
   font: 500 12px/1.16 var(--mono);
-  color: #b2c6d7;
+  color: #c0c3c9;
   letter-spacing: 0.01em;
   grid-area: number;
 }
@@ -410,7 +410,7 @@
   height: 5px;
 }
 .studio[data-compact="false"][data-focused="false"] .workspace .act-rows button:hover {
-  background: #233946;
+  background: #33363a;
   border-color: #55998e;
 }
 .studio[data-compact="false"][data-focused="false"] .workspace .act-rows button:focus-visible {
@@ -418,7 +418,7 @@
   outline-offset: 0;
 }
 .studio[data-compact="false"][data-focused="false"] .workspace .act-rows button:active {
-  background: #2e5351;
+  background: #494c50;
 }
 @media (prefers-reduced-motion: no-preference) {
   .studio .act-rows .track i {
@@ -570,7 +570,7 @@
     .workspace
     .act-rows
     button:hover {
-    background: #21323f;
+    background: #2e3034;
     border-color: #538679;
   }
 }
@@ -645,8 +645,8 @@
   min-height: 0;
   max-height: none;
   container: rig / size;
-  box-shadow: 0 0 0 28px #070c10;
-  border-color: #415363;
+  box-shadow: 0 0 0 28px #0c0d0e;
+  border-color: #4e5156;
 }
 .station-app .studio[data-large="true"] .workspace .viewer.expanded > .stage {
   min-height: 0;
@@ -665,8 +665,8 @@
 .studio .workspace .viewer.expanded .view-actions .icon-btn {
   width: 41px;
   height: 41px;
-  background: #212e3a;
-  border: 1px solid #3d4d60;
+  background: #2a2d31;
+  border: 1px solid #494c50;
   border-radius: 9px;
 }
 .studio .workspace .viewer.expanded .view-actions .icon-btn svg {
@@ -771,9 +771,9 @@
   .studio .workspace .viewer.expanded .select-cam {
     max-width: 143px;
     gap: 5px;
-    color: #dfebf4;
-    border: 1px solid #3d4d60;
-    background: #212e3a;
+    color: #e7e9ed;
+    border: 1px solid #494c50;
+    background: #2a2d31;
     border-radius: 9px;
   }
 }
@@ -823,20 +823,20 @@
     padding-inline: 10px;
   }
   .studio .workspace .viewer.expanded .view-foot .rig-closeup {
-    color: #bde6ea;
-    background: linear-gradient(#203e46, #193138);
-    border: 1px solid #396572;
+    color: #dadde3;
+    background: linear-gradient(#37393e, #2b2d32);
+    border: 1px solid #5b5e63;
     border-radius: 8px;
     touch-action: manipulation;
   }
   .studio .workspace .viewer.expanded .view-foot .rig-closeup[data-rig-switch="orbit"] {
-    color: #fcceb3;
+    color: #fecdb3;
     background: #38261e;
     border-color: #74442a;
   }
   .studio .workspace .viewer.expanded .view-foot button.tiny-btn {
-    background: #212e3a;
-    border: 1px solid #3d4d60;
+    background: #2a2d31;
+    border: 1px solid #494c50;
     border-radius: 8px;
     display: inline-flex;
     align-items: center;
@@ -885,7 +885,7 @@
 .studio .machine-tag.plate[data-below="true"]:before {
   top: 0;
   bottom: auto;
-  border-bottom: 1px solid #6b849cbb;
+  border-bottom: 1px solid #7e8186bb;
   border-top: 0;
   transform: skewX(42deg);
   transform-origin: top left;
@@ -894,7 +894,7 @@
 .studio .machine-tag.actuator[data-below="true"]:before {
   top: 0;
   bottom: auto;
-  border-bottom: 1px solid #6b849cbb;
+  border-bottom: 1px solid #7e8186bb;
   border-top: 0;
   transform: skewX(-42deg);
   transform-origin: top right;
@@ -902,7 +902,7 @@
 .studio .machine-tag[data-below="true"] button {
   top: 14px;
   bottom: auto;
-  border-top: 1px solid #8196a577;
+  border-top: 1px solid #90939877;
   border-bottom: 0;
 }
 .station-app .studio[data-compact="false"][data-manual="true"] .workspace .drive-tabs button {
@@ -930,7 +930,7 @@
 }
 .studio[data-compact="false"] .workspace .world-data > a:is(:focus-visible, :hover),
 .studio .workspace .view-foot button:is(:focus-visible, :hover) {
-  background: #2d3f50;
+  background: #3b3d42;
   color: #fff;
 }
 .studio .workspace .view-foot button {

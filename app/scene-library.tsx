@@ -5,6 +5,8 @@ import { worldIds, type WorldId } from "../lib/worlds/types";
 import { worldDisplay } from "../lib/worlds/display";
 import { worldGuides } from "./world-cue";
 import { ReelPlayer } from "./reel-player";
+import { Glide } from "./v9/glide";
+import { flyScene } from "./v9/scene-flight";
 
 const groups: { name: string; ids: readonly WorldId[] }[] = [
   { name: "全部", ids: worldIds },
@@ -129,6 +131,29 @@ function SceneLibrary({
     observer.observe(list);
     return () => observer.disconnect();
   }, []);
+  /** The chosen picture travels to the live window when both can be on screen. */
+  const enter = (target: ApplicationId) => {
+    const root = queue.current?.closest(".scene-browser");
+    if (!inline && target !== "manual" && target !== selected)
+      flyScene(
+        target,
+        root?.querySelector(
+          target === id ? ".reel-scene" : '[data-row="' + target + '"] .scene-thumb',
+        ) ?? null,
+      );
+    choose(target);
+  };
+  /** Up and Down walk the rows, so the list is one Tab stop deep in practice. */
+  const walk = (step: number, from: Element | null) => {
+    const rows = Array.from(
+      queue.current?.querySelectorAll<HTMLButtonElement>(".scene-launch") ?? [],
+    );
+    const at = rows.findIndex((row) => row.closest(".scene-entry")?.contains(from));
+    const next = rows[Math.max(0, Math.min(rows.length - 1, at + step))];
+    if (!next || next.disabled) return;
+    next.focus({ preventScroll: true });
+    visit(next.closest<HTMLElement>(".scene-entry")!.dataset.row as WorldId);
+  };
   const visit = (target: WorldId) => {
     cancelHover();
     setFocus(target);
@@ -144,7 +169,7 @@ function SceneLibrary({
         <ReelPlayer
           id={id}
           ids={ids}
-          choose={choose}
+          choose={enter}
           select={visit}
           enabled={enabled}
           stopped={stopped}
@@ -172,7 +197,11 @@ function SceneLibrary({
                 }
                 if (e.key === "Enter" && ids.length === 1 && !stopped) {
                   e.preventDefault();
-                  choose(ids[0]);
+                  enter(ids[0]);
+                }
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  walk(1, null);
                 }
               }}
             />
@@ -198,6 +227,7 @@ function SceneLibrary({
               {g.name}
             </button>
           ))}
+          <Glide />
         </div>
         <div
           className="scene-queue"
@@ -205,6 +235,12 @@ function SceneLibrary({
           aria-label="應用場景庫"
           role="group"
           onScroll={cancelHover}
+          onKeyDown={(e) => {
+            const step = { ArrowDown: 1, ArrowUp: -1, Home: -99, End: 99 }[e.key];
+            if (!step || e.altKey || e.ctrlKey || e.metaKey) return;
+            e.preventDefault();
+            walk(step, document.activeElement);
+          }}
         >
           {items.map((item) => {
             const active = selected === item.id,
@@ -213,6 +249,7 @@ function SceneLibrary({
               <div
                 key={item.id}
                 className="scene-entry"
+                data-spot=""
                 data-row={item.id}
                 data-preview={focused}
                 data-active={active}
@@ -229,7 +266,7 @@ function SceneLibrary({
                   className={
                     (inline ? "scene-card photo-" + item.id : "catalog-item") + " scene-launch"
                   }
-                  onClick={() => choose(item.id)}
+                  onClick={() => enter(item.id)}
                   aria-pressed={active}
                   onFocus={(e) => {
                     if (e.currentTarget.matches(":focus-visible")) visit(item.id);
@@ -264,6 +301,7 @@ function SceneLibrary({
               </div>
             );
           })}
+          <Glide item='[data-preview="true"]' />
           {detail && (
             <div className="scene-details" data-count={items.length}>
               <h3>

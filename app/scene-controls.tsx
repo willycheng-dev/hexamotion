@@ -34,7 +34,7 @@ export const sceneGestureInfo = {
   driving: {
     name: "賽車駕駛席",
     hint: "沿方向盤外圈轉動改變走線。右腳油門、左腳煞車，越往踏板底部踩越深。",
-    color: "#ff956b",
+    color: "#ff9562",
   },
   marine: {
     name: "海況調節台",
@@ -44,7 +44,7 @@ export const sceneGestureInfo = {
   seismic: {
     name: "震波激振器",
     hint: "在波形上拉高或壓低震幅，再撥右側震向指針，觀察樓層的橫向位移。",
-    color: "#edae71",
+    color: "#f5a877",
   },
   optics: {
     name: "副鏡微調鼓輪",
@@ -79,7 +79,7 @@ export const sceneGestureInfo = {
   machining: {
     name: "CNC 進給手輪",
     hint: "轉動左側手輪改變進給率。右側由圓心向外拖或用雙指開合，可改變刀路半徑。",
-    color: "#edaf72",
+    color: "#f6a978",
   },
   vibration: {
     name: "頻率掃描台",

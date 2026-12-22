@@ -7,7 +7,7 @@
   --edge: var(--lab-rule);
 }
 .lab-controller .lab-tune {
-  background: #16212a;
+  background: #1e2024;
   border-right: 1px solid var(--lab-rule);
 }
 .lab-tune > *:not(.ctl-knobs),
@@ -28,11 +28,11 @@
 }
 .ee-dialog .ctl-types button[aria-pressed="true"] {
   background: linear-gradient(#64412c, #422b1e);
-  box-shadow: inset 0 0 0 1px #95603f;
-  color: #ffcca9;
+  box-shadow: inset 0 0 0 1px #975e3f;
+  color: #ffcaab;
 }
 .ctl-text {
-  color: #a9bece;
+  color: #b8bbc0;
   font-size: 13px;
   line-height: 1.58;
   min-height: 3.16em;
@@ -54,7 +54,7 @@
 }
 .ctl-knobs .bench-scrub > label {
   font: 600 15px var(--mono);
-  color: #ecf1f3;
+  color: #eff0f1;
 }
 .ctl-knobs .ee-data-list {
   flex: 1;
@@ -71,7 +71,7 @@
 }
 .ctl-rate strong {
   font-size: 13px;
-  color: #c2d2df;
+  color: #cdd0d5;
   white-space: nowrap;
 }
 .ee-dialog .ctl-rate .ee-strip {
@@ -82,8 +82,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 9px;
-  background: #101923;
-  border: 1px solid #344755;
+  background: #17191d;
+  border: 1px solid #424449;
   border-radius: 9px;
   width: 100%;
   padding: 6px 9px;
@@ -109,7 +109,7 @@
   align-items: center;
   gap: 17px;
   min-width: 0;
-  background: radial-gradient(ellipse at 20% 30%, #1b2c37, transparent 76%);
+  background: radial-gradient(ellipse at 20% 30%, #282a2e, transparent 76%);
   padding: 7px 13px;
   border: 1px solid var(--lab-rule);
   border-radius: 12px;
@@ -127,7 +127,7 @@
 .ctl-radar > div span {
   display: block;
   font-size: 13px;
-  color: #a3b8c6;
+  color: #b2b5ba;
   margin-block: 4px 8px;
 }
 .ctl-radar b {

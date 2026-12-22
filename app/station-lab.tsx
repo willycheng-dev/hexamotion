@@ -11,4 +11,5 @@ import "./lab-rig.css";
 import "./lab-edit.css";
 import "./lab-files.css";
 import "./lab-guide.css";
+import "./v9/lab.css";
 export { default } from "./page";

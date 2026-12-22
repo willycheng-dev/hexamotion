@@ -3,19 +3,19 @@
 dialog.director-portal {
   --film-h: 100dvh;
   --film-y: 0px;
-  --fd-line: #304352;
-  --fd-well: #0a141c;
+  --fd-line: #3e4145;
+  --fd-well: #121417;
   --fd-lamp: #79e7d6;
-  --fd-ink: #dfeaf1;
-  --fd-dim: #a6bccb;
-  --fd-amber: #ffa276;
+  --fd-ink: #e6e8eb;
+  --fd-dim: #b5b8be;
+  --fd-amber: #ffa172;
   --fd-pad: 20px;
   --fd-gap: 13px;
   --fd-gutter: 16px;
   position: fixed;
   inset: var(--film-y) 0 auto;
   color: var(--fd-ink);
-  background: #0a1017;
+  background: #0f1113;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
   border: 0;
@@ -38,7 +38,7 @@ dialog.director-portal {
   -webkit-user-select: none;
 }
 .director-portal::backdrop {
-  background: #05090f;
+  background: #090a0c;
 }
 .director-portal[open] {
   display: flex;
@@ -123,7 +123,7 @@ dialog.director-portal {
   gap: 18px;
   min-height: 63px;
   padding: 8px max(18px, 2vw);
-  background: linear-gradient(#1d2732, #141c26);
+  background: linear-gradient(#24272b, #1a1c20);
   box-shadow: inset 0 -1px var(--fd-line);
   flex: none;
 }
@@ -146,7 +146,7 @@ dialog.director-portal {
 .film-identity i {
   height: 18px;
   width: 1px;
-  background: #415361;
+  background: #4e5155;
 }
 .film-identity b {
   color: var(--fd-dim);
@@ -160,7 +160,7 @@ dialog.director-portal {
 .film-bar-tools button {
   min-width: 42px;
   border: 1px solid var(--fd-line);
-  background: #202d38;
+  background: #292c30;
   box-shadow: var(--v8-key);
 }
 .film-bar-tools button.estop {
@@ -179,7 +179,7 @@ dialog.director-portal {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(375px, 29%, 480px);
   grid-template-rows: minmax(0, 1fr) auto;
-  background: #080f15;
+  background: #0e0f12;
   padding: var(--fd-gutter);
   gap: var(--fd-gutter);
   width: 100%;
@@ -191,9 +191,9 @@ dialog.director-portal {
 .film-capture {
   min-height: 0;
   min-width: 0;
-  background: linear-gradient(150deg, #14212c, #101921);
+  background: linear-gradient(150deg, #1e2024, #17191c);
   box-shadow:
-    inset 0 1px #d7f6ff09,
+    inset 0 1px #ecf0f609,
     0 7px 28px #0002;
   border: 1px solid var(--fd-line);
   border-radius: 14px;
@@ -218,14 +218,14 @@ dialog.director-portal {
   padding: 9px 14px;
   gap: 8px;
   container: film-record / inline-size;
-  background: linear-gradient(#1c2b36, #14202a);
+  background: linear-gradient(#27292e, #1d1f23);
 }
 .film-monitor {
   position: relative;
   flex: auto;
   min-height: 0;
   min-width: 0;
-  background: repeating-linear-gradient(-45deg, #090f16, #090f16 5px, #0c141c 5px, #0c141c 6px);
+  background: repeating-linear-gradient(-45deg, #0e1012, #0e1012 5px, #131417 5px, #131417 6px);
   display: grid;
   place-items: center;
   grid-template-columns: minmax(0, 1fr);
@@ -243,7 +243,7 @@ dialog.director-portal {
   box-shadow:
     0 0 0 1px #0009,
     0 12px 48px #0009;
-  background: #020508;
+  background: #050607;
 }
 .film-aperture :is(canvas, video, .film-still) {
   display: block;
@@ -305,7 +305,7 @@ dialog.director-portal {
   filter: drop-shadow(0 1px 2px #0009);
 }
 .film-world .world-gesture-point {
-  fill: #101d29d6;
+  fill: #1a1d21d6;
   stroke: #ffefe2;
   stroke-width: 1.25;
   filter: none;
@@ -331,16 +331,16 @@ dialog.director-portal {
   max-width: calc(100% - 12px);
   padding-left: 13px;
   color: #fff0df;
-  background: #1d2730f5;
+  background: #24262af5;
   border: 1px solid #735347;
   border-radius: 9px;
-  box-shadow: 0 5px 30px #01060966;
+  box-shadow: 0 5px 30px #05060866;
   font-size: 13px;
   line-height: 1.35;
   animation: film-device 0.15s 0.32s both;
 }
 .film-arm > svg {
-  color: #ffae79;
+  color: #ffab7a;
   flex: none;
 }
 .film-arm span {
@@ -358,12 +358,12 @@ dialog.director-portal {
   height: 30px;
   padding: 6px;
   border-radius: 8px;
-  background: #354451;
+  background: #404247;
   box-shadow: var(--v8-key);
 }
 @media (hover: hover) {
   .director-portal .film-arm button:hover svg {
-    background: #495969;
+    background: #54575c;
   }
 }
 .director-portal .film-arm button:focus-visible {
@@ -392,10 +392,10 @@ dialog.director-portal {
   justify-content: space-between;
   padding: 8px 18px;
   font-size: 13px;
-  background: #0f1921;
-  color: #adc2d1;
+  background: #17191c;
+  color: #bcbfc4;
   border-top: 1px solid var(--fd-line);
-  border-bottom: 1px solid #233442;
+  border-bottom: 1px solid #303236;
 }
 .film-monitor-foot b,
 .film-monitor-foot small {
@@ -410,7 +410,7 @@ dialog.director-portal {
   text-align: center;
 }
 .director-portal[data-writing="true"] .film-monitor-foot b {
-  color: #ff8776;
+  color: #ff895d;
 }
 .film-cut {
   display: grid;
@@ -425,9 +425,9 @@ dialog.director-portal {
   min-width: 40px;
 }
 .film-cut-row .film-roll {
-  background: #283a46;
-  border: 1px solid #485b66;
-  color: #dcf3f6;
+  background: #35383c;
+  border: 1px solid #55585d;
+  color: #ebeef3;
 }
 .film-cut-row time,
 .film-capture > time,
@@ -437,7 +437,7 @@ dialog.director-portal {
   white-space: nowrap;
 }
 .film-cut-row time {
-  color: #d1fff7;
+  color: #f1f4fa;
   margin-left: 12px;
 }
 .film-cut-row time span {
@@ -445,7 +445,7 @@ dialog.director-portal {
 }
 .film-cut-row .film-add,
 .film-back button {
-  background: #193639;
+  background: #2e3135;
   color: #96f7e5;
   border: 1px solid #30675e;
   margin-left: auto;
@@ -473,17 +473,17 @@ dialog.director-portal {
   inset: 4px 0 auto;
   height: 9px;
   position: absolute;
-  background: repeating-linear-gradient(to right, #657483 0 1px, transparent 1px 5%);
+  background: repeating-linear-gradient(to right, #6f7277 0 1px, transparent 1px 5%);
 }
 .film-ruler:after {
   height: 4px;
-  background: repeating-linear-gradient(to right, #455765 0 1px, transparent 1px 1%);
+  background: repeating-linear-gradient(to right, #525559 0 1px, transparent 1px 1%);
   z-index: -1;
 }
 .film-ruler i {
   position: absolute;
   height: 4px;
-  background: linear-gradient(90deg, #52d4be var(--pos), #435765 var(--pos));
+  background: linear-gradient(90deg, #52d4be var(--pos), #515459 var(--pos));
   inset: 21px 0 auto;
   pointer-events: none;
 }
@@ -538,10 +538,10 @@ dialog.director-portal {
   rotate: 45deg;
   width: 12px;
   height: 12px;
-  border: 2px solid #101921;
-  background: #b4cad4;
+  border: 2px solid #17191c;
+  background: #c3c6cc;
   border-radius: 2px;
-  box-shadow: 0 0 0 1px #608089;
+  box-shadow: 0 0 0 1px #777a7f;
 }
 .film-ruler button[aria-pressed="true"] {
   z-index: 2;
@@ -549,10 +549,10 @@ dialog.director-portal {
 .film-ruler button[aria-pressed="true"] b {
   width: 15px;
   height: 15px;
-  background: #ff995a;
+  background: #ff965a;
   box-shadow:
-    0 0 0 1px #ff995a,
-    0 0 13px #ff974b52;
+    0 0 0 1px #ff965a,
+    0 0 13px #ff934e52;
 }
 .film-capture button {
   min-width: 41px;
@@ -588,15 +588,15 @@ dialog.director-portal {
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  background: #ff7967;
-  box-shadow: 0 0 13px #ff583e5c;
+  background: #ff7c49;
+  box-shadow: 0 0 13px #ff5b005c;
 }
 .film-capture .ct-live[aria-busy="true"] {
   opacity: 0.85;
 }
 .film-capture .ct-live[aria-busy="true"] i {
   border-color: #ffeadd4c;
-  border-top-color: #ffb794;
+  border-top-color: #ffb692;
   animation: camera-arm 0.8s linear infinite;
 }
 .film-capture .ct-live[aria-busy="true"] i:after {
@@ -628,7 +628,7 @@ dialog.director-portal {
 .film-capture .ct-save {
   background: #7ce2cf;
   border-color: #91f4df;
-  color: #0a2723;
+  color: #202226;
   min-width: 42%;
 }
 .film-capture .ct-limit,
@@ -647,7 +647,7 @@ dialog.director-portal {
 }
 .film-capture .ct-still {
   flex: 1.5 1 auto;
-  background: linear-gradient(#ffba8d, #f69461);
+  background: linear-gradient(#ffb88e, #f9925d);
   box-shadow: var(--v8-key);
   color: #321a0c;
 }
@@ -674,7 +674,7 @@ dialog.director-portal {
   width: 62px;
   height: 62px;
   border-radius: 4px;
-  background: #080e14;
+  background: #0d0f11;
   object-fit: contain;
 }
 @container film-controls (max-width:355px) {
@@ -768,7 +768,7 @@ dialog.director-portal {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   padding-inline: 8px;
   border-bottom: 1px solid var(--fd-line);
-  background: linear-gradient(#21303d, #17222d);
+  background: linear-gradient(#2c2e33, #1f2226);
 }
 .film-tabs button {
   position: relative;
@@ -788,7 +788,7 @@ dialog.director-portal {
   right: 10%;
   bottom: 0;
   height: 2px;
-  background: #ff975d;
+  background: #ff955a;
   opacity: 0;
   transform: scaleX(0.2);
   transition:
@@ -798,11 +798,11 @@ dialog.director-portal {
 .film-tabs button[aria-pressed="true"]:before {
   opacity: 1;
   transform: none;
-  box-shadow: 0 -3px 14px #ff965c73;
+  box-shadow: 0 -3px 14px #ff945973;
 }
 .film-tabs button[aria-pressed="true"] {
   color: var(--fd-amber);
-  background: linear-gradient(transparent, #fc965116);
+  background: linear-gradient(transparent, #ff925216);
 }
 .film-tabs button i {
   position: absolute;
@@ -820,7 +820,7 @@ dialog.director-portal {
   overscroll-behavior: contain;
   touch-action: pan-y pinch-zoom;
   scrollbar-width: thin;
-  scrollbar-color: #415868 transparent;
+  scrollbar-color: #52555a transparent;
   scroll-padding-block: 13px;
 }
 .film-scroll fieldset {
@@ -849,7 +849,7 @@ dialog.director-portal {
   overflow-wrap: anywhere;
 }
 .film-cluster .film-answer {
-  background: #1a3e43;
+  background: #35383c;
   color: #94fff0;
 }
 .film-title {
@@ -858,7 +858,7 @@ dialog.director-portal {
   line-height: 1.32;
 }
 .film-title > svg {
-  color: #a9c1d0;
+  color: #babdc3;
   flex: none;
 }
 .film-title b {
@@ -878,7 +878,7 @@ dialog.director-portal {
   min-width: 39px;
   min-height: 38px;
   border: 1px solid var(--fd-line);
-  background: #1a2731;
+  background: #24262a;
 }
 .film-options,
 .film-legs,
@@ -886,7 +886,7 @@ dialog.director-portal {
   padding: 4px;
   gap: 3px;
   background: var(--fd-well);
-  border: 1px solid #314451;
+  border: 1px solid #3f4146;
   border-radius: 11px;
   box-shadow: var(--v8-well);
 }
@@ -897,7 +897,7 @@ dialog.director-portal {
   min-width: 0;
   min-height: 38px;
   padding: 2px 3px;
-  color: #b6c7d3;
+  color: #c1c4ca;
   border-radius: 7px;
   overflow-wrap: anywhere;
 }
@@ -907,10 +907,10 @@ dialog.director-portal {
 .film-settings .film-options [aria-pressed="true"],
 .film-legs button[aria-pressed="true"] {
   color: #fff;
-  background: #2c3d49;
+  background: #383b3f;
   box-shadow:
     var(--v8-key),
-    inset 0 0 0 1px #a4bed220;
+    inset 0 0 0 1px #b7bac020;
 }
 .film-moves,
 .film-shots {
@@ -929,11 +929,11 @@ dialog.director-portal {
   overflow: hidden;
   min-height: 54px;
   aspect-ratio: 1.51;
-  box-shadow: 0 3px 7px #04090f55;
+  box-shadow: 0 3px 7px #090a0c55;
   flex-direction: column;
   justify-content: flex-end;
   gap: 0;
-  background: #0b131a;
+  background: #121316;
 }
 .film-shots button {
   width: 100%;
@@ -953,10 +953,10 @@ dialog.director-portal {
 }
 .film-moves button[aria-pressed="true"]:after,
 .film-shots button[aria-pressed="true"]:after {
-  border-color: #ff995c;
+  border-color: #ff965b;
   box-shadow:
-    inset 0 0 0 1px #ff975e,
-    inset 0 0 15px #fa813145;
+    inset 0 0 0 1px #ff955b,
+    inset 0 0 15px #fe7e2e45;
 }
 .film-moves button img,
 .film-shots button img {
@@ -981,9 +981,9 @@ dialog.director-portal {
   align-items: center;
   font-size: 13px;
   text-shadow:
-    0 1px 4px #030a13,
+    0 1px 4px #090b0e,
     0 1px 2px #0009;
-  background: linear-gradient(transparent, #030a13d9);
+  background: linear-gradient(transparent, #090b0ed9);
 }
 .film-moves button span {
   justify-content: center;
@@ -1015,7 +1015,7 @@ dialog.director-portal {
 .film-pickers .film-current {
   flex: auto;
   min-width: 0;
-  background: #263946;
+  background: #34363b;
   gap: 10px;
   box-shadow: var(--v8-key);
 }
@@ -1033,14 +1033,14 @@ dialog.director-portal {
   gap: 11px;
   min-height: 40px;
   font-size: 13.5px;
-  color: #cddbe2;
+  color: #d6d8dc;
   line-height: 1.36;
 }
 .film-slider > span {
   overflow-wrap: anywhere;
 }
 .film-slider input[type="range"] {
-  background: linear-gradient(to right, #72d6c8 var(--progress), #354955 var(--progress))
+  background: linear-gradient(to right, #72d6c8 var(--progress), #43464b var(--progress))
     center/100% 4px no-repeat;
   padding: 0;
   margin: 0;
@@ -1055,33 +1055,33 @@ dialog.director-portal {
   width: 17px;
   height: 22px;
   border-radius: 5px;
-  border: 1px solid #7797a4;
+  border: 1px solid #8e9197;
   background:
-    linear-gradient(90deg, transparent 42%, #79909e 42% 54%, transparent 54%) center/100% 56%
+    linear-gradient(90deg, transparent 42%, #898c91 42% 54%, transparent 54%) center/100% 56%
       no-repeat,
-    linear-gradient(#f4fbff, #b7c9d6);
-  box-shadow: 0 1px 4px #01070eaa;
+    linear-gradient(#f9fafc, #c3c6cc);
+  box-shadow: 0 1px 4px #06070aaa;
 }
 .film-slider input::-moz-range-thumb {
   width: 17px;
   height: 22px;
   border-radius: 5px;
-  background: #dae8f2;
-  border: 1px solid #7797a4;
+  background: #e3e6ea;
+  border: 1px solid #8e9197;
 }
 .film-slider input:active::-webkit-slider-thumb {
-  border-color: #ffcfaa;
+  border-color: #ffccad;
   background: var(--fd-amber);
 }
 .film-slider output {
   font: 500 14px/1.35 var(--mono);
-  color: #e6f1f3;
+  color: #edeff1;
   text-align: right;
   white-space: nowrap;
 }
 .film-slider output i {
   font-size: 12px;
-  color: #90a6b4;
+  color: #9fa2a8;
   font-style: normal;
   margin-left: 5px;
 }
@@ -1095,8 +1095,8 @@ dialog.director-portal {
   padding: 22px 30px;
   gap: 7px;
   border-radius: 11px;
-  background: linear-gradient(110deg, #182736 10%, #050a0f 89%);
-  border: 1px solid #304451;
+  background: linear-gradient(110deg, #24262a 10%, #0a0b0d 89%);
+  border: 1px solid #3f4146;
   box-shadow: var(--v8-well);
 }
 .film-lens strong {
@@ -1107,7 +1107,7 @@ dialog.director-portal {
 .film-lens strong small {
   font-size: 20px;
   letter-spacing: -0.04em;
-  color: #aec7d3;
+  color: #bfc2c8;
 }
 .film-lens > small {
   font: 500 12px/1.2 var(--mono);
@@ -1125,8 +1125,8 @@ dialog.director-portal {
   rotate: var(--angle);
   display: grid;
   place-items: center;
-  border: 1px solid #405767;
-  background: repeating-conic-gradient(#0b141e 0 1deg, #53636d 1deg 1.7deg, #243c48 1.7deg 4deg);
+  border: 1px solid #515459;
+  background: repeating-conic-gradient(#121418 0 1deg, #5e6065 1deg 1.7deg, #36383d 1.7deg 4deg);
   box-shadow:
     0 4px 23px #0007,
     inset 0 0 6px #000;
@@ -1140,24 +1140,24 @@ dialog.director-portal {
 }
 .lens-sample i {
   width: 87%;
-  border: 2px solid #03080c;
+  border: 2px solid #07080a;
   background:
-    radial-gradient(circle, #2c424c 31%, #20323a00 60%),
-    repeating-conic-gradient(at 50% 50%, #192933 0deg, #384956 42deg, #0a171f 44deg, #182830 45deg);
+    radial-gradient(circle, #3c3f43 31%, #2d2f3400 60%),
+    repeating-conic-gradient(at 50% 50%, #25272c 0deg, #44474b 42deg, #14161a 44deg, #24262a 45deg);
   box-shadow:
-    0 0 0 1.5px #576d7b,
-    inset 0 0 0 3px #344450,
-    inset 0 0 0 9px #101b27,
+    0 0 0 1.5px #676a6f,
+    inset 0 0 0 3px #3f4246,
+    inset 0 0 0 9px #191b1f,
     inset 0 0 17px 14px #0009;
 }
 .lens-sample b {
   width: calc(18% + var(--iris) * 42%);
-  border: 2px solid #536875;
-  box-shadow: 0 0 0 3px #0c1a22;
+  border: 2px solid #62656a;
+  box-shadow: 0 0 0 3px #17191d;
   background:
     radial-gradient(circle at 34% 24%, #bbf6ffbd, transparent 13%),
-    radial-gradient(circle at 69% 72%, #a36d46aa 1%, transparent 25%),
-    radial-gradient(circle at 50% 60%, #01070d 32%, #132b38 55%, #236563 71%, #3a5e64 87%);
+    radial-gradient(circle at 69% 72%, #a76b48aa 1%, transparent 25%),
+    radial-gradient(circle at 50% 60%, #06070a 32%, #26282d 55%, #236563 71%, #55575c 87%);
 }
 .film-feeds {
   display: grid;
@@ -1170,7 +1170,7 @@ dialog.director-portal {
   text-align: left;
   gap: 10px;
   border: 1px solid var(--fd-line);
-  background: #15232e;
+  background: #202226;
   border-radius: 10px;
   box-shadow: var(--v8-key);
 }
@@ -1186,7 +1186,7 @@ dialog.director-portal {
 .film-file[data-preview="true"] {
   border-color: #428578;
   color: #a5f6e8;
-  background: #163331;
+  background: #2b2e32;
 }
 .film-file {
   padding: 10px 7px 10px 13px;
@@ -1202,8 +1202,8 @@ dialog.director-portal {
 }
 .film-file button:last-child {
   min-width: 42px;
-  background: #243542;
-  border: 1px solid #3c5261;
+  background: #303337;
+  border: 1px solid #4c4f54;
 }
 .film-file button span {
   display: grid;
@@ -1214,7 +1214,7 @@ dialog.director-portal {
   font: 600 14px/1.35 var(--sans);
 }
 .film-file button small {
-  color: #acc7cf;
+  color: #bec2c7;
   font: 500 12px/1.28 var(--mono);
 }
 .film-empty {
@@ -1225,7 +1225,7 @@ dialog.director-portal {
   color: var(--fd-lamp);
   align-items: center;
   text-align: center;
-  background: linear-gradient(150deg, #20323f88, #0a151b89);
+  background: linear-gradient(150deg, #2d303488, #13151789);
   border: 1px solid var(--fd-line);
   border-radius: 12px;
 }
@@ -1243,7 +1243,7 @@ dialog.director-portal {
   width: max-content;
   max-width: calc(100% - 24px);
   padding: 12px 17px;
-  background: #122c2dea;
+  background: #25282cea;
   border: 1px solid #396c67;
   border-radius: 11px;
   box-shadow: 0 9px 30px #0006;
@@ -1257,7 +1257,7 @@ dialog.director-portal {
 .film-toast[data-error="true"] {
   background: #382329f7;
   color: #ffd7cd;
-  border-color: #8b5c55;
+  border-color: #8b5d4c;
 }
 .film-toast button {
   pointer-events: auto;
@@ -1277,8 +1277,8 @@ dialog.director-portal {
       .film-feeds
     )
     button:hover:not(:disabled, [aria-pressed="true"]) {
-    background-color: #293d4a;
-    color: #f1f8fd;
+    background-color: #383a3f;
+    color: #f6f7f9;
   }
   .director-portal :is(.film-moves, .film-shots) button:hover:not(:disabled) img {
     filter: brightness(1.18) saturate(1.08);
@@ -1812,7 +1812,7 @@ dialog.director-portal {
   padding-inline: 14px;
 }
 .film-bar-tools .film-expand[aria-pressed="true"] {
-  background: #173938;
+  background: #303337;
   border-color: #377875;
   color: #affff0;
 }
@@ -1952,11 +1952,11 @@ dialog.director-portal {
 .director-portal[data-solo="true"] .film-left {
   grid-area: 1/1;
   border: 0;
-  background: #080d13;
+  background: #0d0e10;
   border-radius: 5px;
 }
 .director-portal[data-solo="true"] .film-monitor {
-  background: #080d13;
+  background: #0d0e10;
 }
 .director-portal[data-solo="true"] .film-settings,
 .director-portal[data-solo="true"]
@@ -2078,13 +2078,13 @@ dialog.director-portal {
   flex: none;
   padding: 8px 17px;
   min-height: 56px;
-  background: #14212b;
-  border-top: 1px solid #29404f;
+  background: #1e2024;
+  border-top: 1px solid #3a3d41;
 }
 .film-player > button {
   flex: none;
   min-width: 41px;
-  background: #243947;
+  background: #34363b;
   box-shadow: var(--v8-key);
 }
 .film-player [data-player="mute"] {
@@ -2097,7 +2097,7 @@ dialog.director-portal {
 }
 .film-player input[type="range"] {
   --view: 0%;
-  background: linear-gradient(to right, #79dccd var(--view), #40525f var(--view)) center/100% 4px
+  background: linear-gradient(to right, #79dccd var(--view), #4d4f54 var(--view)) center/100% 4px
     no-repeat;
   min-width: 0;
   flex: 1;
@@ -2111,8 +2111,8 @@ dialog.director-portal {
   appearance: none;
   width: 15px;
   height: 15px;
-  border: 2px solid #d5fff7;
-  box-shadow: 0 1px 5px #071923;
+  border: 2px solid #f1f5fa;
+  box-shadow: 0 1px 5px #16181c;
   border-radius: 50%;
   background: #6fe1cd;
 }
@@ -2124,7 +2124,7 @@ dialog.director-portal {
 }
 .film-player time {
   font: 500 13px/1.1 var(--mono);
-  color: #dbfff9;
+  color: #f3f6fc;
 }
 .film-player .film-back {
   padding: 0;
@@ -2197,8 +2197,8 @@ dialog.director-portal {
 }
 .director-portal .film-place {
   background: transparent;
-  border: 1px solid #dbf1ff8f;
-  box-shadow: 0 1px 6px #02142440;
+  border: 1px solid #eaedf38f;
+  box-shadow: 0 1px 6px #12141840;
   transition:
     border-color 0.15s,
     background 0.15s;
@@ -2208,8 +2208,8 @@ dialog.director-portal {
   align-self: start;
   justify-self: end;
   pointer-events: none;
-  color: #e9f7fd;
-  background: #0b151fdb;
+  color: #f2f4f8;
+  background: #131519db;
   border-radius: 0 3px 0 5px;
   padding: 3px;
   box-sizing: content-box;
@@ -2217,14 +2217,14 @@ dialog.director-portal {
 }
 .director-portal .film-place[data-flying="true"] {
   cursor: grabbing;
-  background: #0b141e70;
+  background: #12141870;
 }
 .director-portal .film-place[data-flying="true"] svg {
   opacity: 0;
 }
 .director-portal .film-place:hover,
 .director-portal .film-place:focus-visible {
-  border-color: #ffa26d;
+  border-color: #ffa06c;
 }
 .film-drop {
   pointer-events: none;

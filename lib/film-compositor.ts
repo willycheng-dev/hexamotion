@@ -98,7 +98,7 @@ function strokes(c: C, x: number, y: number, k: FilmSample) {
   c.save();
   c.translate(x, y);
   c.fillStyle = "#e5f3f7";
-  c.font = "500 13px Plex,monospace";
+  c.font = "500 13px HexaMono,monospace";
   c.textAlign = "right";
   c.fillText("HX-06", 82, 12);
   for (let i = 0; i < 6; i++) {
@@ -127,7 +127,7 @@ function plot(c: C, values: number[], x: number, y: number, w: number, label: st
   c.font = '500 14px "Segoe UI","Microsoft JhengHei",sans-serif';
   c.fillText(label, 0, 0, w * 0.4);
   c.fillStyle = "#a4c7d9";
-  c.font = "500 13px Plex,monospace";
+  c.font = "500 13px HexaMono,monospace";
   c.textAlign = "right";
   c.fillText("0–" + limit + " mm  ·  5 s", w, 0, w * 0.5);
   c.strokeStyle = "#4563769c";
@@ -220,7 +220,7 @@ function artwork(c: C, gate: Gate, k: FilmSample) {
   c.font = '600 20px "Segoe UI","Microsoft JhengHei",sans-serif';
   c.fillStyle = "#f2f9fa";
   c.fillText(title, headerX, headerY + 54, mirror ? 189 : Math.min(345, w - lead - 2 * margin));
-  c.font = "500 16px Plex,monospace";
+  c.font = "500 16px HexaMono,monospace";
   if (!gate.inset) {
     c.textAlign = "right";
     c.fillStyle = "#eaf6fa";
@@ -238,7 +238,7 @@ function artwork(c: C, gate: Gate, k: FilmSample) {
     c.fillStyle = "#f0f8fb";
     c.font = '500 16px "Segoe UI","Microsoft JhengHei",sans-serif';
     c.fillText(label, x + 15, h - margin - 36, cell - 30);
-    c.font = "500 26px Plex,monospace";
+    c.font = "500 26px HexaMono,monospace";
     c.fillText(value, x + 14, h - margin - 2, cell - 28);
   });
   if (k.tracking?.length) {

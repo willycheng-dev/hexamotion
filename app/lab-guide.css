@@ -17,7 +17,7 @@
 .guide-number small {
   font: 500 17px var(--mono);
   letter-spacing: 0;
-  color: #8daabb;
+  color: #a2a5ab;
 }
 .guide-text {
   min-height: 198px;
@@ -42,7 +42,7 @@
 .guide-text p {
   font-size: 16px;
   margin-top: 11px;
-  color: #bdcdd8;
+  color: #c8cacf;
   line-height: 1.75;
   text-wrap: pretty;
 }
@@ -76,7 +76,7 @@
   width: 25px;
   height: 4px;
   border-radius: 3px;
-  background: #3c5262;
+  background: #4c4f54;
 }
 .guide-pages button[aria-pressed="true"] i {
   background: var(--v8-hot);
@@ -106,7 +106,7 @@
 .guide-info p {
   font-size: 15px;
   line-height: 1.7;
-  color: #b8cbd9;
+  color: #c5c8ce;
 }
 .guide-info p + .lab-title {
   margin-top: 13px;
@@ -117,15 +117,15 @@
 .guide-shortcuts > div {
   font-size: 14px;
   gap: 16px;
-  color: #bfced9;
+  color: #c9ccd0;
 }
 .guide-shortcuts kbd {
   min-width: 95px;
   text-align: center;
-  background: #24333f;
-  border: 1px solid #3d5161;
+  background: #2f3136;
+  border: 1px solid #4c4e53;
   box-shadow: var(--v8-key);
-  color: #e8f5fc;
+  color: #f1f3f6;
   border-radius: 7px;
   padding: 7px 9px;
   white-space: nowrap;

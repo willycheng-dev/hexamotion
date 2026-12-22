@@ -2,7 +2,7 @@ import { Aperture, Check, ChevronDown, Scan } from "lucide-react";
 import { pulse } from "../lib/render-profile";
 import { Flyout } from "./console-elements";
 
-const payloadName: Record<string, string> = {
+export const payloadName: Record<string, string> = {
   flight: "飛行座椅",
   driving: "賽車桶椅",
   cinema: "影院座椅",
@@ -17,7 +17,7 @@ const payloadName: Record<string, string> = {
   seismic: "振動試驗架",
   vibration: "振動試件",
 };
-const views = {
+export const views = {
   payload: "隨台近拍",
   orbit: "斜視",
   top: "俯視",
@@ -29,7 +29,7 @@ const views = {
   board: "台面特寫",
   ball: "球體",
 } as const;
-const studio = ["orbit", "top", "front", "side", "actuator", "cinematic"] as const;
+export const studioViews = ["orbit", "top", "front", "side", "actuator", "cinematic"] as const;
 const bench = [
   "orbit",
   "top",
@@ -91,7 +91,7 @@ export function RigCameras({ selected, choose, extended, scene }: Options) {
           )}
         </button>
       )}
-      {(extended ? bench : studio).map((key) => (
+      {(extended ? bench : studioViews).map((key) => (
         <button
           type="button"
           key={key}

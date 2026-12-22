@@ -72,13 +72,13 @@ function CourseMap({
           key={i}
           transform={"translate(" + pos(h) + ")"}
           d="M-14-14l28 28m0-28l-28 28"
-          stroke="#ffc1b1"
+          stroke="#ffc2a9"
           strokeWidth={5}
         />
       ))}
-      {walls(MAZE_BOUNDARY, "rim", "#637689")}
-      {walls(m.walls, "wall", "#bfd4de")}
-      {walls(m.gates ?? [], "gate", "#ffa161")}
+      {walls(MAZE_BOUNDARY, "rim", "#717479")}
+      {walls(m.walls, "wall", "#cdd0d6")}
+      {walls(m.gates ?? [], "gate", "#ff9d63")}
       {[...m.checkpoints, m.goal].map(
         (p, i) =>
           i !== stage && (
@@ -88,7 +88,7 @@ function CourseMap({
               ) : i < stage ? (
                 <path stroke="#70dcc5" strokeWidth={6} d="M-11 0l8 9 15-19" />
               ) : (
-                <circle r={10} strokeWidth={5} stroke="#8495a3" />
+                <circle r={10} strokeWidth={5} stroke="#909398" />
               )}
             </g>
           ),
@@ -141,13 +141,13 @@ export function OrbitMap({ b, route = false }: { b: Bench; route?: boolean }) {
       data-track={mode}
       viewBox={[-view, -view, 2 * view, 2 * view].join(" ")}
       fill="none"
-      stroke="#384956"
+      stroke="#44474b"
       strokeWidth="2"
     >
       <defs>
         <radialGradient id={uid + "bed"}>
-          <stop stopColor="#1b303c" />
-          <stop offset="1" stopColor="#0a131a" />
+          <stop stopColor="#2b2d32" />
+          <stop offset="1" stopColor="#111316" />
         </radialGradient>
         <clipPath id={uid}>
           {maze ? <rect x={-205} y={-205} width={410} height={410} /> : <circle r={r + 11} />}
@@ -159,24 +159,24 @@ export function OrbitMap({ b, route = false }: { b: Bench; route?: boolean }) {
         <>
           <polygon
             points={outline}
-            stroke="#638599"
+            stroke="#7d8085"
             strokeWidth={4}
             strokeLinejoin="round"
             fill={"url(#" + uid + "bed)"}
           />
-          <path d={ticks} strokeWidth={4} stroke="#597586" />
-          <circle r={edge - 19} stroke="#344953" strokeWidth={3} />
+          <path d={ticks} strokeWidth={4} stroke="#6e7176" />
+          <circle r={edge - 19} stroke="#43464a" strokeWidth={3} />
           <circle r={edge * 0.65} strokeDasharray="10 8" />
           <circle r={edge * 0.32} strokeDasharray="6 8" />
-          <path d={"M-11 " + (-r + 32) + "l11-17 11 17z"} stroke="none" fill="#d5e6ed" />
+          <path d={"M-11 " + (-r + 32) + "l11-17 11 17z"} stroke="none" fill="#e0e3e7" />
         </>
       )}
       <path
         d={"M-" + edge + " 0h" + edge * 2 + " M0 -" + edge + "v" + edge * 2}
-        stroke="#364c5c"
+        stroke="#46494e"
         strokeWidth={3}
       />
-      {!maze && <path d="M-17 0h34 M0 -17v34" stroke="#9fb3c5" strokeWidth="4" />}
+      {!maze && <path d="M-17 0h34 M0 -17v34" stroke="#adb0b6" strokeWidth="4" />}
       <g clipPath={"url(#" + uid + ")"}>
         {maze && <CourseMap maze={maze} stage={f.checkpoint} offsets={f.gateOffsets} />}
         {circle && (
@@ -207,13 +207,13 @@ export function OrbitMap({ b, route = false }: { b: Bench; route?: boolean }) {
         {aim && (
           <g
             transform={"translate(" + pos(aim) + ")"}
-            stroke={f.gameTarget ? "#60f5d1" : "#ffc79a"}
+            stroke={f.gameTarget ? "#60f5d1" : "#ffc49d"}
             strokeWidth="5"
             data-part="target"
           >
             <circle
               r={f.gameTarget ? f.gameTarget.radius * 1000 : 15}
-              fill={f.gameTarget ? "#60f5d1" : "#ffc79a"}
+              fill={f.gameTarget ? "#60f5d1" : "#ffc49d"}
               fillOpacity=".22"
             />
             <path d="M-38 0h14 m48 0h14 M0 -38v14 m0 48v14" />

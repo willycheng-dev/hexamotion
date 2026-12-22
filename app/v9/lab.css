@@ -1,0 +1,397 @@
+/* Playground and Engineering. Loaded with the lab, after the shared V9 sheet.
+   Play gives the picture the room; Engineering gives the numbers the room. */
+.hx-bench {
+  background: var(--g-base);
+}
+
+/* ---- Frames -------------------------------------------------------------- */
+.hx-bench :is(.hx-screen, .ee-rack, .hx-tray, div.scope) {
+  border: 0;
+  border-radius: var(--r-4);
+  background: linear-gradient(#17181b, #121316);
+  box-shadow:
+    inset 0 0 0 1px #ffffff0d,
+    inset 0 1px 0 #ffffff17,
+    0 0 0 1px #00000059;
+}
+.hx-bench .hx-screen {
+  background: var(--g-void);
+}
+.hx-bench .hx-visor {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.hx-bench :is(.ee-quick, .hx-hint, .hx-review) {
+  border-top: 1px solid var(--rule);
+  background: var(--g-panel);
+}
+.hx-bench .ee-grip > span {
+  background: #ffffff2e;
+  border-radius: 9px;
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+.hx-bench .ee-grip:is(:hover, :focus-visible, :active) > span {
+  background: var(--hot);
+}
+
+@media (min-width: 900px) and (min-height: 600px) {
+  /* The picture runs under its own title row, as in the scene workspace. */
+  .hx-bench .hx-screen:not([data-stage="replay"], [data-stage="review"]) {
+    > .hx-visor {
+      position: relative;
+      z-index: 6;
+      margin-bottom: -50px;
+      pointer-events: none;
+    }
+    > .hx-visor :is(button, a, input, [role="group"]) {
+      pointer-events: auto;
+    }
+    > .hx-render::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 80px;
+      z-index: 2;
+      background: linear-gradient(#08090ab8, #08090a5c 45%, transparent);
+      pointer-events: none;
+    }
+    :is(.ee-serial, .hx-legend) {
+      top: 64px;
+    }
+  }
+}
+
+/* ---- Keys ---------------------------------------------------------------- */
+.hx-bench button.hx-brake {
+  border: 0;
+  border-radius: var(--r-2);
+  background: linear-gradient(#c8323b, #a8242e);
+  color: #fff;
+}
+.hx-bench button.hx-brake:hover {
+  background: linear-gradient(#d63d46, #b32b35);
+}
+.hx-bench button.hx-brake.engaged {
+  background: #fff;
+  color: #a8242e;
+  box-shadow: 0 0 0 3px #ff5b6073;
+}
+:is(.hx-bench, .hx-fly) .hx-key,
+.ee-rack .ee-icon,
+.hx-bench .hx-config,
+.hx-bench .ee-nav .ee-switcher,
+.ee-axis-bottom > button {
+  border: 0;
+  background: var(--face-key);
+  color: var(--ink-1);
+  box-shadow: var(--bevel), var(--lift-1);
+}
+:is(.hx-bench, .hx-fly) .hx-key[aria-pressed="true"] {
+  background: linear-gradient(#3b4047, #2d3136);
+  color: var(--ink-1);
+}
+:is(.hx-bench, .hx-fly) .hx-key[aria-pressed="true"] svg {
+  color: var(--aqua);
+}
+:is(.hx-bench, .hx-fly) .hx-key:disabled {
+  background: #ffffff0a;
+  color: var(--ink-3);
+  box-shadow: none;
+}
+.hx-bench .hx-primary,
+.hx-fly .hx-primary {
+  border: 0;
+  border-radius: 10px;
+  background: var(--face-hot);
+  color: #2a0f00;
+  box-shadow:
+    inset 0 1px 0 #ffffff73,
+    0 1px 2px #0008;
+}
+@media (hover: hover) {
+  :is(.hx-bench, .hx-fly) .hx-key:not(:disabled):hover,
+  .ee-rack .ee-icon:not(:disabled):hover,
+  .hx-bench .hx-config:hover,
+  .hx-bench .ee-nav .ee-switcher:hover,
+  .ee-axis-bottom > button:not(:disabled):hover {
+    background: var(--face-key-hover);
+  }
+  :is(.hx-bench, .hx-fly) .hx-primary:not(:disabled, [aria-pressed="true"]):hover {
+    background: var(--face-hot);
+    filter: brightness(1.07);
+  }
+}
+.hx-bench .ee-quick button {
+  border-color: transparent;
+  color: var(--ink-2);
+}
+.hx-bench .ee-quick [data-op="drop"] {
+  background: none;
+  color: var(--ink-1);
+}
+.hx-bench .ee-quick [data-op="drop"] svg {
+  color: var(--hot);
+}
+.hx-bench .ee-quick [data-op="auto"] {
+  background: none;
+  color: var(--ink-1);
+}
+.hx-bench .ee-quick [data-op="auto"] svg {
+  color: var(--ink-3);
+}
+.hx-bench .ee-quick [data-op="auto"][aria-pressed="true"] {
+  background: var(--aqua-wash);
+  color: var(--aqua);
+}
+.hx-bench .ee-quick [data-op="auto"][aria-pressed="true"] svg {
+  color: var(--aqua);
+}
+.hx-bench .ee-quick .ee-record-menu {
+  background: var(--stop-wash);
+  color: #ffc9cb;
+}
+@media (hover: hover) {
+  .hx-bench .ee-quick button:not(:disabled, [aria-pressed="true"]):hover {
+    background: #ffffff14;
+    box-shadow: none;
+    color: var(--ink-1);
+  }
+}
+
+/* ---- Selection groups ---------------------------------------------------- */
+.hx-bench .ee-tabs {
+  background: none;
+  border-bottom: 1px solid var(--rule);
+  box-shadow: none;
+  --glide-r: 9px;
+  --glide-face: linear-gradient(#31353a, #26292e);
+}
+.hx-bench .ee-tabs button,
+.hx-bench .ee-tabs button[aria-pressed="true"] {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-3);
+  transition: color var(--t-select) var(--ease-out);
+}
+.hx-bench .ee-tabs button svg {
+  color: inherit;
+}
+.hx-bench .ee-tabs button[aria-pressed="true"] {
+  color: var(--ink-1);
+}
+.hx-bench .ee-drives .ee-tabs button[aria-pressed="true"] svg {
+  color: var(--hot);
+}
+.hx-bench .ee-monitors .ee-tabs button[aria-pressed="true"] svg {
+  color: var(--aqua);
+}
+.hx-bench .hx-activities,
+.hx-bench .hx-hand-modes,
+.ee-strip,
+.sensor-switch {
+  border: 0;
+  background: #0a0b0c;
+  box-shadow: var(--well);
+  --glide-face: linear-gradient(#383c42, #2c2f34);
+}
+.hx-bench .hx-activities button[aria-pressed="true"],
+.hx-bench .hx-hand-modes button[aria-pressed="true"] {
+  background: none;
+  box-shadow: none;
+  color: var(--ink-1);
+}
+:is(.hx-activities, .hx-hand-modes) button[aria-pressed="true"] svg {
+  color: var(--hot);
+}
+.hx-activities {
+  --glide-r: 9px;
+}
+
+/* ---- Dial: the one slider of the workshop -------------------------------- */
+.ee-entry input,
+.bench-scrub .scrub-value input {
+  border: 0;
+  background: #0a0b0c;
+  color: var(--ink-1);
+  box-shadow: var(--well);
+  transition: box-shadow var(--t-hover) var(--ease-out);
+}
+.ee-entry input:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 2px #00000080,
+    inset 0 0 0 1px #ffffff2e;
+}
+.ee-entry input:focus {
+  box-shadow:
+    var(--well),
+    0 0 0 2px #ff80388c;
+  outline: 0;
+}
+.ee-actual {
+  color: var(--aqua);
+}
+.ee-nudge {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-3);
+}
+.ee-nudge:not(:disabled):is(:hover, :active) {
+  background: #ffffff17;
+  color: var(--ink-1);
+}
+.ee-scale > span {
+  background: linear-gradient(
+    to right,
+    #303339 var(--a),
+    var(--ink) var(--a) var(--b),
+    #303339 var(--b)
+  );
+}
+.ee-scale > span > i:first-child {
+  background: repeating-linear-gradient(90deg, #62666e 0 1px, transparent 1px 5%);
+  opacity: 0.55;
+  transition: opacity var(--t-hover) var(--ease-out);
+}
+.ee-dial:is(:hover, :focus-within) .ee-scale > span > i:first-child {
+  opacity: 1;
+}
+.ee-scale > span > b {
+  background: var(--aqua);
+  filter: none;
+}
+.ee-slide::-webkit-slider-thumb {
+  /* Turned steel with an orange index: the hand moves the target. */
+  width: 16px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background:
+    linear-gradient(90deg, transparent 6px, #e8641c 6px 10px, transparent 10px),
+    linear-gradient(90deg, #a3a8b0, #eceef1 30% 70%, #9a9fa8);
+  box-shadow:
+    inset 0 1px 0 #fffc,
+    0 0 0 1px #0009,
+    0 2px 5px #000a;
+  transition:
+    scale var(--t-micro) var(--ease-out),
+    box-shadow var(--t-micro) var(--ease-out);
+}
+.ee-slide::-moz-range-thumb {
+  width: 16px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #b9bdc4 6px, #e8641c 6px 10px, #b9bdc4 10px);
+}
+.ee-slide:hover::-webkit-slider-thumb {
+  scale: 1.08;
+}
+.ee-scale input:active::-webkit-slider-thumb {
+  scale: 1.14;
+  box-shadow:
+    inset 0 1px 0 #fffc,
+    0 0 0 1px #0009,
+    0 0 0 5px #ff803833,
+    0 3px 8px #000c;
+}
+.ee-slide:disabled::-webkit-slider-thumb {
+  filter: grayscale(1) brightness(0.55);
+}
+.ee-scale input[type="range"].ee-slide:focus-visible {
+  outline: 2px solid var(--hot-ink);
+  outline-offset: -1px;
+}
+.ee-scale > span > .ee-bubble {
+  position: absolute;
+  z-index: 5;
+  bottom: 17px;
+  left: var(--at);
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #f3f4f6;
+  color: #17181b;
+  font: 600 12px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px #0009;
+  opacity: 0;
+  translate: -50% 4px;
+  scale: 0.94;
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--t-micro) var(--ease-out),
+    translate var(--t-micro) var(--ease-out),
+    scale var(--t-micro) var(--ease-out);
+}
+.ee-scale:has(input:is(:active, :focus-visible)) .ee-bubble {
+  opacity: 1;
+  translate: -50% 0;
+  scale: 1;
+}
+.ee-bubble small {
+  margin-left: 4px;
+  color: #6a6f78;
+  font: 500 10.5px/1 var(--mono);
+}
+.ee-bubble[data-fine="true"] small {
+  color: #b8430a;
+}
+:where(.hx-bench, .console-fly, .lab-dialog, .director-portal)
+  input[type="range"].hx-range::-webkit-slider-thumb {
+  border: 0;
+  border-radius: 5px;
+  width: 16px;
+  height: 20px;
+  background:
+    linear-gradient(90deg, transparent 6px, #e8641c 6px 10px, transparent 10px),
+    linear-gradient(90deg, #a3a8b0, #eceef1 30% 70%, #9a9fa8);
+  box-shadow:
+    inset 0 1px 0 #fffc,
+    0 0 0 1px #0009,
+    0 2px 5px #000a;
+}
+
+/* ---- Instruments --------------------------------------------------------- */
+div.scope .scope-mast,
+div.scope .scope-legend,
+div.scope .scope-mapping {
+  box-shadow: none;
+}
+div.scope .scope-plot {
+  border-block: 1px solid var(--rule);
+}
+.ee-tray-head,
+.hx-plate-label .hx-capacity {
+  border: 0;
+  background: #0a0b0c;
+  box-shadow: var(--well);
+}
+.hx-bench :is(.hx-quick, .ee-region-tip) {
+  border: 0;
+  background: #121316e0;
+  backdrop-filter: none;
+  box-shadow:
+    inset 0 0 0 1px #ffffff17,
+    inset 0 1px 0 #ffffff24,
+    var(--lift-1);
+}
+.hx-bench :is(.hx-status > i, .hx-led > i, .hx-state > i) {
+  box-shadow: none;
+}
+
+.hx-visor .rig-tools .open-meter,
+.hx-visor .rig-tools .rig-inline {
+  background: none;
+  box-shadow: none;
+}
+.sensor-switch button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--glide-face);
+  color: var(--ink-1);
+  box-shadow:
+    var(--bevel),
+    0 1px 2px #0006;
+}

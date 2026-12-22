@@ -17,7 +17,7 @@ export function DemoOverlay({ path, step }: { path: ReturnType<typeof lessonPath
     <svg aria-hidden="true" className="lesson-overlay" viewBox="0 0 292 110">
       <line
         opacity={points.length > 1 ? 1 : 0}
-        stroke="#e0fff7"
+        stroke="#f4f7fd"
         strokeDasharray="3 4"
         strokeWidth="1.5"
         x1={points[0].x}
@@ -35,13 +35,13 @@ export function DemoOverlay({ path, step }: { path: ReturnType<typeof lessonPath
               d={strokePath(trail, here)}
               className="lesson-trail"
               fill="none"
-              stroke="#ffb789"
+              stroke="#ffb58a"
               strokeWidth="2.2"
             />
             <g className="lesson-probe" transform={"translate(" + here.x + " " + here.y + ")"}>
-              <circle r="14" fill="#0f1b29b0" stroke="#ffc69a" strokeWidth="1.4" />
+              <circle r="14" fill="#191b1fb0" stroke="#ffc39d" strokeWidth="1.4" />
               <circle r="9.5" fill="none" stroke="#ffdfc3" strokeDasharray="1 2" />
-              <circle r="5.4" fill="#ff985b" stroke="#fff" />
+              <circle r="5.4" fill="#ff955a" stroke="#fff" />
             </g>
           </g>
         );
@@ -78,7 +78,12 @@ export function PracticeTouch({
   );
 }
 export type Exercise = "launch" | "push";
-export type Impact = { value: number; count: number; aiming: boolean; miss?: boolean };
+export type Impact = {
+  value: number;
+  count: number;
+  aiming: boolean;
+  miss?: boolean;
+};
 export const blankHit = (): Impact => ({ value: 0, count: 0, aiming: false });
 export function PracticeImpact({
   rig,
@@ -94,7 +99,12 @@ export function PracticeImpact({
   onHit: React.Dispatch<React.SetStateAction<Impact>>;
 }) {
   const surface = useRef<HTMLDivElement>(null);
-  const [line, draw] = useState<{ x: number; y: number; ex: number; ey: number } | null>(null);
+  const [line, draw] = useState<{
+    x: number;
+    y: number;
+    ex: number;
+    ey: number;
+  } | null>(null);
   const [miss, fail] = useState(false);
   const [message, read] = useState("");
   const demo = useRef<() => void>(() => {});
@@ -153,7 +163,12 @@ export function PracticeImpact({
         demo.current = () => {};
       };
     }
-    let pin: { x: number; y: number; id: number; start: { x: number; y: number } } | null = null;
+    let pin: {
+      x: number;
+      y: number;
+      id: number;
+      start: { x: number; y: number };
+    } | null = null;
     const preview = (e: PointerEvent) => {
       if (!pin || e.pointerId !== pin.id) return;
       const shot = rig.castAt(pin, pin.start, e, node);

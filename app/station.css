@@ -2,7 +2,7 @@
   --station-bar: 60px;
   --station-inset: env(safe-area-inset-top, 0px);
   --station-occupied: calc(var(--station-bar) + var(--station-inset));
-  background: #121617;
+  background: #161617;
   color: #eef1ea;
   min-height: 100dvh;
 }
@@ -14,9 +14,9 @@
   box-sizing: border-box;
   padding: var(--station-inset) max(12px, env(safe-area-inset-right)) 0
     max(12px, env(safe-area-inset-left));
-  background: #171d1e;
+  background: #1c1d1e;
   color: #e7eee8;
-  border-bottom: 1px solid #38423e;
+  border-bottom: 1px solid #3e3f42;
   font:
     600 14px/1.1 system-ui,
     "Microsoft JhengHei",
@@ -54,7 +54,7 @@
 }
 .station-topbar a:focus-visible,
 .station-topbar button:focus-visible {
-  outline: 2px solid #ffae87;
+  outline: 2px solid #ffad84;
   outline-offset: -2px;
 }
 .station-brand {
@@ -74,7 +74,7 @@
   letter-spacing: 0.025em;
 }
 .station-brand b span {
-  color: #ffa17b;
+  color: #ffa174;
 }
 .station-tabs {
   display: flex;
@@ -85,11 +85,11 @@
 .station-tabs a {
   position: relative;
   padding: 0 clamp(10px, 1.9vw, 23px);
-  color: #bdc9c3;
+  color: #c4c6c9;
   white-space: nowrap;
 }
 .station-tabs a[aria-current="page"] {
-  color: #ffb18e;
+  color: #ffb08a;
   background: #332b27;
 }
 .station-tabs a[aria-current="page"]::after {
@@ -99,18 +99,18 @@
   height: 2px;
   left: 18%;
   right: 18%;
-  background: #ff9768;
+  background: #ff9661;
 }
 .station-topbar .station-doc {
   margin-left: auto;
   min-width: 44px;
-  color: #c7d6cc;
+  color: #cfd2d6;
 }
 @media (hover: hover) {
   .station-topbar a:hover,
   .station-topbar button:hover {
     color: #fff;
-    background: #303636;
+    background: #343536;
   }
 }
 .station-topbar :is(a, button) {
@@ -118,9 +118,9 @@
 }
 .station-app .station-topbar [data-hx-contact] {
   box-shadow:
-    inset 0 0 0 1px #ff9e6338,
-    inset 0 0 0 60px #ff9e631c;
-  color: #ffbb91;
+    inset 0 0 0 1px #ff9b6338,
+    inset 0 0 0 60px #ff9b631c;
+  color: #ffb992;
 }
 .station-app .mast-inner {
   min-height: 48px;
@@ -160,7 +160,7 @@
   min-width: 44px;
   flex-shrink: 0;
   margin: 0;
-  color: #b9c6d0;
+  color: #c2c4c8;
 }
 .station-topbar .station-light {
   margin-left: auto;
@@ -170,7 +170,7 @@
   padding: 0 12px;
   min-width: 44px;
   font-size: 13px;
-  color: #ccdae2;
+  color: #d5d8dc;
 }
 .station-language b {
   display: none;
@@ -191,14 +191,14 @@
 }
 .station-tabs a {
   padding: 0 clamp(12px, 1.55vw, 26px);
-  color: #a8b6c1;
+  color: #b1b4b8;
   height: 100%;
   font-weight: 600;
 }
 .station-tabs a[aria-current="page"] {
-  background: linear-gradient(to top, #ff84461a, transparent 90%);
+  background: linear-gradient(to top, #ff823d1a, transparent 90%);
   border-radius: 0;
-  color: #ffac7f;
+  color: #ffaa7d;
 }
 .station-tabs a[aria-current="page"]::after {
   left: 10px;

@@ -53,7 +53,7 @@
 }
 
 :where(#root, .lab-dialog, .lab-select-menu, .console-fly, .director-portal, .gx-recovery) button {
-  -webkit-tap-highlight-color: rgba(255, 165, 102, 0.12);
+  -webkit-tap-highlight-color: rgba(255, 161, 105, 0.12);
 }
 /* Opt in static command rows only. A contact can traverse these controls
    without turning into page scrolling. Other surfaces own their gestures. */
@@ -87,7 +87,7 @@
   outline: none !important;
 }
 button[data-hx-read]:not(:disabled) {
-  outline: 2px solid #ffb275 !important;
+  outline: 2px solid #ffae79 !important;
   outline-offset: -2px !important;
 }
 .hx-tool-label {
@@ -98,12 +98,12 @@ button[data-hx-read]:not(:disabled) {
   margin: 0;
   padding: 10px 14px 10px 11px;
   box-sizing: border-box;
-  background: #12202cf7;
+  background: #1d1f23f7;
   color: #f6f8fa;
-  border: 1px solid #587284;
+  border: 1px solid #6b6e73;
   border-radius: 11px;
   box-shadow:
-    0 5px 14px #0509125c,
+    0 5px 14px #090a0d5c,
     inset 0 1px #ffffff0b;
   width: max-content;
   min-height: 44px;
@@ -122,7 +122,7 @@ button[data-hx-read]:not(:disabled) {
 }
 .hx-tool-label > svg {
   flex: none;
-  color: #ffad71;
+  color: #ffa974;
   display: block;
   width: 21px;
   height: 21px;

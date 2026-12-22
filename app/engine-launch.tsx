@@ -236,11 +236,11 @@ export function FlightMap({ b }: { b: Engine }) {
       >
         <defs>
           <radialGradient id={id + "floor"}>
-            <stop stopColor="#203441" />
-            <stop offset="1" stopColor="#101b23" />
+            <stop stopColor="#2f3136" />
+            <stop offset="1" stopColor="#191b1e" />
           </radialGradient>
           <pattern width={16} height={16} id={id + "pattern"} patternUnits="userSpaceOnUse">
-            <path d="M0 16V0H16" stroke="#7697ab" strokeWidth=".5" fill="none" />
+            <path d="M0 16V0H16" stroke="#8f9297" strokeWidth=".5" fill="none" />
           </pattern>
           <marker
             id={id + "arrow"}
@@ -250,20 +250,20 @@ export function FlightMap({ b }: { b: Engine }) {
             refX="5"
             refY="3"
           >
-            <path d="M0 0L6 3 0 6 2 3z" fill="#ff9a57" />
+            <path d="M0 0L6 3 0 6 2 3z" fill="#ff9758" />
           </marker>
         </defs>
-        <circle r={117} fill="#091016" stroke="#39515f" />
+        <circle r={117} fill="#0f1013" stroke="#4b4d52" />
         <circle r={107} fill={"url(#" + id + "floor)"} />
         <polygon
           points={Array.from({ length: 6 }, (_, i) =>
             [100 * Math.sin((i * Math.PI) / 3), 100 * Math.cos((i * Math.PI) / 3)].join(","),
           ).join(" ")}
-          stroke="#617588"
+          stroke="#707378"
           strokeWidth="1.8"
           fill={"url(#" + id + "pattern)"}
         />
-        <g stroke="#527180" fill="none">
+        <g stroke="#696c71" fill="none">
           <circle r={75} />
           <circle r={50} />
           <circle r={25} />
@@ -273,29 +273,29 @@ export function FlightMap({ b }: { b: Engine }) {
           <path
             key={n}
             d={n % 3 ? "M0 109V112" : "M0 106V114"}
-            stroke={n % 9 ? "#788d9f" : "#ff995e"}
+            stroke={n % 9 ? "#878a8f" : "#ff975c"}
             transform={"rotate(" + n * 5 + ")"}
           />
         ))}
-        <text x="85" y="-5" fill="#a5bfd3" fontSize="10">
+        <text x="85" y="-5" fill="#b8bbc1" fontSize="10">
           X
         </text>
-        <text x="6" y="-84" fill="#a5bfd3" fontSize="10">
+        <text x="6" y="-84" fill="#b8bbc1" fontSize="10">
           Y
         </text>
-        <circle r={3} fill="#dff8ff" />
+        <circle r={3} fill="#f0f3f9" />
         {config.speed > 0.001 && (
           <path
             d={"M" + x + " " + y + "L" + arrowX + " " + arrowY}
-            stroke="#ff9a57"
+            stroke="#ff9758"
             strokeWidth="2.5"
             markerEnd={"url(#" + id + "arrow)"}
           />
         )}
         <path d={path} stroke="#72efcf" strokeWidth="2.4" strokeDasharray="4 3" fill="none" />
-        {spot && <circle cx={tx} cy={ty} r="9" stroke="#72efcf" fill="#16382f" strokeWidth="2" />}
+        {spot && <circle cx={tx} cy={ty} r="9" stroke="#72efcf" fill="#2f3135" strokeWidth="2" />}
         <circle cx={x} cy={y} r="11" stroke="#ffb752" fill="none" />
-        <circle cx={x} cy={y} r="6" fill="#ff9058" stroke="white" strokeWidth="1.4" />
+        <circle cx={x} cy={y} r="6" fill="#ff8e52" stroke="white" strokeWidth="1.4" />
       </svg>
       <div className="ee-flight-side">
         <Strip

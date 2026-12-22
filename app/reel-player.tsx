@@ -16,7 +16,8 @@ import {
 import { APPLICATIONS } from "../lib/applications";
 import { worldDisplay } from "../lib/worlds/display";
 import type { WorldId } from "../lib/worlds/types";
-import { DragSpeed, Release } from "./direct-motion";
+import { DragSpeed, Release, minimalMotion } from "./direct-motion";
+import { Roll } from "./v9/roll";
 import { worldGuides } from "./world-cue";
 
 type Recording = { samples: number[]; fps: number };
@@ -370,6 +371,24 @@ export function ReelPlayer({ id, ids, enabled, stopped, select, choose }: Player
         }
       }),
   );
+  const ghost = useRef<HTMLImageElement>(null);
+  const shown = useRef(id);
+  const swiped = useRef(false);
+  useLayoutEffect(() => {
+    const before = shown.current;
+    shown.current = id;
+    const arrived = swiped.current;
+    swiped.current = false;
+    // A swipe has already carried the next picture in. Any other route
+    // dissolves from the frame that was on screen.
+    if (before === id || arrived || minimalMotion() || !ghost.current) return;
+    ghost.current.src = imageOf(before);
+    const fade = ghost.current.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 320,
+      easing: "cubic-bezier(.32,.72,0,1)",
+    });
+    return () => fade.cancel();
+  }, [id]);
   const index = ids.indexOf(id);
   const single = ids.length < 2;
   const neighbour = (step: number) => ids[(index + step + ids.length) % ids.length];
@@ -389,7 +408,15 @@ export function ReelPlayer({ id, ids, enabled, stopped, select, choose }: Player
     if (single) return;
     const width = track.current!.clientWidth;
     widthAtStart.current = width;
-    slide.to(-step * width, velocity, () => select(neighbour(step)), 38);
+    slide.to(
+      -step * width,
+      velocity,
+      () => {
+        swiped.current = true;
+        select(neighbour(step));
+      },
+      38,
+    );
   };
   const stop = () => {
     hand.current = null;
@@ -469,6 +496,7 @@ export function ReelPlayer({ id, ids, enabled, stopped, select, choose }: Player
             disablePictureInPicture
             tabIndex={-1}
           />
+          <img ref={ghost} className="ghost-shot" draggable={false} alt="" />
           {!single && (
             <img className="next-shot" draggable={false} src={imageOf(neighbour(1))} alt="" />
           )}
@@ -497,7 +525,9 @@ export function ReelPlayer({ id, ids, enabled, stopped, select, choose }: Player
         <div className="reel-corner">
           <Film size={15} />
           <span>{unavailable ? "靜態預覽" : "動態預覽"}</span>
-          <b>{pad(index + 1)}</b>
+          <b>
+            <Roll value={pad(index + 1)} />
+          </b>
           <i>/</i>
           {pad(ids.length)}
           {!single && (

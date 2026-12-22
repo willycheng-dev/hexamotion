@@ -19,7 +19,15 @@ import "./studio-sheets.css";
 import "./studio-toolkit.css";
 import "./studio-guide.css";
 import "./studio-deck.css";
+import "./v9/index.css";
+import { attachPointerHints } from "./v9/pointer-hints";
 const root = document.getElementById("root")!;
 const detachTouchGuards = attachTouchGuards(root);
-if (import.meta.hot) import.meta.hot.dispose(detachTouchGuards);
+const hints = new AbortController();
+attachPointerHints(document, hints.signal);
+if (import.meta.hot)
+  import.meta.hot.dispose(() => {
+    detachTouchGuards();
+    hints.abort();
+  });
 createRoot(root).render(<Station />);

@@ -35,7 +35,7 @@
 }
 .gesture-lesson .lesson-tools {
   grid-area: keys;
-  background: #080f15;
+  background: #0e0f12;
   border-radius: 12px;
   padding: 3px;
   gap: 3px;
@@ -56,13 +56,13 @@
 }
 .gesture-lesson .lesson-tools button:last-child {
   flex: 0 0 var(--coach-key);
-  background: #263543;
-  border-color: #344858;
-  color: #e2effa;
+  background: #313338;
+  border-color: #43464a;
+  color: #ebedf1;
 }
 .gesture-lesson .lesson-tools button[aria-pressed="true"] {
-  color: #ffc29a;
-  border-color: #864b31;
+  color: #ffc09b;
+  border-color: #874b2d;
   background: linear-gradient(145deg, #573224, #34261f);
   box-shadow: var(--v8-key);
 }
@@ -72,7 +72,7 @@
   min-width: 0;
   min-height: 0;
   isolation: isolate;
-  background: radial-gradient(#1c3042, #080f15);
+  background: radial-gradient(#2c2e33, #0e0f12);
   border-radius: 14px;
   overflow: clip;
   touch-action: none;
@@ -105,7 +105,7 @@
 .lesson-surface .lesson-overlay {
   z-index: 3;
   pointer-events: none;
-  filter: drop-shadow(0 2px 4px #0413218f);
+  filter: drop-shadow(0 2px 4px #1113178f);
 }
 .lesson-surface .lesson-trail {
   filter: drop-shadow(0 0 2px #240b03);
@@ -132,16 +132,16 @@
   gap: 7px;
   padding: 7px 10px;
   border-radius: 7px;
-  background: #08131ed6;
+  background: #111317d6;
   box-shadow:
-    0 1px 4px #07111738,
-    inset 0 0 0 1px #d7effd42;
+    0 1px 4px #0f111438,
+    inset 0 0 0 1px #e8ebf142;
 }
 .lesson-state > i {
   display: block;
   border-radius: 100%;
   background: var(--v8-hot);
-  box-shadow: 0 0 10px #ff8c52aa;
+  box-shadow: 0 0 10px #ff8a4baa;
   width: 6px;
   height: 6px;
 }
@@ -154,7 +154,7 @@
   inset: auto 0 0;
   height: 3px;
   z-index: 5;
-  background: #ff8655;
+  background: #ff8649;
   pointer-events: none;
   transform-origin: left;
 }
@@ -162,7 +162,7 @@
   position: absolute;
   inset: 0;
   z-index: 6;
-  background: #0b1219c4;
+  background: #111215c4;
   color: #ffd9d4;
   display: grid;
   place-items: center;
@@ -179,7 +179,7 @@
   display: grid;
   place-items: center;
   color: var(--v8-aqua);
-  filter: drop-shadow(0 0 4px #0a3135);
+  filter: drop-shadow(0 0 4px #292b30);
 }
 .practice-impact-note {
   top: auto;
@@ -192,7 +192,7 @@
   color: var(--v8-hot-text);
 }
 .practice-line {
-  stroke: #ff9458;
+  stroke: #ff9255;
   stroke-width: 2;
   fill: #36200e9c;
   filter: drop-shadow(0 1px 3px #0005);
@@ -200,7 +200,7 @@
 }
 .practice-line circle:last-child {
   stroke: var(--v8-aqua);
-  fill: #123731a8;
+  fill: #2e3034a8;
 }
 .lesson-output {
   min-width: 0;
@@ -210,7 +210,7 @@
   justify-content: space-between;
   gap: 9px;
   padding: 0 15px;
-  border: 1px solid #2e3c47;
+  border: 1px solid #383a3f;
   border-radius: 9px;
   font: 600 14px/1.25 var(--mono);
   background: var(--v8-port);
@@ -259,7 +259,7 @@
 }
 .coach-heading svg {
   flex: none;
-  color: #ff9962;
+  color: #ff975f;
 }
 .coach-instruction h4 {
   color: #7cebd4;
@@ -276,7 +276,7 @@
 .coach-reminder {
   display: block;
   font-size: 13px;
-  color: #b8c7d3;
+  color: #c2c5ca;
   text-wrap: pretty;
 }
 .coach-instruction small {
@@ -288,9 +288,9 @@
 }
 .coach-goal,
 .coach-art {
-  background: linear-gradient(160deg, #192831, #121d24);
+  background: linear-gradient(160deg, #24262b, #1b1c1f);
   box-shadow: var(--v8-key);
-  border: 1px solid #304350;
+  border: 1px solid #3e4045;
   border-radius: 12px;
   padding: 18px;
   display: flex;
@@ -310,7 +310,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #c1d0da;
+  color: #cbced2;
   font-size: 13px;
   gap: 8px;
   font-variant-numeric: tabular-nums;
@@ -361,13 +361,13 @@
   height: 11px;
   left: var(--now);
   border-radius: 50%;
-  background: #ff9052;
+  background: #ff8e4e;
   border: 2px solid #ffe7d7;
-  box-shadow: 0 0 8px #ffa57897;
+  box-shadow: 0 0 8px #ffa47597;
 }
 [data-stage="demo"] :is(.coach-scale, .coach-mini) > strong {
-  background: #18252d66;
-  border-color: #ffbd90;
+  background: #22242766;
+  border-color: #ffba92;
   box-shadow: none;
 }
 [data-stage="ready"] :is(.coach-scale, .coach-mini) > strong {
@@ -401,7 +401,7 @@
     position: absolute;
     inset: auto 4px 4px;
     height: 1px;
-    background: #688296;
+    background: #7b7e84;
   }
   .coach-mini > i {
     height: 6px;
@@ -420,7 +420,7 @@
 .coach-column .scene-controls {
   margin: 0;
   max-width: 430px;
-  border-color: #3f5566;
+  border-color: #4f5257;
 }
 
 .coach-art {
@@ -445,23 +445,23 @@
   align-items: center;
   padding: 30px 15px 12px;
   gap: 7px;
-  color: #cdf3ea;
-  background: linear-gradient(transparent, #0c141bde 72%);
+  color: #e6e9ef;
+  background: linear-gradient(transparent, #131417de 72%);
   font-size: 13px;
 }
 .gesture-lesson .coach-actions {
   grid-area: actions;
 }
 .gesture-lesson .coach-actions button {
-  background: #21303b;
-  border-color: #344858;
-  color: #dce9f3;
+  background: #2c2e33;
+  border-color: #43464a;
+  color: #e5e7eb;
   font-size: 13px;
   box-shadow: var(--v8-key);
 }
 .gesture-lesson .coach-actions .coach-release {
-  background: #ff945d;
-  border-color: #ffad7f;
+  background: #ff9258;
+  border-color: #ffab7e;
   color: #231911;
 }
 .gesture-lesson .coach-actions .coach-notes {
@@ -481,7 +481,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  color: #cfdeeb;
+  color: #d9dce1;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -509,11 +509,11 @@
   .gesture-lesson
     :is(.coach-actions, .lesson-tools)
     button:hover:not([aria-pressed="true"], :disabled, .coach-release) {
-    background: #314350;
+    background: #3e4145;
     color: white;
   }
   .gesture-lesson .coach-actions .coach-release:hover {
-    background: #ffab79;
+    background: #ffa979;
   }
 }
 

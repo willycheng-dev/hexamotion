@@ -46,7 +46,7 @@ async function writeNotices(output) {
   const header = [
     "HEXAMOTION / Open-source software and asset notices",
     "Project license in LICENSE.txt",
-    "Typeface licenses in type/Barlow-LICENSE.txt and type/Plex-LICENSE.txt",
+    "Typeface licenses in type/Barlow-LICENSE.txt and type/Geist-LICENSE.txt",
     "Stage lighting in stage/credits.txt",
     "Scene assets and additional licenses alongside each credits file",
     ...credits,

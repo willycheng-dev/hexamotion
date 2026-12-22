@@ -395,6 +395,14 @@ function ViewerKeys({ m, player }: { m: Movie; player: Player }) {
     </div>
   );
 }
+/** Whole-second labels, as many as the lane can carry without crowding. */
+const marks = (duration: number) => {
+  const step = duration > 20 ? 10 : duration > 8 ? 5 : duration > 3 ? 2 : 1;
+  const out: number[] = [];
+  for (let t = 0; t <= duration + 1e-6; t += step) out.push(t);
+  return out;
+};
+
 export function FilmMonitor({ m }: { m: Movie }) {
   const { room, gate, props, print, format } = m;
   const player = useRef<HTMLVideoElement>(null);
@@ -605,6 +613,33 @@ function EditTrack({ m }: { m: Movie }) {
             onChange={(e) => m.seek(+e.target.value)}
           />
           <i />
+          <span className="film-spans" aria-hidden="true">
+            {plan.keys.slice(1).map((k, i) => {
+              const from = plan.keys[i].u;
+              return (
+                <span
+                  key={i}
+                  data-now={room.u >= from && room.u <= k.u}
+                  style={{ left: from * 100 + "%", width: (k.u - from) * 100 + "%" }}
+                >
+                  <small>
+                    K{i + 1}–{i + 2}
+                    <b>{((k.u - from) * room.duration).toFixed(1)} s</b>
+                  </small>
+                </span>
+              );
+            })}
+          </span>
+          <span className="film-scale" aria-hidden="true">
+            {marks(room.duration).map((t) => (
+              <small key={t} style={{ left: (t / room.duration) * 100 + "%" }}>
+                {t}s
+              </small>
+            ))}
+          </span>
+          <span className="film-head" aria-hidden="true">
+            <b>{timecode(room.elapsed)}</b>
+          </span>
           {plan.keys.map((k, i) => (
             <button
               key={i}

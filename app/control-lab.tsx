@@ -230,25 +230,25 @@ function Targeting({ b }: { b: Bench }) {
   return (
     <div className="ctl-radar" data-tracking={active} data-detected={valid}>
       <svg viewBox="-62 -62 124 124" aria-label="球體位置" role="img">
-        <circle r="58" fill="#0b171f" stroke="#475d70" />
+        <circle r="58" fill="#15171a" stroke="#585a5f" />
         {[14, 28, 42, 51].map((k) => (
-          <circle key={k} r={k} stroke="#274455" fill="none" />
+          <circle key={k} r={k} stroke="#3e4045" fill="none" />
         ))}
-        <path d="M-55 0H55M0 -55V55" stroke="#4d6e7b" />
+        <path d="M-55 0H55M0 -55V55" stroke="#66686d" />
         <path d="M-7 0h14M0 -7V7" stroke="#7df5d5" strokeWidth="2" />
         {Array.from({ length: 36 }, (_, i) => (
           <path
             d={i % 3 ? "M0 -58v3" : "M0 -58v6"}
             key={i}
-            stroke="#718e97"
+            stroke="#86888e"
             transform={"rotate(" + 10 * i + ")"}
           />
         ))}
         {valid && (
           <>
-            <path d={"M0 0L" + tx + " " + ty} stroke="#ffc895" strokeDasharray="3 2" />
-            <circle cx={tx} cy={ty} r="9" fill="#ffa67733" />
-            <circle cx={tx} cy={ty} r="4" stroke="#ffdbc0" fill="#ff9459" />
+            <path d={"M0 0L" + tx + " " + ty} stroke="#ffc39a" strokeDasharray="3 2" />
+            <circle cx={tx} cy={ty} r="9" fill="#ffa47533" />
+            <circle cx={tx} cy={ty} r="4" stroke="#ffdbc0" fill="#ff9256" />
           </>
         )}
       </svg>

@@ -21,6 +21,7 @@ import { useDirector, type Movie, type RoomProps } from "./director-model";
 import { Controls } from "./director-controls";
 import { saveBlob } from "./save-blob";
 import "./director.css";
+import "./v9/director.css";
 
 function Transport({ m }: { m: Movie }) {
   const { props, room, plan, locked, busy, print, running } = m;

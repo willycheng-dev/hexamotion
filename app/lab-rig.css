@@ -27,7 +27,7 @@
   min-height: 0;
 }
 .ee-dialog :is(.trial-options, .cut-editor, .archive-right, .program-editor, .guide-steps) {
-  background: linear-gradient(155deg, #192632, #121d27 75%);
+  background: linear-gradient(155deg, #232529, #1b1d21 75%);
   border-left: 1px solid var(--lab-rule);
 }
 .lab-monitor {
@@ -52,12 +52,12 @@
   align-items: center;
   position: absolute;
   gap: 8px;
-  color: #eef4f9;
-  max-width: calc(100% - var(--inset)*2);
-  background: #0b141df0;
+  color: #f2f3f5;
+  max-width: calc(100% - var(--inset) * 2);
+  background: #121418f0;
   border: 1px solid #97c5e036;
   border-radius: 8px;
-  box-shadow: 0 3px 12px #02071124;
+  box-shadow: 0 3px 12px #06080b24;
   font: 550 12px/1.25 var(--mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -78,7 +78,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #e2a473;
+  background: #e7a077;
 }
 .lab-monitor[data-live="true"] .lab-monitor-tag i {
   background: var(--v8-aqua);
@@ -93,7 +93,7 @@
 .ee-dialog .lab-monitor-tools button {
   min-width: 38px;
   min-height: 37px;
-  color: #c3d5e1;
+  color: #cfd2d7;
   border-radius: 6px;
 }
 .lab-monitor-tools button svg {
@@ -102,13 +102,13 @@
 }
 .lab-monitor-tools button[aria-pressed="true"] {
   background: #50311f;
-  color: #ffc694;
+  color: #ffc298;
 }
 .trial-time {
   bottom: var(--inset);
   letter-spacing: 0;
   font-size: 13px;
-  color: #acc1d2;
+  color: #bbbec3;
 }
 .trial-time time,
 .trial-time b {
@@ -136,7 +136,7 @@
   flex-direction: column;
   gap: 13px;
   border-top: 1px solid var(--lab-rule);
-  background: #101a22;
+  background: #181a1d;
   padding: var(--lab-pad);
 }
 .trial-track > div:first-child,
@@ -147,12 +147,12 @@
 }
 .trial-track > div:first-child {
   font-size: 13px;
-  color: #bcd1dd;
+  color: #cacdd3;
 }
 .trial-track small {
   margin-left: auto;
   font: 500 12px var(--mono);
-  color: #9ab1c1;
+  color: #aaadb3;
 }
 .trial-track svg {
   color: var(--v8-aqua);
@@ -168,7 +168,7 @@
 .trial-strokes span {
   gap: 7px;
   text-align: left;
-  color: #9db4c4;
+  color: #adb0b6;
   font: 500 12px/1.1 var(--mono);
 }
 .trial-strokes b {
@@ -182,7 +182,7 @@
   height: 13px;
   position: relative;
   display: block;
-  background: #283847;
+  background: #34363b;
   border-radius: 2px;
   overflow: hidden;
   mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
@@ -197,10 +197,10 @@
   background: linear-gradient(90deg, #358e92, #64e6ce);
 }
 .trial-strokes [data-failed="true"] i:before {
-  background: #ff9980;
+  background: #ff9a71;
 }
 .trial-strokes [data-failed="true"] em {
-  color: #ffa99b;
+  color: #ffab8c;
 }
 .trial-buttons {
   display: grid;
@@ -219,12 +219,12 @@
   text-align: left;
   border-radius: 11px;
   min-height: 96px;
-  background: linear-gradient(#21303c, #1a2630);
+  background: linear-gradient(#2c2e33, #232529);
   box-shadow: var(--v8-key);
-  border: 1px solid #384b5b;
+  border: 1px solid #46494d;
   font-weight: 600;
   font-size: 15px;
-  color: #d6e5ed;
+  color: #e0e2e6;
 }
 .trial-buttons button span {
   grid-column: 1/-1;
@@ -236,15 +236,15 @@
 .trial-buttons small {
   grid-area: 1/2;
   font: 550 12px var(--mono);
-  color: #91aabc;
+  color: #a3a6ac;
 }
 .ee-dialog .trial-buttons button[aria-pressed="true"] {
   background: linear-gradient(120deg, #603b28, #39281f);
   color: #ffd8bf;
-  border-color: #b47852;
+  border-color: #b77653;
 }
 .trial-buttons button[aria-pressed="true"] :is(svg, small) {
-  color: #ffad78;
+  color: #ffaa79;
 }
 .trial-about {
   margin: auto 0;
@@ -259,7 +259,7 @@
 }
 .trial-about p {
   font-size: 15px;
-  color: #b6cad8;
+  color: #c4c7cc;
   line-height: 1.7;
 }
 .trial-topline {
@@ -283,7 +283,7 @@
 }
 .trial-id {
   text-align: center;
-  color: #8fa8bd;
+  color: #a1a5aa;
   font: 500 12px/1.3 var(--mono);
   letter-spacing: 0.1em;
 }
@@ -291,7 +291,7 @@
   .ee-dialog .lab-monitor-tools button:hover:not(:disabled),
   .ee-dialog .trial-buttons button:hover:not([aria-pressed="true"]),
   .ee-dialog .guide-pages button:hover {
-    background: #314353;
+    background: #3e4146;
     color: white;
   }
 }
