@@ -32,7 +32,7 @@ export function RigCallouts({ rig, publish, height, length, inspect }: Props) {
       const h = y * depth;
       // Leads change sides vertically near the upper instruments. The plate
       // follows its threaded port and the motor lead always measures A04.
-      const below = h < 130 || (!moving && y < 0.56);
+      const below = h < 146 || (!moving && y < 0.56);
       const fits =
         span >= 0.036 && span <= 0.345 && h >= 65 && h < depth - (below ? 119 : 66) && y < 0.9;
       if (el.hidden === fits) el.hidden = !fits;

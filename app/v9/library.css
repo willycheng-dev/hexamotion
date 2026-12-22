@@ -111,7 +111,9 @@
     var(--well),
     0 0 0 2px #ff80388c;
 }
-.studio-dialog .catalog-search:has(input:focus-visible) {
+.studio-dialog .catalog-search:has(input:focus-visible),
+.studio .studio-dialog .catalog-search input[type="search"]:focus-visible {
+  /* The whole field lights up; a second frame around the text would be noise. */
   outline: 0;
 }
 .catalog-search > svg {
@@ -246,17 +248,15 @@
 .studio[data-compact="false"] .studio-dialog.wide[open] {
   width: min(1300px, calc(100% - 48px));
   height: min(90dvh, 800px, 62vw);
+  --title-row: 64px;
+  grid-template-rows: var(--title-row) minmax(0, 1fr);
   > .sheet-heading {
-    position: absolute;
-    inset: 0 0 auto;
+    position: relative;
     z-index: 6;
-    padding: 14px 16px 14px 24px;
+    height: var(--title-row);
+    padding: 0 16px 0 24px;
     background: none;
     border: 0;
-    pointer-events: none;
-  }
-  > .sheet-heading > * {
-    pointer-events: auto;
   }
   > .sheet-heading .eyebrow {
     display: none;
@@ -267,14 +267,17 @@
     text-shadow: 0 1px 6px #000c;
   }
   > .sheet-body {
-    grid-row: 1 / -1;
+    overflow: visible;
     padding: 0;
   }
   .scene-browser {
+    overflow: visible;
     gap: 0;
     grid-template-columns: minmax(0, 1.72fr) minmax(348px, 1fr);
   }
   .reel {
+    /* The picture alone climbs behind the title row. */
+    margin-top: calc(-1 * var(--title-row));
     border-radius: 0;
     box-shadow:
       1px 0 0 #000,
@@ -308,9 +311,16 @@
     padding-inline: 24px;
   }
   .scene-index {
-    padding: 74px 14px 0;
+    padding: 10px 14px 0;
   }
   .index-note {
     padding-inline: 8px;
+  }
+}
+
+/* The swipe hint gives way before it can touch the previous and next keys. */
+@container projection (max-width: 420px) {
+  .reel-corner em {
+    display: none;
   }
 }

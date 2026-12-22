@@ -231,10 +231,12 @@ dialog.director-portal {
   background: #fff;
   clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%);
 }
-.film-head b {
+.film-time {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 5px);
+  z-index: 5;
+  left: var(--pos);
+  bottom: calc(100% - 5px);
+  pointer-events: none;
   translate: -50% 3px;
   padding: 4px 7px;
   border-radius: 6px;
@@ -246,7 +248,7 @@ dialog.director-portal {
     opacity var(--t-micro) var(--ease-out),
     translate var(--t-micro) var(--ease-out);
 }
-.film-ruler:has(input:is(:active, :focus-visible)) .film-head b {
+.film-ruler:has(input:is(:active, :focus-visible)) .film-time {
   opacity: 1;
   translate: -50% 0;
 }

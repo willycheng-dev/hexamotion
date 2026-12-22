@@ -373,6 +373,60 @@
   }
 }
 
+@container rig (max-width: 524px) {
+  /* The enlarged rig on a phone: the same icons, at thumb size. */
+  .station-app
+    .studio
+    .workspace
+    .viewer.expanded
+    .morph-content
+    > button:not(.bar-leg, .bar-film) {
+    flex: none;
+    justify-content: center;
+    gap: 0;
+    min-width: 40px;
+    padding: 0 6px;
+    > svg {
+      display: block;
+      flex: none;
+      width: 18px;
+      height: 18px;
+    }
+    > span {
+      display: none;
+    }
+    > b {
+      margin-left: 3px;
+      font-size: 12px;
+    }
+  }
+}
+@container rig (max-width: 296px) {
+  .station-app
+    .studio
+    .workspace
+    .viewer.expanded
+    .morph-content
+    > button:not(.bar-leg, .bar-film) {
+    min-width: 33px;
+    padding: 0 3px;
+  }
+}
+
+/* The narrowest phones keep the tools in hand. Camera and overlays also have a
+   key in the title row there, and capture lives in the tools sheet. */
+@container rig (max-width: 372px) {
+  .station-app .morph-bar .bar-more > [data-bar="capture"] {
+    display: none;
+  }
+}
+@container rig (max-width: 330px) {
+  .station-app .morph-bar .bar-more,
+  .station-app .morph-bar > .morph-content > em:last-of-type {
+    display: none;
+  }
+}
+
 /* A command is orange in every scene; what the machine measured is mint. */
 .studio .command-reading b {
   color: var(--hot-ink);

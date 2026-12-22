@@ -6,7 +6,7 @@
 }
 @font-face {
   font-family: Mono;
-  src: url("%%ibm-plex-mono.woff2%%") format("woff2");
+  src: url("%%geist-mono.woff2%%") format("woff2");
 }
 :root {
   --ink: #edf3f7;

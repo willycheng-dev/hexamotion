@@ -221,7 +221,7 @@ for (const [key, account, prefix, phase, title, note] of [
   work.push({ key, title, note, frames });
 }
 const media = {};
-const fonts = ["barlow-condensed-bold-italic.woff2", "ibm-plex-mono.woff2"];
+const fonts = ["barlow-condensed-bold-italic.woff2", "geist-mono.woff2"];
 for (let f of fonts) media[f] = link(file("public/type/" + f), "type/" + f);
 media.logo = link(file("public/stage/mark.png"), "mark.png");
 media.icon = link(file("public/stage/favicon.png"), "favicon.png");
@@ -246,7 +246,7 @@ assert(!html.includes("%%"), "Unresolved template expression");
 const legal = [
   "LICENSE",
   "public/type/Barlow-LICENSE.txt",
-  "public/type/Plex-LICENSE.txt",
+  "public/type/Geist-LICENSE.txt",
   "public/stage/credits.txt",
   ...scenes.flatMap((s) =>
     fs

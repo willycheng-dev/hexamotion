@@ -7,6 +7,9 @@ import path from "node:path";
 
 const rapier = "@dimforge/rapier3d-compat";
 const require = createRequire(import.meta.url);
+/** Resolve as if from within a dependency, for packages pnpm does not hoist. */
+const inside = (...chain) =>
+  chain.reduce((from, name) => createRequire(from.resolve(name)), require);
 const libraries = [
   ["react"],
   ["react-dom"],
@@ -14,6 +17,10 @@ const libraries = [
   ["three"],
   ["lucide-react"],
   [rapier],
+  ["motion"],
+  ["framer-motion", inside("motion")],
+  ["motion-dom", inside("motion", "framer-motion")],
+  ["motion-utils", inside("motion", "framer-motion")],
 ];
 
 // Discover the package directory from its actual installed entry point.
@@ -27,7 +34,9 @@ async function libraryNotice([name, resolve = require]) {
         if (error.code !== "ENOENT") throw error;
       });
     if (manifest?.name === name) {
-      const license = await readFile(path.join(dir, "LICENSE"), "utf8");
+      const license = await readFile(path.join(dir, "LICENSE"), "utf8").catch(() =>
+        readFile(path.join(dir, "LICENSE.md"), "utf8"),
+      );
       return [name + " " + manifest.version, license.trim()].join("\n\n");
     }
     if (dir === path.dirname(dir)) throw Error("Missing license for " + name);
@@ -36,6 +45,7 @@ async function libraryNotice([name, resolve = require]) {
 }
 
 async function writeNotices(output) {
+  const adapted = await readFile("scripts/interface-notices.txt", "utf8");
   const modules = await Promise.all(libraries.map(libraryNotice));
   const rooms = await readdir("public/worlds", { withFileTypes: true });
   const worlds = rooms.filter(
@@ -57,7 +67,7 @@ async function writeNotices(output) {
   await copyFile("LICENSE", path.join(output, "LICENSE.txt"));
   await writeFile(
     path.join(output, "third-party-notices.txt"),
-    [header.join("\n"), ...modules].join("\n\n" + "-".repeat(64) + "\n\n") + "\n",
+    [header.join("\n"), adapted.trim(), ...modules].join("\n\n" + "-".repeat(64) + "\n\n") + "\n",
   );
 }
 

@@ -637,9 +637,10 @@ function EditTrack({ m }: { m: Movie }) {
               </small>
             ))}
           </span>
-          <span className="film-head" aria-hidden="true">
-            <b>{timecode(room.elapsed)}</b>
-          </span>
+          <span className="film-head" aria-hidden="true" />
+          <b className="film-time" aria-hidden="true">
+            {timecode(room.elapsed)}
+          </b>
           {plan.keys.map((k, i) => (
             <button
               key={i}

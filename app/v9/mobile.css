@@ -94,7 +94,7 @@
     .workspace.has-world
     .world-window {
     /* Edge to edge: the page margin only starts under the picture. */
-    margin: -7px -10px 0;
+    margin: -7px calc(-1 * var(--shell-inset)) 0;
     border-radius: 0 0 var(--r-5) var(--r-5);
   }
 }

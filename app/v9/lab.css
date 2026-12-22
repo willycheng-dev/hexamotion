@@ -6,15 +6,17 @@
 
 /* ---- Frames -------------------------------------------------------------- */
 .hx-bench :is(.hx-screen, .ee-rack, .hx-tray, div.scope) {
-  border: 0;
+  /* The legacy border keeps its width: container breakpoints count on it. */
+  border-color: transparent;
   border-radius: var(--r-4);
-  background: linear-gradient(#17181b, #121316);
+  background: linear-gradient(#17181b, #121316) border-box;
   box-shadow:
     inset 0 0 0 1px #ffffff0d,
     inset 0 1px 0 #ffffff17,
     0 0 0 1px #00000059;
 }
 .hx-bench .hx-screen {
+  border: 0;
   background: var(--g-void);
 }
 .hx-bench .hx-visor {
