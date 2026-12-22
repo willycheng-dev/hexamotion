@@ -3,12 +3,11 @@
  * surface per task idea follows Cult UI "Toolbar Expandable" and "Dynamic
  * Island" (MIT, (c) 2023 Jordan-Gilliam). */
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { AnimatePresence } from "motion/react";
-import * as m from "motion/react-m";
+import { AnimatePresence, usePresence } from "motion/react";
 import { animate } from "motion/mini";
 import { spring as springEase } from "motion";
 import { quietMotion } from "../../lib/render-profile";
-import { spring, tween } from "./motion";
+import { bezier, spring, tween } from "./motion";
 
 export function MorphBar({
   context,
@@ -66,19 +65,53 @@ export function MorphBar({
       data-context={context}
       ref={shell}
     >
-      <AnimatePresence initial={false} mode="popLayout">
-        <m.div
-          key={context}
-          className="morph-content"
-          data-live="true"
-          initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -4, transition: tween.leave }}
-          transition={tween.selection}
-        >
-          {children}
-        </m.div>
+      <AnimatePresence initial={false}>
+        <Face key={context}>{children}</Face>
       </AnimatePresence>
+    </div>
+  );
+}
+
+/** One tool set. Its fade starts in the same commit as the width change, not a
+ * few frames later, so a busy GPU never shows a clipped label in between. */
+function Face({ children }: { children: ReactNode }) {
+  const own = useRef<HTMLDivElement>(null);
+  const [present, remove] = usePresence();
+  // Telemetry renders the parent ten times a second and renews this callback.
+  const leave = useRef(remove);
+  leave.current = remove;
+  const settled = useRef(false);
+  useLayoutEffect(() => {
+    const el = own.current!;
+    const first = !settled.current;
+    settled.current = true;
+    if (present) {
+      // The first set of all is simply there.
+      if (!first || el.parentElement!.childElementCount < 2 || quietMotion()) return;
+      const run = el.animate(
+        { opacity: [0, 1], transform: ["translateY(6px)", "none"] },
+        { duration: tween.selection.duration * 1000, easing: bezier(tween.selection.ease) },
+      );
+      return () => run.cancel();
+    }
+    if (quietMotion()) {
+      leave.current?.();
+      return;
+    }
+    const run = el.animate(
+      { opacity: [+getComputedStyle(el).opacity, 0], transform: ["none", "translateY(-4px)"] },
+      {
+        duration: tween.leave.duration * 1000,
+        easing: bezier(tween.leave.ease),
+        fill: "forwards",
+      },
+    );
+    run.onfinish = () => leave.current?.();
+    return () => run.cancel();
+  }, [present]);
+  return (
+    <div className="morph-content" data-live={present} ref={own}>
+      {children}
     </div>
   );
 }

@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit --incremental false",
     "test:local": "node tests/local-distribution.cjs",
     "test:pages": "node tests/pages-smoke.cjs",
+    "test:interface": "node tests/v9-interface.cjs",
     "test": "node --import tsx --test tests/multiball.ts tests/launch.ts tests/circle.ts tests/v2.ts tests/dynamics.ts tests/applications.ts tests/worlds.ts tests/workspace-route.ts tests/world-gestures.ts tests/actuator-orientation.ts tests/scene-previews.ts tests/localization.ts tests/reach.ts tests/v8-worlds.ts tests/structural-response.ts tests/bodies.ts tests/gates.ts tests/highlights.ts tests/signals.ts tests/studies.ts tests/layout.ts tests/framing.ts tests/print-lens.ts tests/camera-motion.ts tests/acoustics.ts tests/casting.ts tests/street.ts tests/refraction.ts tests/calibration.ts tests/hand.ts tests/servo.ts tests/experiments.ts tests/director.ts tests/webm-index.ts tests/fixture-contacts.ts tests/bridge.ts tests/rolling.ts tests/support.ts tests/display.ts tests/payload.ts tests/trim.ts tests/coaster.ts tests/seat-mounts.ts tests/wiring.ts"
   },
   "dependencies": {

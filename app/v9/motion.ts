@@ -25,3 +25,5 @@ export const tween = {
   leave: { duration: 0.12, ease: ease.leave },
   cinematic: { duration: 0.52, ease: ease.smooth },
 } as const;
+
+export const bezier = (points: readonly number[]) => "cubic-bezier(" + points.join(",") + ")";
