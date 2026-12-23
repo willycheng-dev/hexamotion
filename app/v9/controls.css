@@ -13,8 +13,14 @@
 .glide[data-on="true"] {
   opacity: 1;
 }
+/* Only a default: compact layouts pin some of these groups with their own
+ * position, and any rule of the earlier interface must win over this one. */
+@layer v8 {
+  :where([data-glide="true"]) {
+    position: relative;
+  }
+}
 [data-glide="true"] {
-  position: relative;
   isolation: isolate;
 }
 [data-glide="true"] :is(a, button) {
