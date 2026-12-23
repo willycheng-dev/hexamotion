@@ -39,3 +39,6 @@ next-env.d.ts
 *.tsbuildinfo
 
 /node_modules.tmp/
+
+# V9 review evidence: stills are kept, recordings stay local
+artifacts/v9/videos/

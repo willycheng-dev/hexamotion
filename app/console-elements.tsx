@@ -9,10 +9,10 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, useIsPresent } from "motion/react";
-import * as m from "motion/react-m";
+import { AnimatePresence } from "motion/react";
 import { Glide } from "./v9/glide";
-import { spring, tween } from "./v9/motion";
+import { spring } from "./v9/motion";
+import { usePresenceMotion } from "./v9/presence";
 import {
   CircleStop,
   Check,
@@ -52,9 +52,13 @@ function FlyPanel({
   children: ReactNode;
 }) {
   // A closing panel is only a picture: out of the tab order and the hit test.
-  const present = useIsPresent();
+  const present = usePresenceMotion(ref, {
+    from: { scale: "0.96" },
+    to: { scale: "0.98" },
+    spring: spring.responsive,
+  });
   return (
-    <m.div
+    <div
       role="dialog"
       aria-label={title}
       className={"console-fly " + name}
@@ -63,13 +67,9 @@ function FlyPanel({
       id={id}
       inert={!present}
       data-leaving={present ? undefined : ""}
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.98, transition: tween.leave }}
-      transition={{ ...spring.responsive, opacity: tween.micro }}
     >
       {children}
-    </m.div>
+    </div>
   );
 }
 /** Non-modal instrument flyout. Scene input and the emergency stop stay reachable. */

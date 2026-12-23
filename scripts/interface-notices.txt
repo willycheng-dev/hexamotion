@@ -1,7 +1,7 @@
 Interface code adapted for this project
 
-The contextual toolbar (app/v9/morph-bar.tsx) follows the measured-width technique of
-Motion Primitives "Toolbar Dynamic" and the anchored surfaces of Cult UI "Toolbar
+The contextual toolbar (app/v9/morph-bar.tsx) follows Motion Primitives "Toolbar
+Dynamic" and "Toolbar Expandable", and the anchored surfaces of Cult UI "Toolbar
 Expandable" and "Dynamic Island". The shared selection indicator (app/v9/glide.tsx)
 follows Motion Primitives "Animated Background".
 

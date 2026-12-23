@@ -76,7 +76,7 @@ test("Host can read and drive pose, centre, circle and drawn curve without spawn
       pose: number[];
       version: string;
     };
-    assert.equal(copy.version, "4.0");
+    assert.equal(copy.version, "5.0");
     copy.actuators[0].length = 900;
     copy.pose[2] = 900;
     assert(sim.actuators[0].length < 1 && sim.pose[2] < 1);

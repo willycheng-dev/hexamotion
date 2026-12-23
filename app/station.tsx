@@ -5,7 +5,6 @@ import { Clapperboard, BookOpen, Gamepad2, PanelsTopLeft, SlidersHorizontal } fr
 import { LightControls, useDisplay } from "./console-elements";
 import Studio from "./studio";
 import { Glide } from "./v9/glide";
-import { MotionRoot } from "./v9/motion-root";
 import { settleLaunchPreview } from "./launch-state";
 import { isWorld } from "../lib/worlds/types";
 import { locale, languageSwitchHref, otherLocale, otherLocaleLabel } from "../lib/locale";
@@ -222,161 +221,159 @@ export default function Station() {
     },
   ] as const;
   return (
-    <MotionRoot>
-      <div
-        className="station-app"
-        data-stage={stage}
-        data-inspection={stage === "inspection"}
-        onClick={intercept}
-      >
-        <header className="station-topbar">
-          <div className="station-topbar-inner">
-            <a
-              href={workspacePath({
-                ...route,
-                panel: null,
-                reference: null,
-                sheet: null,
-              })}
-              className="station-brand"
-              aria-label="HEXAMOTION 場景控制"
-            >
-              <span className="brand-mark">
-                <HexLogo />
-              </span>
-              <b>
-                HEXA<span>MOTION</span>
-              </b>
-            </a>
-            <nav className="station-tabs" aria-label="主要工作區">
-              {tabs.map(({ key, name, short, icon: Icon, panel }) => (
-                <a
-                  key={key}
-                  aria-label={name}
-                  aria-current={mode === key ? "page" : undefined}
-                  href={workspacePath({
-                    ...route,
-                    panel,
-                    sheet: null,
-                    reference: null,
-                  })}
-                >
-                  <Icon size={17} />
-                  <span>{name}</span>
-                  <small aria-hidden="true">{short}</small>
-                </a>
-              ))}
-              <Glide />
-            </nav>
-            <LightControls />
-            <button
-              type="button"
-              className="station-film"
-              data-director="open"
-              aria-label="導播台"
-              title="導播台"
-              onClick={() => {
-                if (route.sheet) sheet(null);
-                production.open();
-              }}
-            >
-              <Clapperboard size={18} />
-              <span>導播台</span>
-            </button>
-            <button
-              type="button"
-              className="station-doc"
-              onClick={() => openReference("manual")}
-              aria-label="開啟系統手冊"
-            >
-              <BookOpen size={18} />
-              <span>手冊</span>
-            </button>
-            {!import.meta.env.DEV && (
+    <div
+      className="station-app"
+      data-stage={stage}
+      data-inspection={stage === "inspection"}
+      onClick={intercept}
+    >
+      <header className="station-topbar">
+        <div className="station-topbar-inner">
+          <a
+            href={workspacePath({
+              ...route,
+              panel: null,
+              reference: null,
+              sheet: null,
+            })}
+            className="station-brand"
+            aria-label="HEXAMOTION 場景控制"
+          >
+            <span className="brand-mark">
+              <HexLogo />
+            </span>
+            <b>
+              HEXA<span>MOTION</span>
+            </b>
+          </a>
+          <nav className="station-tabs" aria-label="主要工作區">
+            {tabs.map(({ key, name, short, icon: Icon, panel }) => (
               <a
-                className="station-language"
-                data-language-switch
-                aria-label={otherLocaleLabel}
-                hrefLang={otherLocale}
-                lang={otherLocale}
-                href={languageSwitchHref(new URL(location.href))}
+                key={key}
+                aria-label={name}
+                aria-current={mode === key ? "page" : undefined}
+                href={workspacePath({
+                  ...route,
+                  panel,
+                  sheet: null,
+                  reference: null,
+                })}
               >
-                <span>{otherLocaleLabel}</span>
-                <b aria-hidden="true">{otherLocale === "en" ? "EN" : "繁"}</b>
+                <Icon size={17} />
+                <span>{name}</span>
+                <small aria-hidden="true">{short}</small>
               </a>
-            )}
-          </div>
-        </header>
-        <div className="station-content">
-          {(usedStudio || !route.panel) && (
-            <div
-              className="station-workspace station-studio"
-              hidden={!!route.panel}
-              inert={!!route.panel}
+            ))}
+            <Glide />
+          </nav>
+          <LightControls />
+          <button
+            type="button"
+            className="station-film"
+            data-director="open"
+            aria-label="導播台"
+            title="導播台"
+            onClick={() => {
+              if (route.sheet) sheet(null);
+              production.open();
+            }}
+          >
+            <Clapperboard size={18} />
+            <span>導播台</span>
+          </button>
+          <button
+            type="button"
+            className="station-doc"
+            onClick={() => openReference("manual")}
+            aria-label="開啟系統手冊"
+          >
+            <BookOpen size={18} />
+            <span>手冊</span>
+          </button>
+          {!import.meta.env.DEV && (
+            <a
+              className="station-language"
+              data-language-switch
+              aria-label={otherLocaleLabel}
+              hrefLang={otherLocale}
+              lang={otherLocale}
+              href={languageSwitchHref(new URL(location.href))}
             >
-              <Studio
-                production={production}
-                stage={stage}
-                running={!route.panel && !route.reference}
-                requestedScene={route.scene}
-                dialog={!route.panel && !route.reference ? route.sheet : null}
-                setDialog={sheet}
-                onSceneChange={sceneSelected}
-              />
-            </div>
-          )}
-          {(usedLab || !!route.panel) && (
-            <div
-              className="station-workspace station-lab dark"
-              hidden={!route.panel}
-              inert={!route.panel}
-            >
-              <WorkspaceLoader screen="lab" back={() => enter(null)}>
-                <Lab
-                  production={production}
-                  stage={stage}
-                  maze={route.maze}
-                  challenge={route.challenge}
-                  active={!!route.panel && !route.reference}
-                  panel={route.panel ?? lastLab.current}
-                  onPanelChange={enter}
-                  onCourse={(id, kind) => {
-                    const r = currentRoute();
-                    const panel = kind ?? r.panel;
-                    if (panel === "maze" || panel === "challenge") {
-                      commit(
-                        {
-                          ...r,
-                          panel,
-                          maze: panel === "maze" ? id : null,
-                          challenge: panel === "challenge" ? id : null,
-                        },
-                        r.panel === panel,
-                      );
-                    }
-                  }}
-                  onHome={() => enter(null)}
-                  onDocument={openReference}
-                />
-              </WorkspaceLoader>
-            </div>
+              <span>{otherLocaleLabel}</span>
+              <b aria-hidden="true">{otherLocale === "en" ? "EN" : "繁"}</b>
+            </a>
           )}
         </div>
-        {route.reference && (
-          <WorkspaceLoader screen="reference" back={() => closeOverlay("reference")}>
-            <Reference
-              kind={route.reference}
-              scene={route.scene}
-              onSwitch={openReference}
-              onClose={() => closeOverlay("reference")}
-              onNavigate={navigate}
+      </header>
+      <div className="station-content">
+        {(usedStudio || !route.panel) && (
+          <div
+            className="station-workspace station-studio"
+            hidden={!!route.panel}
+            inert={!!route.panel}
+          >
+            <Studio
+              production={production}
+              stage={stage}
+              running={!route.panel && !route.reference}
+              requestedScene={route.scene}
+              dialog={!route.panel && !route.reference ? route.sheet : null}
+              setDialog={sheet}
+              onSceneChange={sceneSelected}
             />
-          </WorkspaceLoader>
+          </div>
         )}
-        <span className="station-announcement" role="status">
-          {announced}
-        </span>
+        {(usedLab || !!route.panel) && (
+          <div
+            className="station-workspace station-lab dark"
+            hidden={!route.panel}
+            inert={!route.panel}
+          >
+            <WorkspaceLoader screen="lab" back={() => enter(null)}>
+              <Lab
+                production={production}
+                stage={stage}
+                maze={route.maze}
+                challenge={route.challenge}
+                active={!!route.panel && !route.reference}
+                panel={route.panel ?? lastLab.current}
+                onPanelChange={enter}
+                onCourse={(id, kind) => {
+                  const r = currentRoute();
+                  const panel = kind ?? r.panel;
+                  if (panel === "maze" || panel === "challenge") {
+                    commit(
+                      {
+                        ...r,
+                        panel,
+                        maze: panel === "maze" ? id : null,
+                        challenge: panel === "challenge" ? id : null,
+                      },
+                      r.panel === panel,
+                    );
+                  }
+                }}
+                onHome={() => enter(null)}
+                onDocument={openReference}
+              />
+            </WorkspaceLoader>
+          </div>
+        )}
       </div>
-    </MotionRoot>
+      {route.reference && (
+        <WorkspaceLoader screen="reference" back={() => closeOverlay("reference")}>
+          <Reference
+            kind={route.reference}
+            scene={route.scene}
+            onSwitch={openReference}
+            onClose={() => closeOverlay("reference")}
+            onNavigate={navigate}
+          />
+        </WorkspaceLoader>
+      )}
+      <span className="station-announcement" role="status">
+        {announced}
+      </span>
+    </div>
   );
 }

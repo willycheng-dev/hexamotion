@@ -1,5 +1,6 @@
 import type { WorldId } from "../../lib/worlds/types";
 import { quietMotion } from "../../lib/render-profile";
+import { bezier, tween } from "./motion";
 
 const poster = (id: WorldId) => "/worlds/previews/" + id + ".webp";
 let active: { stop: () => void } | null = null;
@@ -44,7 +45,11 @@ export function flyScene(id: WorldId, source: Element | null) {
           clipPath: "inset(0 round " + getComputedStyle(target).borderRadius + ")",
         },
       ],
-      { duration: 460, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" },
+      {
+        duration: tween.cinematic.duration * 1000,
+        easing: bezier(tween.cinematic.ease),
+        fill: "both",
+      },
     );
     const fade = pane.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration: 180,

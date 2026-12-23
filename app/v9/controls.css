@@ -42,7 +42,7 @@
   grid-area: 1/1;
   transition:
     opacity var(--t-micro) var(--ease-out),
-    scale var(--t-select) var(--ease-out),
+    scale var(--spring-subtle),
     rotate var(--t-select) var(--ease-out);
 }
 .swap-icon[data-on="false"] > svg:last-child,

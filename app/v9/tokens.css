@@ -71,11 +71,29 @@
   --t-hover: 160ms;
   --t-select: 200ms;
   --t-panel: 260ms;
-  --t-context: 340ms;
-  --t-cine: 520ms;
   --ease-out: cubic-bezier(0.17, 0.86, 0.25, 1);
   --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  /* spring.subtle, compiled. Small confirmations only. */
+  --spring-subtle: 0.65s
+    linear(
+      0,
+      0.1794,
+      0.5192,
+      0.8232,
+      1.0151,
+      1.0961,
+      1.1019,
+      1.0723,
+      1.0362,
+      1.0086,
+      0.9935,
+      0.9888,
+      0.9903,
+      0.994,
+      0.9976,
+      1
+    );
 
   /* Names the earlier stylesheets read. */
   --bg: var(--g-base);

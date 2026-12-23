@@ -58,7 +58,7 @@ export function registerLabTools(
         objectCount: sim.objects.length,
         auto: sim.auto,
         activeTask: sim.activeTask,
-        version: "4.0",
+        version: "5.0",
         paused: sim.paused,
         estop: sim.estop,
         replaying: sim.replaying,
