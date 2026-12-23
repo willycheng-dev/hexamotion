@@ -142,7 +142,7 @@ export function TracePlot({
   const png = async () => {
     try {
       failure(false);
-      saveBlob("HEXAMOTION-" + sig.key.replaceAll("/", "-") + ".png", await saveScope(opts));
+      saveBlob("HEXAMOTION-" + sig.key.replace(/\s*[/·]\s*/g, "-") + ".png", await saveScope(opts));
     } catch {
       failure(true);
     }

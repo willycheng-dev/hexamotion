@@ -6,7 +6,7 @@ Raise a wave and watch six actuators keep a camera nearly level in your browser.
 
 [![Wave compensation with synchronized ship and platform angles](docs/screenshots/wave-v8.gif)](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=en)
 
-[繁體中文](README.zh-TW.md) · [English manual](docs/system-manual.en.md) · [PDF](public/docs/stewart-playground-manual.en.pdf) · [V8 quality report](AAA_QUALITY_REPORT.md) · [MIT license](LICENSE)
+[繁體中文](README.zh-TW.md) · [English manual](docs/system-manual.en.md) · [PDF](public/docs/stewart-playground-manual.en.pdf) · [V9 design notes](docs/v9/05-implementation-summary.md) · [V8 quality report](AAA_QUALITY_REPORT.md) · [MIT license](LICENSE)
 
 I built a miniature Stewart platform at university. Nine years later, I worked with AI to turn it into 13 interactive simulations. Bank the plane and the deck follows. Rock the boat and the deck tries to stay level.
 
@@ -18,7 +18,9 @@ I built a miniature Stewart platform at university. Nine years later, I worked w
 2. **Move closer.** Choose Inspect to enlarge the machine. Tap the equipment on the deck to follow it, drag to orbit, then tap it again to pull back. The small ocean view still takes commands.
 3. **Catch a turn.** Switch to Driving motion and steer on the road. Open Director, select the most recent 15 seconds and drag the in and out points around a bend. Play it at half speed. Export a still or a video in landscape, portrait or square format.
 
-On a phone, hold a tool icon and slide across the row to read the labels. Lift to dismiss. Looking for a control? Open a screenshot in the in-app manual. Tap the screen icon or press `D` to compare the same step on a phone and a desktop. Swipe to browse and double-tap or pinch to zoom.
+On a phone, hold a tool icon and slide across the row to read the labels. Lift to dismiss. On a desktop, press `M`, `V` or `C` to turn the platform toolbar into measurement, view or capture controls. `Esc` brings the tools back.
+
+Looking for a control? Open a screenshot in the in-app manual. Tap the screen icon or press `D` to compare the same step on a phone and a desktop. Swipe to browse and double-tap or pinch to zoom.
 
 | Flight cockpit | Driving motion |
 | --- | --- |
@@ -48,7 +50,7 @@ In **Engineering**, inspect a leg, freeze the scope, pinch to zoom and use two c
 
 On mobile, rotate the phone to switch between stacked and side-by-side views. Direct gestures and Precision controls share the same inputs. Use the red emergency stop to interrupt motion. Download recordings before leaving, refreshing or switching languages. Video formats and sharing depend on browser support.
 
-## Run V8
+## Run V9
 
 Use Node.js 22.13 or later. Node 24 with pnpm 11 is the repository's CI combination. Interactive rendering needs WebGL 2 and WebAssembly.
 
@@ -70,6 +72,7 @@ pnpm test
 pnpm docs:check
 pnpm build
 pnpm test:local
+pnpm test:interface
 ```
 
 After changing behavior, update both [manual sources](docs/) and `docs/manual-meta.json`. Run `pnpm docs:build` with Python 3.10+, ReportLab and suitable fonts before verifying the documentation. Chapter 27 explains font and interpreter selection. For a repository subpath, build with `node scripts/build-bilingual.mjs /hexamotion/`. The [visual acceptance guide](visual-qa/README.md) covers browser setup, recording, responsive layouts and evidence review.
@@ -92,7 +95,7 @@ The [interface](app/), [simulation](lib/) and [tests](tests/) are included. Proj
 
 [![船身和台面傾角的即時模擬](docs/screenshots/wave-v8.gif)](https://willycheng-dev.github.io/hexamotion/?scene=marine&lang=zh-Hant)
 
-[English](README.en.md) · [繁中手冊](docs/system-manual.md) · [下載 PDF](public/docs/stewart-playground-manual.pdf) · [V8 驗收報告](AAA_QUALITY_REPORT.md) · [MIT 授權](LICENSE)
+[English](README.en.md) · [繁中手冊](docs/system-manual.md) · [下載 PDF](public/docs/stewart-playground-manual.pdf) · [V9 設計說明](docs/v9/05-implementation-summary.md) · [V8 驗收報告](AAA_QUALITY_REPORT.md) · [MIT 授權](LICENSE)
 
 九年前，我在大學親手做了一座小型六軸平台。現在我和 AI 把它搬進瀏覽器，做成 13 個可以動手玩的場景。飛機轉彎，台面跟著傾斜。船遇到浪，台面卻要盡量保持水平。
 
@@ -104,7 +107,7 @@ The [interface](app/), [simulation](lib/) and [tests](tests/) are included. Proj
 2. **跟著台面走。** 切到「機構觀測」，輕點台面上的設備，鏡頭會湊近跟著它走。拖曳環視，再點一次就拉回全景。縮到角落的海面依然可以操控。
 3. **留下最漂亮的一個彎。** 切到「車輛動感」，直接在賽道上轉向。打開「導播台」，從最近 15 秒拖出入彎到出彎的一段，放慢到半速。可以拍成橫式、直式或正方形，存成圖片或影片。
 
-在手機上按住工具圖示，手指滑過同一列就能看名稱。放開只會收起提示。想知道按鈕在哪裡？點開站內手冊的操作圖片，按螢幕圖示或 `D`，就能對照同一步驟在手機與桌機上的位置。左右滑動可以換圖，雙擊或雙指縮放可以看細節。
+在手機上按住工具圖示，手指滑過同一列就能看名稱。放開只會收起提示。用鍵盤時，按 `M`、`V`、`C` 會把平台工具列換成量測、視角或拍攝，按 `Esc` 換回來。想知道按鈕在哪裡？點開站內手冊的操作圖片，按螢幕圖示或 `D`，就能對照同一步驟在手機與桌機上的位置。左右滑動可以換圖，雙擊或雙指縮放可以看細節。
 
 | 飛行座艙 | 車輛動感 |
 | --- | --- |
@@ -134,7 +137,7 @@ The [interface](app/), [simulation](lib/) and [tests](tests/) are included. Proj
 
 手機直放時上下排列，橫放時左右並排。直接拖實景和展開「精密操控」共用同一組指令。需要中斷時按紅色急停。離開、重新整理或切換語言前，請先下載要保留的作品。影片格式與分享功能依瀏覽器支援而定。
 
-### 在本機執行 V8
+### 在本機執行 V9
 
 需要 Node.js 22.13 以上，專案持續整合採用 Node 24 和 pnpm 11。即時畫面需要 WebGL 2 和 WebAssembly。
 
@@ -156,6 +159,7 @@ pnpm test
 pnpm docs:check
 pnpm build
 pnpm test:local
+pnpm test:interface
 ```
 
 更改功能時，請同步兩份[手冊原稿](docs/)和 `docs/manual-meta.json`，用 Python 3.10 以上版本、ReportLab 和適用的中文字型執行 `pnpm docs:build`，再檢查文件。字型與 Python 路徑設定見手冊第 27 章。要建置 GitHub Pages 子路徑，可執行 `node scripts/build-bilingual.mjs /hexamotion/`。瀏覽器設定、錄影、跨裝置測試與證據檢視方式見[視覺驗收工作流](visual-qa/README.md)。
