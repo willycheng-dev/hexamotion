@@ -209,7 +209,7 @@ run(async (b, url) => {
       v.restart = await clip();
       assert(v.ended.done && v.restart.time > 0 && v.restart.time < 1.5 && !v.restart.paused);
     }
-    await act(".scene-groups button:last-child");
+    await act(".scene-groups button:last-of-type");
     await wait(410);
     assert.equal(await p.locator(".studio-dialog .scene-launch").count(), 2);
     await photo("optics");

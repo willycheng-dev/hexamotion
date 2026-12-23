@@ -57,7 +57,7 @@ async function rehearse(ctx, lang, url) {
       await tap(".mast-right .icon-btn[title]:not([data-sound-toggle])");
     else if (await visible(".mobile-guide")) await tap(".mobile-guide");
     else {
-      await tap(".studio>.mobile-dock button:last-child");
+      await tap(".studio>.mobile-dock button:last-of-type");
       await tap("[data-machine=guide]");
     }
     await ready();
@@ -68,7 +68,7 @@ async function rehearse(ctx, lang, url) {
     if (index) {
       if (k === "manual") {
         await tap(
-          ".studio>.mobile-dock button:last-child:visible,.mast-nav button:last-child:visible",
+          ".studio>.mobile-dock button:last-of-type:visible,.mast-nav button:last-child:visible",
         );
         await tap("[data-machine=manual]");
       } else {

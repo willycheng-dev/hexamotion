@@ -357,7 +357,7 @@ async function studioQA(browser, url) {
           if (want("free")) await cases("free");
           if (want("twist")) {
             await base();
-            await click(".drive-tabs button:last-child");
+            await click(".drive-tabs button:last-of-type");
             await cases("twist");
           }
         } else {

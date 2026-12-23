@@ -204,11 +204,11 @@ run(async (browser, url) => {
             await check("push");
             await tap(tool(1));
           }
-          await tap(".viewer .view-toolbar button:last-child");
+          await tap(".viewer .view-toolbar button:nth-of-type(5)");
           await check("exploded", true);
           await mode(p, "immerse");
           assert.equal(
-            await loc(".viewer .view-toolbar button:last-child").getAttribute("aria-pressed"),
+            await loc(".viewer .view-toolbar button:nth-of-type(5)").getAttribute("aria-pressed"),
             "false",
           );
           assert(await loc(".focus-pause").isEnabled(), "exploded state stuck");

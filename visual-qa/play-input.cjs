@@ -231,7 +231,7 @@ async function check(browser, url, width, height, language) {
     }
     await tap('[data-launch="follow"]');
     await until("task", "idle");
-    await tap(".hx-hand-modes button:last-child");
+    await tap(".hx-hand-modes button:last-of-type");
     await until("lap", base.lap);
     await pick("maze");
     await tap('[data-course="tide"]');

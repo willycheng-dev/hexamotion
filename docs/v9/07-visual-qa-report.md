@@ -50,6 +50,17 @@
 | 導播台水平時顯示「-0.00°」 | 顯示「0.00°」 |
 | 動畫函式庫讓每個語言多 66 kB | 改用瀏覽器原生動畫 |
 
+### 收尾輪：重拍手冊與重跑既有測試時發現
+
+| 發現 | 修改 |
+| --- | --- |
+| 迷宮計時牌與急停橫幅被浮動標題列遮住 | 移到標題列下方，並加入自動測試 |
+| 滑動標記移動途中若整組被隱藏，會丟出例外 | 改為取消動畫，並加入自動測試 |
+| 錄影開始後，提示仍寫「取消準備錄影」 | 按鈕名稱改變時收起提示，並加入自動測試 |
+| 1366×768 英文工具列貼滿視窗兩側 | 縮小間距，兩側各留 17 px |
+| 459×373 的工程臺，分頁列掉到面板底部 | 滑動標記不再覆蓋群組原有的定位 |
+| 導播台「0s」刻度被播放頭蓋住 | 刻度往右移 8 px |
+
 ## 操作流程
 
 | # | 流程 | 檢查方式 |
@@ -58,7 +69,7 @@
 | 6–7 | 進入海浪補償、直接操作海浪 | `test:interface phone`、`test:pages` |
 | 8–10 | 機構觀測、選取機構、量測 | `callouts`、`test:interface toolbar` |
 | 11–12 | 工程臺、調整參數 | `test:interface lab`、`studio-flow` |
-| 13–14 | 導播台、錄製與回放 | @@DIRECTOR@@ |
+| 13–14 | 導播台、錄製與回放 | 實際錄製 15.5 秒並播放，`director`、`studio-flow` |
 | 15 | 切換場景 | `flows`、`launch` |
 | 16 | 快速開關面板 | `test:interface library` |
 | 17–18 | 鍵盤、觸控 | `test:interface`、`gesture-layout` |
@@ -67,10 +78,30 @@
 
 ## 自動測試
 
-@@TESTS@@
+| 檢查 | 結果 |
+| --- | --- |
+| 型別檢查 `pnpm typecheck` | 通過 |
+| 程式碼規則 `pnpm lint` | 通過，0 個錯誤 |
+| 單元與整合測試 `pnpm test` | 189/189 |
+| V9 介面測試 `pnpm test:interface` | 6 組全部通過 |
+| 本機發行版 `pnpm test:local` | 通過 |
+| GitHub Pages `pnpm test:pages` | 通過 |
+| 手冊同步 `pnpm docs:check` | 通過 |
+
+`tests/v9-interface.cjs` 涵蓋版面穩定、工具列展開、面板開關、選取標記、減少動態、鍵盤、手機版面、快速中斷、焦點返回、場景與模擬連續性，以及 WebGL context 數量不增加。
 
 ## 既有視覺測試
 
-這台機器沒有 GPU，海浪補償每秒約 3 格。許多既有步驟要求 5 到 7 秒內完成點按，在這裡會逾時。因此同一步驟也在 V8 上執行，用來分辨環境問題與 V9 造成的問題。沒有修改或停用任何既有測試。
+這台機器沒有 GPU，海浪補償每秒約 3 格。許多既有步驟要求 5 到 7 秒內完成點按，在這裡會逾時。因此失敗的步驟也在 V8 上執行，用來分辨環境問題與 V9 造成的問題。沒有停用任何測試，也沒有放寬條件。5 個腳本的按鈕選擇器配合新的元件結構更新，選到的仍是原本的按鈕。
 
-@@VISUAL@@
+完整跑完全部步驟與尺寸需要數十小時，因此多數步驟只跑代表尺寸。
+
+| 結果 | 步驟 |
+| --- | --- |
+| 通過 | `flows`、`tablet`、`gesture-layout`、`launch`、`settings`、`playroom`、`readouts`、`scope-fit`、`datum`、`disconnect`、`reference`、`focus-fit`、`lab-windows`、`heading-order`、`replay-layout`、`catalog-grab`、`guides`、`play-input` |
+| V9 曾失敗，修正後通過（代表尺寸） | `gallery-layout`、`callouts`、`expanded`、`workspace`、`director`、`studio-fit`、`take-picker` 的版面檢查 |
+| V8 與 V9 都失敗，原因相同 | `lessons`、`interactions`、`keyboard`、`commands`、`engineering`、`recorder-setup`、`lab-tabs`、`plot`、`previews`、`practice` |
+| V8 與 V9 都失敗，V9 的失敗數較少 | `studio` 31 → 18、`meters` 3 → 2、`focus` 11 → 9、`tool-labels` 10 以上 → 7、`floating-rig` 4 → 3 |
+| 只有逾時，沒有版面問題 | `hud`、`scene-ready`、`context`（到達時限前的 57 項全部通過） |
+
+其餘步驟（例如長時間耐久、聲音與模型檢查）沒有執行，它們檢查的程式在 V9 沒有修改。
