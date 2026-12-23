@@ -208,6 +208,27 @@ const groups = {
     await aligned(page, "dialog[open] .scene-groups");
     ok("category indicator follows quick changes");
 
+    // Hidden in mid-travel, as when a workspace changes under the indicator.
+    const caught = await page.evaluate(async () => {
+      const row = document.querySelector("dialog[open] .scene-groups");
+      const mark = row.querySelector(".glide");
+      row.querySelectorAll("button")[3].click();
+      for (let i = 0; i < 200 && !mark.getAnimations().length; i++)
+        await new Promise((r) => setTimeout(r, 5));
+      const running = mark.getAnimations().length > 0;
+      row.style.display = "none";
+      row.querySelector("button").setAttribute("aria-current", "false"); // wakes the observer
+      await new Promise((r) => setTimeout(r, 400));
+      row.querySelector("button").removeAttribute("aria-current");
+      row.style.display = "";
+      return running;
+    });
+    assert.ok(caught, "the indicator was travelling when hidden");
+    await aligned(page, "dialog[open] .scene-groups");
+    await groupsRow.nth(0).click();
+    await aligned(page, "dialog[open] .scene-groups");
+    ok("an indicator hidden in mid-travel recovers");
+
     await dialog.locator(".catalog-search input").first().fill("地震");
     await page.waitForFunction(
       () => document.querySelectorAll("dialog[open] .scene-queue [data-row]").length === 1,
@@ -281,6 +302,29 @@ const groups = {
     assert.ok(fine > 0 && fine < coarse * 0.35, `Shift gears down (${fine} against ${coarse})`);
     ok("dial shows its value and gears down with Shift");
     await done();
+
+    // The title row floats over the picture, so readouts must start below it.
+    const maze = await open(browser, origin, "?maze=tide&lang=en");
+    await maze.page.locator(".hx-game .hx-primary").first().click();
+    await maze.page.locator(".hx-score-tick").waitFor();
+    await maze.page.locator(".hx-brake").first().click();
+    await maze.page.locator(".hx-banner").waitFor();
+    const covered = await maze.page.evaluate(() => {
+      const rows = [...document.querySelectorAll(".hx-visor > *")].map((e) =>
+        e.getBoundingClientRect(),
+      );
+      return [...document.querySelectorAll(".hx-score-tick, .hx-banner")]
+        .filter((e) => {
+          const a = e.getBoundingClientRect();
+          return rows.some(
+            (b) => a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom,
+          );
+        })
+        .map((e) => e.className);
+    });
+    assert.deepEqual(covered, [], "readouts covered by the title row");
+    ok("maze clock and brake notice stay clear of the title row");
+    await maze.close();
   },
 
   async phone(browser, origin) {

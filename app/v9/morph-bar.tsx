@@ -55,7 +55,7 @@ export function MorphBar({
     return () => {
       live_ = false;
       width.current = el.offsetWidth;
-      run.stop();
+      run.cancel();
       el.style.removeProperty("width");
     };
   }, [context]);

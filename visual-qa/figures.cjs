@@ -181,7 +181,7 @@ async function illustrate(p, url, lang, id) {
     }
     await mode(p, "study");
     await tap(".open-meter:visible", 264);
-    await tap("[data-layer=level]");
+    await tap("[data-layer=level]", 900); // the panel leaves before its button is looked up
     if (await seen(".rig-meter")) await tap(".rig-meter .meter-actions button:last-child");
     await ready(".rig-inline .tool-readout:visible");
     await photo("level", 846);

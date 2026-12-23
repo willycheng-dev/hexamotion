@@ -58,7 +58,7 @@
       background: linear-gradient(#08090ab8, #08090a5c 45%, transparent);
       pointer-events: none;
     }
-    :is(.ee-serial, .hx-legend) {
+    :is(.ee-serial, .hx-legend, .hx-score-tick, .hx-banner) {
       top: 64px;
     }
   }

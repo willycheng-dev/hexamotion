@@ -27,6 +27,8 @@ export const Glide = memo(function Glide({ item = selected }: { item?: string })
     let run: ReturnType<typeof animate> | undefined;
     let current: HTMLElement | null = null;
     group.dataset.glide = "true";
+    // Inline styles always hold the destination, so a run is cancelled, never
+    // stopped: stop() writes the current frame back and throws once hidden.
     const place = (box: Box) => {
       mark.style.transform = "translate(" + box.x + "px," + box.y + "px)";
       mark.style.width = box.w + "px";
@@ -37,7 +39,7 @@ export const Glide = memo(function Glide({ item = selected }: { item?: string })
         (el) => el.offsetWidth,
       );
       if (!next) {
-        run?.stop();
+        run?.cancel();
         mark.dataset.on = "false";
         at = current = null;
         return;
@@ -58,7 +60,7 @@ export const Glide = memo(function Glide({ item = selected }: { item?: string })
       const moved = current !== next;
       current = next;
       if (!at || !travel || !moved || quietMotion()) {
-        run?.stop();
+        run?.cancel();
         run = undefined;
         place(box);
       } else {
@@ -69,7 +71,7 @@ export const Glide = memo(function Glide({ item = selected }: { item?: string })
           width: seen.width,
           height: seen.height,
         };
-        run?.stop();
+        run?.cancel();
         place(box);
         run = animate(
           mark,
@@ -96,7 +98,7 @@ export const Glide = memo(function Glide({ item = selected }: { item?: string })
     return () => {
       state.disconnect();
       size.disconnect();
-      run?.stop();
+      run?.cancel();
       delete group.dataset.glide;
     };
   }, [item]);

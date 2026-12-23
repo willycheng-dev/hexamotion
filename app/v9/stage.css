@@ -360,6 +360,17 @@
     margin: 0 2px;
   }
 }
+@container rig (max-width: 500px) {
+  /* English words still fit a 1366 screen, with air at both ends of the bar. */
+  .station-app .workspace .viewer:not(.expanded) .morph-content > button {
+    padding: 0 5px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .station-app .workspace .viewer:not(.expanded) .morph-content {
+    gap: 1px;
+  }
+}
 @container rig (max-width: 476px) {
   .station-app .workspace .viewer:not(.expanded) .morph-content > button:not(.bar-leg, .bar-film) {
     font-size: 0;
