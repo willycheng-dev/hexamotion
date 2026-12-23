@@ -1,0 +1,659 @@
+{
+ "environment": "Linux container, 4 vCPU, no GPU, Chromium with SwiftShader, 1280x720, DPR 1, scene=marine, quality=economy, midnight",
+ "as_shipped": {
+  "v8": [
+   {
+    "ready": 13856,
+    "fcp": 152,
+    "dcl": 36.10000000009313,
+    "idle": {
+     "frames": 20,
+     "fps": 2.11,
+     "median": 483.3,
+     "p95": 533.3,
+     "longTasks": 20,
+     "longMs": 9424
+    },
+    "drag": {
+     "frames": 13,
+     "fps": 2.04,
+     "median": 466.7,
+     "p95": 566.7,
+     "longTasks": 14,
+     "longMs": 6808
+    },
+    "canvas": [
+     [
+      752,
+      325,
+      752,
+      325
+     ],
+     [
+      447,
+      325,
+      447,
+      325
+     ]
+    ],
+    "mem0": {
+     "heapMB": 18.7,
+     "nodes": 2007,
+     "listeners": 401
+    },
+    "mem1": {
+     "heapMB": 20.2,
+     "nodes": 4590,
+     "listeners": 841
+    },
+    "toolsOpenSyncMedian": 0.8,
+    "toolsOpenPaintMedian": 524.1,
+    "switchMs": 5777,
+    "webglContextsCreated": 2,
+    "transferredBytes": {
+     ".png": 19502,
+     "html": 42178,
+     ".css": 345173,
+     ".webp": 2050380,
+     ".js": 4447644,
+     ".woff2": 38684,
+     ".jpg": 401985,
+     ".bin": 180233,
+     ".json": 11106
+    }
+   },
+   {
+    "ready": 12849,
+    "fcp": 140,
+    "dcl": 31.200000000186265,
+    "idle": {
+     "frames": 21,
+     "fps": 2.27,
+     "median": 433.4,
+     "p95": 499.9,
+     "longTasks": 21,
+     "longMs": 9199
+    },
+    "drag": {
+     "frames": 15,
+     "fps": 2.49,
+     "median": 383.4,
+     "p95": 483.3,
+     "longTasks": 15,
+     "longMs": 5949
+    },
+    "canvas": [
+     [
+      752,
+      325,
+      752,
+      325
+     ],
+     [
+      447,
+      325,
+      447,
+      325
+     ]
+    ],
+    "mem0": {
+     "heapMB": 18.7,
+     "nodes": 2007,
+     "listeners": 401
+    },
+    "mem1": {
+     "heapMB": 20.2,
+     "nodes": 4590,
+     "listeners": 841
+    },
+    "toolsOpenSyncMedian": 0.8,
+    "toolsOpenPaintMedian": 551.1,
+    "switchMs": 5524,
+    "webglContextsCreated": 2,
+    "transferredBytes": {
+     "html": 42178,
+     ".png": 19502,
+     ".css": 345173,
+     ".js": 4447644,
+     ".webp": 2050380,
+     ".woff2": 38684,
+     ".jpg": 401985,
+     ".bin": 180233,
+     ".json": 11106
+    }
+   },
+   {
+    "ready": 12418,
+    "fcp": 112,
+    "dcl": 32.700000000186265,
+    "idle": {
+     "frames": 23,
+     "fps": 2.51,
+     "median": 366.7,
+     "p95": 483.3,
+     "longTasks": 24,
+     "longMs": 9428
+    },
+    "drag": {
+     "frames": 14,
+     "fps": 2.18,
+     "median": 500,
+     "p95": 550,
+     "longTasks": 15,
+     "longMs": 6753
+    },
+    "canvas": [
+     [
+      752,
+      325,
+      752,
+      325
+     ],
+     [
+      447,
+      325,
+      447,
+      325
+     ]
+    ],
+    "mem0": {
+     "heapMB": 18.7,
+     "nodes": 2007,
+     "listeners": 401
+    },
+    "mem1": {
+     "heapMB": 20.2,
+     "nodes": 4590,
+     "listeners": 841
+    },
+    "toolsOpenSyncMedian": 0.7,
+    "toolsOpenPaintMedian": 544.9,
+    "switchMs": 6630,
+    "webglContextsCreated": 2,
+    "transferredBytes": {
+     ".png": 19502,
+     "html": 42178,
+     ".css": 345173,
+     ".webp": 2050380,
+     ".js": 4447644,
+     ".woff2": 38684,
+     ".jpg": 401985,
+     ".bin": 180233,
+     ".json": 11106
+    }
+   }
+  ],
+  "v9": [
+   {
+    "ready": 12664,
+    "fcp": 128,
+    "dcl": 28.600000000093132,
+    "idle": {
+     "frames": 18,
+     "fps": 1.91,
+     "median": 533.3,
+     "p95": 633.3,
+     "longTasks": 18,
+     "longMs": 9330
+    },
+    "drag": {
+     "frames": 12,
+     "fps": 1.97,
+     "median": 516.7,
+     "p95": 633.4,
+     "longTasks": 13,
+     "longMs": 6559
+    },
+    "canvas": [
+     [
+      754,
+      384,
+      754,
+      384
+     ],
+     [
+      449,
+      384,
+      449,
+      384
+     ]
+    ],
+    "mem0": {
+     "heapMB": 19,
+     "nodes": 2095,
+     "listeners": 552
+    },
+    "mem1": {
+     "heapMB": 20.6,
+     "nodes": 4686,
+     "listeners": 992
+    },
+    "toolsOpenSyncMedian": 0.8,
+    "toolsOpenPaintMedian": 561,
+    "switchMs": 6806,
+    "webglContextsCreated": 2,
+    "transferredBytes": {
+     "html": 42932,
+     ".png": 19502,
+     ".css": 381359,
+     ".webp": 2050380,
+     ".woff2": 76324,
+     ".js": 4479381,
+     ".jpg": 401985,
+     ".bin": 180233,
+     ".json": 11106,
+     ".mp4": 1438174
+    }
+   },
+   {
+    "ready": 13069,
+    "fcp": 136,
+    "dcl": 32,
+    "idle": {
+     "frames": 20,
+     "fps": 2.17,
+     "median": 466.7,
+     "p95": 533.4,
+     "longTasks": 20,
+     "longMs": 9138
+    },
+    "drag": {
+     "frames": 13,
+     "fps": 2.03,
+     "median": 466.7,
+     "p95": 583.4,
+     "longTasks": 13,
+     "longMs": 6374
+    },
+    "canvas": [
+     [
+      754,
+      384,
+      754,
+      384
+     ],
+     [
+      449,
+      384,
+      449,
+      384
+     ]
+    ],
+    "mem0": {
+     "heapMB": 19.1,
+     "nodes": 2095,
+     "listeners": 552
+    },
+    "mem1": {
+     "heapMB": 20.7,
+     "nodes": 4686,
+     "listeners": 992
+    },
+    "toolsOpenSyncMedian": 0.8,
+    "toolsOpenPaintMedian": 498.5,
+    "switchMs": 6300,
+    "webglContextsCreated": 2,
+    "transferredBytes": {
+     "html": 42932,
+     ".png": 19502,
+     ".css": 381359,
+     ".webp": 2050380,
+     ".woff2": 76324,
+     ".js": 4479381,
+     ".jpg": 401985,
+     ".bin": 180233,
+     ".json": 11106,
+     ".mp4": 1438174
+    }
+   },
+   {
+    "ready": 12471,
+    "fcp": 136,
+    "dcl": 30.200000000186265,
+    "idle": {
+     "frames": 20,
+     "fps": 2.12,
+     "median": 466.7,
+     "p95": 566.7,
+     "longTasks": 20,
+     "longMs": 9343
+    },
+    "drag": {
+     "frames": 12,
+     "fps": 1.96,
+     "median": 500.1,
+     "p95": 616.6,
+     "longTasks": 13,
+     "longMs": 6566
+    },
+    "canvas": [
+     [
+      754,
+      384,
+      754,
+      384
+     ],
+     [
+      449,
+      384,
+      449,
+      384
+     ]
+    ],
+    "mem0": {
+     "heapMB": 19,
+     "nodes": 2095,
+     "listeners": 552
+    },
+    "mem1": {
+     "heapMB": 20.6,
+     "nodes": 4686,
+     "listeners": 992
+    },
+    "toolsOpenSyncMedian": 0.8,
+    "toolsOpenPaintMedian": 513.2,
+    "switchMs": 5995,
+    "webglContextsCreated": 2,
+    "transferredBytes": {
+     "html": 42932,
+     ".png": 19502,
+     ".css": 381359,
+     ".webp": 2050380,
+     ".woff2": 76324,
+     ".js": 4479381,
+     ".jpg": 401985,
+     ".bin": 180233,
+     ".json": 11106,
+     ".mp4": 1438174
+    }
+   }
+  ]
+ },
+ "equal_canvas": {
+  "note": "V9 measured at 1280x661 so each 3D canvas matches V8's",
+  "v8": [
+   {
+    "ready": 13457,
+    "fcp": 124,
+    "dcl": 27.899999999906868,
+    "idle": {
+     "frames": 23,
+     "fps": 2.45,
+     "median": 383.3,
+     "p95": 583.3,
+     "longTasks": 22,
+     "longMs": 8903
+    },
+    "drag": {
+     "frames": 15,
+     "fps": 2.38,
+     "median": 416.7,
+     "p95": 566.7,
+     "longTasks": 15,
+     "longMs": 6215
+    },
+    "canvas": [
+     [
+      752,
+      325,
+      752,
+      325
+     ],
+     [
+      447,
+      325,
+      447,
+      325
+     ]
+    ]
+   },
+   {
+    "ready": 11184,
+    "fcp": 112,
+    "dcl": 30.399999999906868,
+    "idle": {
+     "frames": 25,
+     "fps": 2.65,
+     "median": 350.1,
+     "p95": 466.7,
+     "longTasks": 26,
+     "longMs": 9712
+    },
+    "drag": {
+     "frames": 16,
+     "fps": 2.57,
+     "median": 366.7,
+     "p95": 500,
+     "longTasks": 17,
+     "longMs": 6515
+    },
+    "canvas": [
+     [
+      752,
+      325,
+      752,
+      325
+     ],
+     [
+      447,
+      325,
+      447,
+      325
+     ]
+    ]
+   },
+   {
+    "ready": 11648,
+    "fcp": 128,
+    "dcl": 30.200000000186265,
+    "idle": {
+     "frames": 23,
+     "fps": 2.49,
+     "median": 383.3,
+     "p95": 483.3,
+     "longTasks": 24,
+     "longMs": 9540
+    },
+    "drag": {
+     "frames": 16,
+     "fps": 2.47,
+     "median": 400,
+     "p95": 516.6,
+     "longTasks": 16,
+     "longMs": 6400
+    },
+    "canvas": [
+     [
+      752,
+      325,
+      752,
+      325
+     ],
+     [
+      447,
+      325,
+      447,
+      325
+     ]
+    ]
+   },
+   {
+    "ready": 13024,
+    "fcp": 132,
+    "dcl": 28.700000000186265,
+    "idle": {
+     "frames": 21,
+     "fps": 2.3,
+     "median": 433.4,
+     "p95": 483.4,
+     "longTasks": 20,
+     "longMs": 8556
+    },
+    "drag": {
+     "frames": 15,
+     "fps": 2.41,
+     "median": 416.6,
+     "p95": 466.7,
+     "longTasks": 14,
+     "longMs": 5803
+    },
+    "canvas": [
+     [
+      752,
+      325,
+      752,
+      325
+     ],
+     [
+      447,
+      325,
+      447,
+      325
+     ]
+    ]
+   }
+  ],
+  "v9": [
+   {
+    "ready": 12310,
+    "fcp": 120,
+    "dcl": 30.700000000186265,
+    "idle": {
+     "frames": 23,
+     "fps": 2.45,
+     "median": 366.7,
+     "p95": 483.3,
+     "longTasks": 23,
+     "longMs": 9288
+    },
+    "drag": {
+     "frames": 16,
+     "fps": 2.64,
+     "median": 366.7,
+     "p95": 466.7,
+     "longTasks": 15,
+     "longMs": 5646
+    },
+    "canvas": [
+     [
+      754,
+      331,
+      754,
+      331
+     ],
+     [
+      449,
+      331,
+      449,
+      331
+     ]
+    ]
+   },
+   {
+    "ready": 11943,
+    "fcp": 152,
+    "dcl": 33.89999999944121,
+    "idle": {
+     "frames": 25,
+     "fps": 2.64,
+     "median": 366.6,
+     "p95": 466.7,
+     "longTasks": 24,
+     "longMs": 8916
+    },
+    "drag": {
+     "frames": 16,
+     "fps": 2.56,
+     "median": 383.3,
+     "p95": 483.2,
+     "longTasks": 16,
+     "longMs": 6193
+    },
+    "canvas": [
+     [
+      754,
+      331,
+      754,
+      331
+     ],
+     [
+      449,
+      331,
+      449,
+      331
+     ]
+    ]
+   },
+   {
+    "ready": 11489,
+    "fcp": 128,
+    "dcl": 29.59999999962747,
+    "idle": {
+     "frames": 23,
+     "fps": 2.51,
+     "median": 383.3,
+     "p95": 500,
+     "longTasks": 23,
+     "longMs": 9066
+    },
+    "drag": {
+     "frames": 15,
+     "fps": 2.42,
+     "median": 400,
+     "p95": 566.6,
+     "longTasks": 15,
+     "longMs": 6126
+    },
+    "canvas": [
+     [
+      754,
+      331,
+      754,
+      331
+     ],
+     [
+      449,
+      331,
+      449,
+      331
+     ]
+    ]
+   },
+   {
+    "ready": 11377,
+    "fcp": 144,
+    "dcl": 28.799999999813735,
+    "idle": {
+     "frames": 23,
+     "fps": 2.54,
+     "median": 366.6,
+     "p95": 499.9,
+     "longTasks": 22,
+     "longMs": 8549
+    },
+    "drag": {
+     "frames": 15,
+     "fps": 2.43,
+     "median": 383.3,
+     "p95": 516.6,
+     "longTasks": 15,
+     "longMs": 6154
+    },
+    "canvas": [
+     [
+      754,
+      331,
+      754,
+      331
+     ],
+     [
+      449,
+      331,
+      449,
+      331
+     ]
+    ]
+   }
+  ]
+ }
+}
