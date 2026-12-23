@@ -141,7 +141,9 @@ export function ApplicationInstrument({ sim, apps }: Sensors) {
       <div className="ai-reading">
         <span>{reading.label}</span>
         <strong>
-          {number.toFixed(Math.abs(number) < 1 ? 2 : 1)} <small>{reading.unit}</small>
+          {number.toFixed(Math.abs(number) < 1 ? 2 : 1)}
+          {/^[°%]$/.test(reading.unit) ? "" : " "}
+          <small>{reading.unit}</small>
         </strong>
         <b className="ai-aux">
           {velocity

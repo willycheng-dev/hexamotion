@@ -384,6 +384,12 @@ div.scope .scope-plot {
   box-shadow: none;
 }
 
+/* A top-down view puts bright metal behind these keys, so they carry a surface. */
+.hx-visor .hx-viewset {
+  border-radius: var(--r-3);
+  background: #0c0d0fd9;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+}
 .hx-visor .rig-tools .open-meter,
 .hx-visor .rig-tools .rig-inline {
   background: none;

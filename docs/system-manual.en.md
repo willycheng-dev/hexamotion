@@ -30,7 +30,7 @@ A ball can roll past a target, make contact with a wall or leave the deck. For a
 
 The launch screen shows what the simulator is preparing. A direct scene link waits for both the scene and the platform to draw a frame before handing over control. When you first open Free control, all six legs perform a short stroke check. Use the skip icon beside the progress bar to return to neutral. Reduced motion skips this demonstration.
 
-The top bar switches between three workspaces on one site. The name of the current scene and its controls float over the top of the picture. **Scenarios** has its own clock and objects. **Playground** and **Engineering** share a second simulation. Leave a workspace to suspend it and return to continue. For a comparison using the same ball, start in Free play and switch to Engineering.
+The top bar switches between three workspaces on one site. Each 3D window carries its name and camera controls over the top of the picture. **Scenarios** has its own clock and objects. **Playground** and **Engineering** share a second simulation. Leave a workspace to suspend it and return to continue. For a comparison using the same ball, start in Free play and switch to Engineering.
 
 | Workspace | Try this |
 |---|---|
@@ -1098,7 +1098,7 @@ A browser is sufficient to read the PDF, open the HTML manual or use the hosted 
 
 ### Manual 5.0.0 · 2026-12-22
 
-- A redesigned interface. One application bar replaces two, the scene title floats over the picture and the 3D windows gain space.
+- A redesigned interface. The top bars are lower, window titles float over the picture and the 3D windows gain space.
 - The platform toolbar changes with measurement, view and capture work, with M, V and C as shortcuts.
 - The scene library leads with a large picture that carries into the scene you open. Engineering dials show their value while you drag and gear down with Shift.
 - Physics, kinematics, controllers and file formats are unchanged. Existing experiment JSON files and links still work.

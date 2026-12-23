@@ -126,3 +126,10 @@
   .precision-toggle[aria-expanded="true"]::before {
   background: linear-gradient(#3b4047, #2d3136);
 }
+
+/* Stacked readings already sit on their own trace; a second rule is noise. */
+@media (max-width: 620px) and (orientation: portrait) {
+  .studio[data-compact="true"] .workspace .world-data > i {
+    background: none;
+  }
+}

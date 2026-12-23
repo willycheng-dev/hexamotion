@@ -194,6 +194,8 @@ function artwork(c: C, gate: Gate, k: FilmSample) {
   const mode = d && f;
   const frame = k.state;
   let title = k.title;
+  // A level deck reads 0.00, never -0.00.
+  const fixed = (n: number, digits: number) => n.toFixed(digits).replace(/^-(0(?:\.0+)?)$/, "$1");
   const ball = frame.ballState;
   const data: Array<[string, string]> =
     mode && d
@@ -210,11 +212,11 @@ function artwork(c: C, gate: Gate, k: FilmSample) {
             ],
           ]
         : [
-            ["台面橫滾", (frame.pose[3] / DEG).toFixed(2) + "°"],
-            ["台面俯仰", (frame.pose[4] / DEG).toFixed(2) + "°"],
+            ["台面橫滾", fixed(frame.pose[3] / DEG, 2) + "°"],
+            ["台面俯仰", fixed(frame.pose[4] / DEG, 2) + "°"],
           ];
   if (!mode && !ball && w > 850)
-    data.push(["升降", ((frame.pose[2] - HOME[2]) * 1000).toFixed(1) + " mm"]);
+    data.push(["升降", fixed((frame.pose[2] - HOME[2]) * 1000, 1) + " mm"]);
   if (d && mode) title = d.name;
   c.textBaseline = "alphabetic";
   c.font = '600 20px "Segoe UI","Microsoft JhengHei",sans-serif';
