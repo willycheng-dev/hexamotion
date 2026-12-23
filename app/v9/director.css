@@ -205,30 +205,33 @@ dialog.director-portal {
   font: 500 10.5px/1 var(--mono);
 }
 .film-scale small:first-child {
-  translate: 0 0;
+  translate: 8px 0;
 }
 .film-scale small:last-child {
   translate: -100% 0;
 }
+/* The box is as wide as the cap; the needle is drawn down its middle. */
 .film-head {
   left: var(--pos);
-  top: 10px;
+  top: 8px;
   bottom: 2px;
-  width: 1.5px;
+  width: 11px;
   translate: -50%;
   z-index: 3;
-  background: #fff;
-  box-shadow: 0 0 0 1px #0009;
 }
-.film-head::before {
+.film-head::before,
+.film-head::after {
   content: "";
   position: absolute;
-  left: 50%;
-  top: -2px;
-  width: 11px;
-  height: 9px;
-  translate: -50% 0;
   background: #fff;
+}
+.film-head::before {
+  inset: 2px 4.75px 0;
+  box-shadow: 0 0 0 1px #0009;
+}
+.film-head::after {
+  inset: 0 0 auto;
+  height: 9px;
   clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%);
 }
 .film-time {

@@ -20,6 +20,8 @@ export function attachPointerHints(doc: Document, signal: AbortSignal) {
     warm = 0,
     frame = 0;
   let light: { el: HTMLElement; x: number; y: number } | null = null;
+  // A control can change its meaning under a resting pointer (record, stop).
+  const renamed = new win.MutationObserver(() => hide());
   function restore() {
     if (owner?.dataset.tip !== undefined) {
       // React may have written a newer title while the tip was open.
@@ -30,6 +32,7 @@ export function attachPointerHints(doc: Document, signal: AbortSignal) {
   }
   function hide() {
     win.clearTimeout(timer);
+    renamed.disconnect();
     if (tip) warm = performance.now() + warmFor;
     tip?.remove();
     tip = null;
@@ -63,6 +66,7 @@ export function attachPointerHints(doc: Document, signal: AbortSignal) {
     tip.style.left = Math.round(x) + "px";
     tip.style.top = Math.round(above ? box.top - h - 8 : box.bottom + 8) + "px";
     tip.style.transformOrigin = box.x + box.width / 2 - x + "px " + (above ? "100%" : "0%");
+    renamed.observe(el, { attributeFilter: ["title", "aria-label"] });
   }
   const passive = { capture: true, passive: true, signal };
   doc.addEventListener(

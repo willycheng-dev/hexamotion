@@ -128,6 +128,17 @@ const groups = {
       { timeout: 8_000 },
     );
     ok("Split, Inspect and Immersive share one running engine");
+
+    // A hint must not outlive the meaning of its button.
+    const pause = page.locator('button[aria-label="Pause simulation"]:visible').first();
+    await pause.hover();
+    await page.locator(".hover-tip").waitFor({ timeout: 8_000 });
+    await pause.evaluate((el) => el.click());
+    await page.locator('button[aria-label="Resume simulation"]:visible').first().waitFor();
+    await page.waitForFunction(() => !document.querySelector(".hover-tip"), null, {
+      timeout: 3_000,
+    });
+    ok("a hint closes when its control changes name");
     await done();
   },
 
