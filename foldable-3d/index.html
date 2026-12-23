@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>摺疊機裸視 3D</title>
-<meta name="claude:search" content="摺疊螢幕手機用的裸視 3D 互動頁。畫面是一個向內凹的發光網格盒子，中央有一顆突出螢幕、懸在折線上方的發光核心。可調整折疊角度、折線方向、突出高度，並用滑鼠、拖曳或陀螺儀改變視角，也能載入自己的 GLB 模型。關鍵字：anamorphic、off-axis projection、foldable hologram。">
+<meta name="claude:search" content="摺疊螢幕手機用的裸視 3D 互動頁。畫面是一個向內凹的發光網格盒子，中央有一顆突出螢幕、懸在折線上方的發光核心。也可切換成網格與影子貼合螢幕表面的空間。可調整折疊角度、折線方向、突出高度，並用滑鼠、拖曳或陀螺儀改變視角，也能載入自己的 GLB 模型。關鍵字：anamorphic、off-axis projection、foldable hologram。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04100f">
 <style>
@@ -86,7 +86,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <label class="s">視差強度<output id="gainOut"></output><input id="gain" type="range" min="0.3" max="2" step="0.05" value="1"></label>
     <label class="s">泛光<output id="glowOut"></output><input id="glow" type="range" min="0" max="1.2" step="0.01" value="0.32"></label>
     <label class="s" id="seamRow">折線位置<output id="seamOut"></output><input id="seam" type="range" min="0.3" max="0.7" step="0.005" value="0.5"></label>
+    <label class="s">視線高度<output id="riseOut"></output><input id="rise" type="range" min="-30" max="30" step="1" value="0"></label>
     <div class="row">
+      <div class="seg" role="group" aria-label="空間">
+        <button id="spaceStage">貼合螢幕</button><button id="spaceBox">內凹盒子</button>
+      </div>
       <label class="file">載入 GLB / glTF<input id="file" type="file" multiple accept=".glb,.gltf,.bin,image/*"></label>
       <button id="restore" hidden>換回核心</button>
       <button id="full" class="push">全螢幕</button>
@@ -113,10 +117,18 @@ const DEPTH = 2.3;        // 盒子深度
 const CELL = 0.2;         // 網格間距
 const MARGIN = 0.1;       // 螢幕邊緣到盒口框線的留白，主體越過框線就有破框效果
 
+// 書本式摺疊機的內螢幕接近正方形，直拿時折線垂直；一般長螢幕（含上下掀蓋機）直拿時折線水平
+const sw = () => window.screen.width, sh = () => window.screen.height;
+const book = () => touch && Math.max(sw(), sh()) / Math.min(sw(), sh()) < 1.28;
+const wide = () => window.screen.orientation ? sw() > sh() : innerWidth > innerHeight;
+const naturalHinge = () => touch && wide() !== book() ? 'v' : 'h';
+
 const state = {
   view: touch ? 'full' : 'sim',
-  hinge: touch && innerWidth > innerHeight ? 'v' : 'h',
-  fold: 110, foldNow: 180, seam: 0.5,
+  hinge: naturalHinge(),
+  space: book() ? 'stage' : 'box',     // box：向內凹的盒子；stage：網格與影子直接落在兩片實體螢幕上
+  rise: 0,                              // 視線相對角平分線的高度（度）
+  fold: book() ? 90 : 110, foldNow: 180, seam: 0.5,
   pop: 0.62, popNow: 0, dist: 35, gain: 1, glow: 0.32,
   quality: 1,
 };
@@ -144,12 +156,13 @@ const world = new THREE.Scene();
 world.background = new THREE.Color(0x010404);
 const COOL = new THREE.Color(0x35d6c4), WARM = new THREE.Color(0xff6a2b);
 
-const shared = { uTime: { value: 0 }, uCore: { value: new V3() } };
+const shared = { uTime: { value: 0 }, uCore: { value: new V3() }, uLine: { value: 1 } };
 
 const wallMat = new THREE.MeshStandardMaterial({ color: 0x214449, roughness: 0.85, metalness: 0.0, side: THREE.DoubleSide });
 wallMat.onBeforeCompile = s => {
   s.uniforms.uTime = shared.uTime;
   s.uniforms.uCore = shared.uCore;
+  s.uniforms.uLine = shared.uLine;
   s.uniforms.uCool = { value: COOL };
   s.uniforms.uWarm = { value: WARM };
   s.vertexShader = s.vertexShader
@@ -158,7 +171,7 @@ wallMat.onBeforeCompile = s => {
   s.fragmentShader = s.fragmentShader
     .replace('#include <common>', `#include <common>
       varying vec2 vGrid; varying vec3 vPos;
-      uniform float uTime; uniform vec3 uCore, uCool, uWarm;
+      uniform float uTime, uLine; uniform vec3 uCore, uCool, uWarm;
       // 線寬不足一個像素時改以亮度表示，遠處不會閃爍
       float gridLine(vec2 g, float width){
         vec2 fw = max(fwidth(g), vec2(1e-5));
@@ -182,7 +195,7 @@ wallMat.onBeforeCompile = s => {
         float depth = smoothstep(${(-DEPTH - 0.4).toFixed(2)}, .5, vPos.z);
         vec3 line = uCool * (fine * .3 + major * .62 + halo * .018) * (.3 + .9 * depth);
         line += mix(uCool, uWarm, .55) * (fine * 1.1 + major * 1.7 + halo * .06) * wave;
-        totalEmissiveRadiance += line;
+        totalEmissiveRadiance += line * uLine;
       }`);
 };
 const wallGeo = new THREE.BufferGeometry();
@@ -368,7 +381,7 @@ const dust = (() => {
 })();
 
 /* ── 依折疊角度重建盒子、框線與折線 ───────────────────────── */
-const screen = { pw: 1, ph: 1, split: 0, b: 1, aP: 1, aN: 1, phi: 0, cm: 7 };
+const screen = { pw: 1, ph: 1, split: 0, b: 1, aP: 1, aN: 1, phi: 0, cm: 7, popMin: 0 };
 // (垂直折線, 沿折線, 深度) → 世界座標
 const at = (u, v, z) => state.hinge === 'h' ? new V3(v, u, z) : new V3(u, v, z);
 // 半屏上距折線 t（可為負）、沿折線 v 的點
@@ -393,6 +406,23 @@ function buildRoom() {
     w.forEach((q, i) => { pos.push(q.x, q.y, q.z); nor.push(inward.x, inward.y, inward.z); uv.push(...map(pts[i])); });
   };
   const quad = (p, inward, map) => { tri([p[0], p[1], p[2]], inward, map); tri([p[0], p[2], p[3]], inward, map); };
+  const stage = state.space === 'stage', R = (stage ? 0.24 : 0.36) * Math.min(b, aP, aN);
+  core.scale.setScalar(R); rings.scale.setScalar(R); holder.scale.setScalar(R * 1.25);
+  dust.material.uniforms.uR.value = R;
+  dust.material.uniforms.uB.value = B;
+  dust.material.uniforms.uAxis.value = state.hinge === 'h' ? 0 : 1;
+  matte.visible = bars.visible = ringB.visible = !stage;
+  shared.uLine.value = stage ? 0.42 : 1;
+  screen.popMin = stage ? 1.5 * R / c + 0.03 : 0;      // 主體不能陷進螢幕
+  if (stage) {
+    // 牆面就是兩片螢幕本身：雙眼看到的深度與畫面一致，只有主體真的浮起來
+    for (const [a, sign] of [[aP, 1], [aN, -1]]) {
+      const o = [0, 0, 0], e = [sign * a * c, 0, a * s], V = (q, v) => [q[0], v, q[2]];
+      quad([V(o, -b), V(e, -b), V(e, b), V(o, b)], at(-sign * s, 0, c), q => [q[0] / c, q[1]]);
+    }
+    fill(wallGeo, 'position', pos, 3); fill(wallGeo, 'normal', nor, 3); fill(wallGeo, 'grid', uv, 2);
+    return;
+  }
   const zP = P * s, zN = N * s, uP = P * c, uN = -N * c, D = -DEPTH;
   quad([[uP, -B, zP], [uP, B, zP], [uP, B, D], [uP, -B, D]], at(-1, 0, 0), p => [p[1], p[2]]);
   quad([[uN, -B, zN], [uN, B, zN], [uN, B, D], [uN, -B, D]], at(1, 0, 0), p => [p[1], p[2]]);
@@ -438,12 +468,6 @@ function buildRoom() {
   bar(onPanel(0, -b), onPanel(0, b), 0.004, seam);      // 折線
   bars.count = i;
   bars.instanceMatrix.needsUpdate = bars.instanceColor.needsUpdate = true;
-
-  const R = 0.36 * Math.min(b, aP, aN);
-  core.scale.setScalar(R); rings.scale.setScalar(R); holder.scale.setScalar(R * 1.25);
-  dust.material.uniforms.uR.value = R;
-  dust.material.uniforms.uB.value = B;
-  dust.material.uniforms.uAxis.value = state.hinge === 'h' ? 0 : 1;
 }
 
 /* ── 離軸投影（Kooima 廣義透視投影） ──────────────────────────
@@ -554,8 +578,8 @@ function layout() {
   const k = 2 / Math.sqrt(pw * ph), seam = sim ? 0.5 : state.seam;
   const split = Math.round(h ? ph * (1 - seam) : pw * seam);   // 從下緣或左緣起算
   Object.assign(screen, { pw, ph, split, aN: split * k, aP: ((h ? ph : pw) - split) * k, b: (h ? pw : ph) * k / 2,
-    // 1 單位等於幾公分：真機以 160 CSS px ≈ 1 吋估算，桌面與模擬機身以 8 吋摺疊機為準
-    cm: touch && !sim ? Math.sqrt(cw * ch) / 2 * 2.54 / 160 : 7 });
+    // 1 單位等於幾公分：真機以 160 CSS px ≈ 1 吋估算，書本式摺疊機以內螢幕短邊 12.6 公分估算，桌面與模擬機身以 8 吋摺疊機為準
+    cm: touch && !sim ? Math.sqrt(cw * ch) / 2 * (book() ? 12.6 / Math.min(sw(), sh()) : 2.54 / 160) : 7 });
   composer.setPixelRatio(1);
   composer.setSize(pw, ph);
   composer.renderToScreen = !sim;
@@ -638,12 +662,13 @@ async function setGyro(on, quiet) {
   if (!('DeviceOrientationEvent' in window)) return fail('這個瀏覽器不支援體感，請用滑鼠或拖曳改變視角。');
   if (!isSecureContext) return fail('體感只能在 HTTPS 網址下使用。');
   if (!quiet) try {
-    // iOS 與新版 Chrome 必須在點按的當下直接要求授權
-    if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return fail('沒有取得動作感測授權，請到瀏覽器設定開啟。');
-    if (window.claude?.use) {            // 在 claude.ai 預覽頁內另需頁面授權；一般網址不會走到這裡
+    if (window.claude?.use) {            // claude.ai 預覽頁要先取得頁面授權；一般網址不會走到這裡
       const p = await Promise.race([window.claude.use('permissions'), new Promise(r => setTimeout(r, 1500, null))]);
+      if (p?.state && await p.state('motion') === 'unavailable') return fail('Claude App 內無法使用體感，請用手機瀏覽器開啟這一頁。');
       await p?.request?.(['motion']);
     }
+    // iOS 與新版 Chrome 需要在點按後要求授權
+    if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return fail('沒有取得動作感測授權，請到瀏覽器設定開啟。');
   }
   catch { return fail('這裡無法使用體感，請用拖曳改變視角。'); }
   const run = ++gyro.run;
@@ -653,25 +678,28 @@ async function setGyro(on, quiet) {
   setTimeout(() => {
     if (!gyro.on || run !== gyro.run) return;
     if (!gyro.seen) fail('沒有收到陀螺儀資料，請用拖曳改變視角。');
-    else if (!quiet) say('體感已開啟，微微傾斜手機看看盒子側面。');
+    else if (!quiet) say('體感已開啟。拿在手上慢慢傾斜，閉上一隻眼立體感最強。', 6500);
   }, quiet ? 3000 : 1200);
 }
 const recenter = () => { gyro.base = null; look.dx = look.dy = look.mx = look.my = 0; look.last = performance.now(); };
-window.screen.orientation?.addEventListener?.('change', () => { gyro.base = null; });
+window.screen.orientation?.addEventListener?.('change', () => { gyro.base = null; if (touch) set({ hinge: naturalHinge() }); });
 
 function moveEye(dt, now) {
   let [yaw, pitch] = tiltAngles(dt);
+  // 感測器裝在其中一片機身，與角平分線差 φ，沿折線傾斜時只量到 cosφ，在此補回
+  if (state.hinge === 'h') yaw /= Math.cos(screen.phi); else pitch /= Math.cos(screen.phi);
   yaw = (yaw + look.mx + look.dx) * state.gain;
   pitch = (pitch + look.my + look.dy) * state.gain;
   if (!calm && !gyro.on && now - look.last > 5000) {   // 閒置時緩慢擺動，讓立體感自己顯現
     const t = now / 1000, w = Math.min((now - look.last - 5000) / 2000, 1);
     yaw += Math.sin(t * 0.55) * 15 * w; pitch += Math.sin(t * 0.38) * 8 * w;
   }
+  pitch += state.rise;
   // 眼睛要留在兩片螢幕前方，沿折疊方向的可視範圍隨折疊角度縮小
   const lim = Math.min(34, 80 - screen.phi / RAD), h = state.hinge === 'h';
   yaw = clamp(yaw, h ? -34 : -lim, h ? 34 : lim);
   pitch = clamp(pitch, h ? -lim : -34, h ? lim : 34);
-  const k = 1 - Math.exp(-dt * 9);
+  const k = 1 - Math.exp(-dt * (gyro.on ? 22 : 9));     // 體感延遲會直接破壞立體感，跟隨要快
   look.yaw += (yaw - look.yaw) * k; look.pitch += (pitch - look.pitch) * k;
   const y = look.yaw * RAD, p = look.pitch * RAD;
   eye.set(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)).multiplyScalar(clamp(state.dist / screen.cm, 3, 10));
@@ -735,21 +763,25 @@ function sync() {
   const press = (id, on) => $(id).setAttribute('aria-pressed', on);
   press('hingeH', state.hinge === 'h'); press('hingeV', state.hinge === 'v');
   press('viewSim', state.view === 'sim'); press('viewFull', state.view === 'full');
+  press('spaceStage', state.space === 'stage'); press('spaceBox', state.space === 'box');
+  $('riseOut').textContent = `${state.rise > 0 ? '+' : ''}${state.rise}°`;
   $('fold').value = state.fold; $('foldOut').textContent = `${Math.round(state.fold)}°`;
   $('seam').value = state.seam;
   $('seamRow').hidden = state.view === 'sim';
-  $('popOut').textContent = `約 ${(state.pop * screen.cm).toFixed(1)} 公分`; $('distOut').textContent = `${state.dist} 公分`;
+  $('popOut').textContent = `約 ${(Math.max(state.pop, screen.popMin) * screen.cm).toFixed(1)} 公分`; $('distOut').textContent = `${state.dist} 公分`;
   $('gainOut').textContent = `${state.gain.toFixed(2)} 倍`; $('glowOut').textContent = `${Math.round(state.glow * 100)}%`;
   $('seamOut').textContent = `${Math.round(state.seam * 100)}%`;
   const p = (180 - state.fold) / 2 * RAD, x = 22 * Math.cos(p), y = -22 * Math.sin(p);
   $('glyph').setAttribute('d', `M${-x} ${y}L0 0L${x} ${y}`);
   $('orb').setAttribute('cy', -9 - state.pop * 8);
 }
-const set = patch => { Object.assign(state, patch); if ('hinge' in patch || 'view' in patch || 'seam' in patch) layout(); sync(); if ('view' in patch) showDock(true); };
-for (const id of ['fold', 'pop', 'dist', 'gain', 'seam']) $(id).addEventListener('input', e => set({ [id]: +e.target.value }));
+const set = patch => { Object.assign(state, patch); if ('hinge' in patch || 'view' in patch || 'seam' in patch || 'space' in patch) layout(); sync(); if ('view' in patch) showDock(true); };
+for (const id of ['fold', 'pop', 'dist', 'gain', 'seam', 'rise']) $(id).addEventListener('input', e => set({ [id]: +e.target.value }));
 $('glow').addEventListener('input', e => { set({ glow: +e.target.value }); bloom.strength = state.glow; });
 $('hingeH').onclick = () => set({ hinge: 'h' });
 $('hingeV').onclick = () => set({ hinge: 'v' });
+$('spaceStage').onclick = () => set({ space: 'stage' });
+$('spaceBox').onclick = () => set({ space: 'box' });
 $('viewSim').onclick = () => set({ view: 'sim' });
 $('viewFull').onclick = () => set({ view: 'full' });
 $('gyro').onclick = () => setGyro(!gyro.on);
@@ -769,7 +801,7 @@ addEventListener('dragleave', () => { if (--over <= 0) { over = 0; document.body
 addEventListener('drop', e => { e.preventDefault(); over = 0; document.body.classList.remove('dropping'); if (e.dataTransfer.files.length) loadModel(e.dataTransfer.files); });
 
 /* 摺疊機：以 Viewport Segments 取得折線方向與位置，以 Device Posture 判斷是否半開。
-   瀏覽器不提供實際角度，因此半開時先用 110°，再由滑桿微調。 */
+   瀏覽器不提供實際角度，因此半開時先用預設角度（書本式 90°，其他 110°），再由滑桿微調。 */
 function readPosture(announce) {
   const seg = window.viewport?.segments ?? window.visualViewport?.segments, patch = {};
   if (seg?.length === 2) {
@@ -779,8 +811,8 @@ function readPosture(announce) {
     patch.seam = clamp(side ? (a.right + c.left) / 2 / innerWidth : (a.bottom + c.top) / 2 / innerHeight, 0.3, 0.7);
   }
   const posture = navigator.devicePosture?.type;
-  if (posture === 'folded' && state.fold > 150) patch.fold = 110;
-  if (announce && posture === 'continuous') patch.fold = 180;
+  if (posture === 'folded' && state.fold > 150) patch.fold = book() ? 90 : 110;
+  if (announce && posture === 'continuous') patch.fold = 180;   // 初次載入不採信：有些瀏覽器一律回報攤平
   if (Object.keys(patch).length) set(patch);
   if (announce) say(posture === 'folded' ? '偵測到半開，請用滑桿對齊實際角度。' : '偵測到攤平，已切換為平面投影。');
   return posture === 'folded' || seg?.length === 2;
@@ -803,14 +835,14 @@ function frame(now) {
     screen.phi = (180 - state.foldNow) / 2 * RAD;
     buildRoom();
   }
-  state.popNow += (state.pop - state.popNow) * k;
+  state.popNow += (Math.max(state.pop, screen.popMin) - state.popNow) * k;
   subject.position.set(0, 0, state.popNow + Math.sin(clock * 1.1) * 0.025);
   shared.uCore.value.copy(subject.position);
   core.rotation.set(clock * 0.17, clock * 0.26, 0);
   holder.rotation.y = clock * 0.35;
   ringA.rotation.set(0.5 + Math.sin(clock * 0.31) * 0.7, clock * 0.2, 0.5);
   ringB.rotation.set(1.1 + clock * 0.23, clock * 0.55, -0.4, 'ZXY');
-  coreLight.intensity = core.visible ? 6 + Math.sin(clock * 2.1) * 0.6 : 1.1;
+  coreLight.intensity = (core.visible ? 6 + Math.sin(clock * 2.1) * 0.6 : 1.1) * (state.space === 'stage' ? 0.22 : 1);
   keyLight.intensity = core.visible ? 210 : 70;      // 自訂模型多為淺色材質，收光避免過曝
   breathe(clock);
   mixer?.update(dt);
@@ -837,7 +869,7 @@ renderer.compileAsync(world, camP).catch(() => {}).then(() => {
   renderer.setAnimationLoop(t => frame(t));
   showDock(true);
   if (touch) setGyro(true, true);        // 先靜默監聽：已有授權的裝置直接啟用，收不到資料就維持拖曳
-  say(folded ? '用滑桿對齊手機實際的折疊角度。' : touch ? '拖曳畫面看看側面。一般手機請把角度拉到 180°。' : '移動滑鼠，從不同角度看進盒子。', 6500);
+  say(folded || book() ? '拿在手上慢慢傾斜，閉上一隻眼立體感最強。' : touch ? '拖曳畫面看看側面。一般手機請把角度拉到 180°。' : '移動滑鼠，從不同角度看進盒子。', 6500);
 });
 </script>
 <!-- 以下為內嵌的 Three.js（MIT），由 build.mjs 產生 -->
