@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 
 const file = (path) => fileURLToPath(new URL("../" + path, import.meta.url));
 const read = (path) => readFileSync(file(path), "utf8").replaceAll("\r", "");
-const { updated } = JSON.parse(read("docs/manual-meta.json"));
+// The day this report's figures were measured, not the day the manual changed.
+const measured = "2026-12-18";
 const escape = (text) =>
   text
     .replaceAll("&", "&amp;")
@@ -341,9 +342,9 @@ function build(en) {
       '<p class="release-meta"><span>' +
         say("量測版本", "Tested build") +
         '</span> <b>HEXAMOTION V8</b> <time datetime="' +
-        updated +
+        measured +
         '">' +
-        updated +
+        measured +
         "</time></p>" +
         "<ul><li>" +
         say(

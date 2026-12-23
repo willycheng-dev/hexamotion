@@ -2,7 +2,7 @@
 
 Can a platform stay level on the deck of a rolling ship?
 
-System 4.0 · Manual 4.0.0 · 2026-12-18
+System 5.0 · Manual 5.0.0 · 2026-12-22
 
 Open **Scene library**, choose **Wave Compensation** and drag up on the sea. Watch the hull, then the six actuators. Which ones extend first? As the waves grow, compare the angle of the deck with the angle of the ship.
 
@@ -30,7 +30,7 @@ A ball can roll past a target, make contact with a wall or leave the deck. For a
 
 The launch screen shows what the simulator is preparing. A direct scene link waits for both the scene and the platform to draw a frame before handing over control. When you first open Free control, all six legs perform a short stroke check. Use the skip icon beside the progress bar to return to neutral. Reduced motion skips this demonstration.
 
-The top bar switches between three workspaces on one site. **Scenarios** has its own clock and objects. **Playground** and **Engineering** share a second simulation. Leave a workspace to suspend it and return to continue. For a comparison using the same ball, start in Free play and switch to Engineering.
+The top bar switches between three workspaces on one site. Each 3D window carries its name and camera controls over the top of the picture. **Scenarios** has its own clock and objects. **Playground** and **Engineering** share a second simulation. Leave a workspace to suspend it and return to continue. For a comparison using the same ball, start in Free play and switch to Engineering.
 
 | Workspace | Try this |
 |---|---|
@@ -45,6 +45,14 @@ The top bar switches between three workspaces on one site. **Scenarios** has its
 In Immersive, drag the rig inset or flick its handle to dock it in a corner. Drag the lower left to resize. Double-tap the handle or press Home to reset. Use arrows to fine-tune or Enter to cycle corners or sizes. Inspect puts the platform in front while the small scene still accepts gestures. Choose Split to return.
 
 ![Choose Inspect, drag up on the small ocean view, then select Measure → Attitude. As the orange line tilts, see how closely the green line follows the white reference.](figures/level-en.jpg)
+
+### A toolbar that follows the task
+
+The bar under the platform normally holds Launch, Push deck, X-ray and Explode. Select Measurement layers, Change rig camera or Capture on its right side and the same bar changes to the matching options. The back key on the left or Escape returns to the platform tools. On a keyboard, press M, V or C to open a set and press the same key again to go back. Narrow screens hide the tools that do not fit. They remain available from the top bar or the panels.
+
+Orange marks the value you asked for. Mint marks the value the platform reached. The gap between them is the tracking error at that moment.
+
+### The small window
 
 The small window leaves room for the camera selector. The speedometer and earthquake plot move out of its way. To resize with the keyboard, focus the corner handle and use the arrow keys.
 
@@ -132,7 +140,7 @@ The main plots show four seconds of motion. Some instruments need a wider view. 
 
 Open Workspace layout in Engineering. On wide displays you can swap the control and telemetry panels, drag the dividers, or focus on the platform or scope. On a phone, select the instrument you need and scroll within its panel.
 
-Drag the scale or tap a point. The minus and plus keys step once on a tap and repeat on a hold. For an exact value, edit the number, then press Enter or leave the field. Escape cancels the draft. Each field has its own limits. The combined six-axis pose also has to satisfy the stroke and joint constraints.
+Drag the scale or tap a point. The minus and plus keys step once on a tap and repeat on a hold. With a mouse, the current value appears above the handle while you drag. Hold Shift as you drag for finer steps. For an exact value, edit the number, then press Enter or leave the field. Escape cancels the draft. Each field has its own limits. The combined six-axis pose also has to satisfy the stroke and joint constraints.
 
 ### Camera and measurement layers
 
@@ -164,6 +172,7 @@ Select a leg to read the current length and examine its joints. Both ends pivot 
 | E | Emergency stop. Release the brake before resuming control. |
 | Escape | Leave presentation mode, close a manipulator or dismiss the current dialog. |
 | Backquote | Toggle the Engineering command console. |
+| M, V, C | Open or close the measurement, view and capture sets of the platform toolbar in Scenarios. |
 | Arrows or WASD | Tilt during an active maze or manual challenge. |
 
 Each frame samples the latest drag before physics. Losing focus clears held keys and gestures. Reset a latched command separately. Physics runs at 240 Hz and feedback defaults to 120 Hz, independent of display refresh. Slow devices may lag behind real time.
@@ -437,7 +446,7 @@ The solver omits thread contact, cable tension, fluids, machining tolerances and
 
 | Layer | Main components | Purpose |
 |---|---|---|
-| Interface | React, React DOM, Lucide, TypeScript | Workspaces, instruments, keyboard and touch |
+| Interface | React, React DOM, Lucide, Motion, TypeScript | Workspaces, instruments, motion, keyboard and touch |
 | Build | Vite and its React plugin | Traditional Chinese and English bundles, styles and assets |
 | Rendering | Three.js, WebGL 2 | Materials, lighting, application worlds, cameras and depth of field |
 | Physics | Rapier 3D, WebAssembly | Rigid bodies, joints, contacts and controller trials |
@@ -446,7 +455,7 @@ The solver omits thread contact, cable tension, fluids, machining tolerances and
 | Verification | Playwright, Node.js | Device layouts, downloads, gestures and continuous motion |
 | Documentation | Python 3.10+, ReportLab and a CJK TrueType font | HTML, PDF and Markdown from two language sources |
 
-The five direct runtime dependencies are React, React DOM, Lucide, Three.js and Rapier. See `pnpm-lock.yaml` for exact versions. Workspaces use one router. Existing `lab.html` links still open the corresponding tools.
+The six direct runtime dependencies are React, React DOM, Lucide, Motion, Three.js and Rapier. See `pnpm-lock.yaml` for exact versions. Workspaces use one router. Existing `lab.html` links still open the corresponding tools.
 
 ## 12 Launch, develop and build
 
@@ -538,6 +547,7 @@ When you drag a ball, the interface reads pointer positions and previews a throw
 | Workspaces, loading and URLs | `app/station.tsx`, `app/workspace-loader.tsx`, `lib/workspace-route.ts` |
 | Catalog and previews | `app/scene-library.tsx`, `app/reel-player.tsx`, `public/worlds/` |
 | Main surface and gestures | `app/studio.tsx`, `app/stage-focus.tsx`, `app/motion-pad.tsx`, `lib/touch-surface.ts` |
+| Interface styling and motion | `app/v9/tokens.css`, `app/v9/motion.ts`, `app/v9/rig-bar.tsx`, `docs/v9/` |
 | Applications and lessons | `lib/applications.ts`, `lib/worlds/`, `app/studio-guide.tsx`, `lib/rehearsal.ts` |
 | Playground and Engineering | `app/page.tsx`, `app/play-deck.tsx`, `app/play-hands.tsx`, `app/engineering-deck.tsx` |
 | Measurements and trials | `app/oscilloscope.tsx`, `lib/signals.ts`, `lib/studies.ts`, `app/dialogs.tsx` |
@@ -1001,7 +1011,7 @@ The system pauses and brakes if the pose becomes non-finite, deck Z falls below 
 
 ![Wave compensation. Drag the sea, then compare the orange vessel trace with the mint residual tilt of the deck.](figures/marine-en.jpg)
 
-The following V8 regression values use the default geometry, fixed inputs and fixed physics steps. Hand position, duration and previous actions affect an interactive run. Run `pnpm test` from the project root to repeat these cases.
+V9 keeps the V8 physics and controllers. The following regression values use the default geometry, fixed inputs and fixed physics steps. Hand position, duration and previous actions affect an interactive run. Run `pnpm test` from the project root to repeat these cases.
 
 | Case | Input | Simulated result |
 |---|---|---|
@@ -1040,6 +1050,8 @@ node visual-qa/run.cjs --soak
 ```
 
 `--v8` covers the basic workflows and V8 interactions. `--full` increases coverage across sizes, languages and scenes. Use `--performance` to measure loading and continuous input. Use `--engines` to check additional browser engines. The `--soak` run applies continuous input to each scene for three minutes. Open `index.html` in the result directory. Follow failures to screenshots, data and logs. Repeat the same conditions after a change.
+
+Interface motion has its own checks. Build for the root path, then run `pnpm test:interface`. It covers the changing toolbar, rapid clicks, reduced motion, keyboard focus, phone gestures and whether the simulation keeps running during an animation.
 
 For launch and photo checks, run `node visual-qa/run.cjs --full --steps=surface-ready,photo-index,print-stage,print-worlds`. Inspect the first frame on each 3D surface, scan the contact sheets for repeated or incorrectly sized previews and compare still captures to a high-density reference.
 
@@ -1083,6 +1095,13 @@ A browser is sufficient to read the PDF, open the HTML manual or use the hosted 
 `pnpm build` checks the manifest and reports changed tracked files, including code, documents, images and generated output. File hashes can identify stale output. Review the interface and text together to verify their meaning.
 
 ## 28 Release notes and glossary
+
+### Manual 5.0.0 · 2026-12-22
+
+- A redesigned interface. The top bars are lower, window titles float over the picture and the 3D windows gain space.
+- The platform toolbar changes with measurement, view and capture work, with M, V and C as shortcuts.
+- The scene library leads with a large picture that carries into the scene you open. Engineering dials show their value while you drag and gear down with Shift.
+- Physics, kinematics, controllers and file formats are unchanged. Existing experiment JSON files and links still work.
 
 ### Manual 4.0.0 · 2026-12-18
 

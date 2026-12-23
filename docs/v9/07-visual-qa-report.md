@@ -100,8 +100,8 @@
 | --- | --- |
 | 通過 | `flows`、`tablet`、`gesture-layout`、`launch`、`settings`、`playroom`、`readouts`、`scope-fit`、`datum`、`disconnect`、`reference`、`focus-fit`、`lab-windows`、`heading-order`、`replay-layout`、`catalog-grab`、`guides`、`play-input` |
 | V9 曾失敗，修正後通過（代表尺寸） | `gallery-layout`、`callouts`、`expanded`、`workspace`、`director`、`studio-fit`、`take-picker` 的版面檢查 |
-| V8 與 V9 都失敗，原因相同 | `lessons`、`interactions`、`keyboard`、`commands`、`engineering`、`recorder-setup`、`lab-tabs`、`plot`、`previews`、`practice` |
+| V8 與 V9 都失敗，原因相同 | `lessons`、`interactions`、`keyboard`、`commands`、`engineering`、`recorder-setup`、`lab-tabs`、`plot`、`previews`、`practice`、`travel` |
 | V8 與 V9 都失敗，V9 的失敗數較少 | `studio` 31 → 18、`meters` 3 → 2、`focus` 11 → 9、`tool-labels` 10 以上 → 7、`floating-rig` 4 → 3 |
 | 只有逾時，沒有版面問題 | `hud`、`scene-ready`、`context`（到達時限前的 57 項全部通過） |
 
-其餘步驟（例如長時間耐久、聲音與模型檢查）沒有執行，它們檢查的程式在 V9 沒有修改。
+其餘步驟沒有執行，包括長時間耐久、聲音、模型與攝影機路徑檢查。
